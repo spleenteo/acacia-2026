@@ -1,6 +1,6 @@
 ---
 status: open
-phase: slicing
+phase: impact
 slice: null
 step: null
 work: static-cache-tags
@@ -23,7 +23,8 @@ Context: Vercel Hobby suspended on 2026-11-20 for Fluid Active CPU (FAIR_USE_LIM
 
 ## Slices
 
-- [ ] (defined during slicing)
+- [ ] V1 — Static pages served from cache
+- [ ] V2 — Granular DatoCMS cache tags (mechanism settled by a spike)
 
 ## Pending proposals
 
@@ -34,3 +35,4 @@ Context: Vercel Hobby suspended on 2026-11-20 for Fluid Active CPU (FAIR_USE_LIM
 <!-- date — step — done — remaining — wall-clock — cost -->
 
 - 2026-11-30 — opening — work opened on `work/static-cache-tags`, technical path (slicing, impact, loop), spotlight option (a) — slicing — 10 min — n/a
+- 2026-11-30 — slicing — 2 slices; build confirms every [locale] route is ƒ; V2 mechanism open (A store vs B Cache Components) — impact — 15 min — n/a
