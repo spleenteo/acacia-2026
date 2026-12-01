@@ -1,5 +1,6 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import { type Locale } from '@/i18n/config';
 import { useTranslations } from 'next-intl';
 import ApartmentCard from '@/components/ApartmentCard';
@@ -15,19 +16,24 @@ import { ReviewSpotlightFragment } from '@/components/ReviewSpotlight/fragment';
 import type { ResultOf } from 'gql.tada';
 import type { query } from './page';
 
-export type HomeProps = { locale: Locale; spotlightSeed: number };
+export type HomeProps = { locale: Locale };
 type HomeData = ResultOf<typeof query>;
 
-export default function HomeContent({
-  locale,
-  spotlightSeed,
-  data,
-}: HomeProps & { data: HomeData }) {
-  const { homePage } = data;
+// One random seed per page load, created on the client. The server snapshot is
+// 0 (first review), so SSR and hydration agree; the client then swaps to the
+// random pick. A client-side return to the home keeps the same pick.
+let clientSeed: number | undefined;
+const getClientSeed = () => (clientSeed ??= Math.random());
+const getServerSeed = () => 0;
+const subscribe = () => () => {};
 
-  // Dedupe the review pool to the most recent review per apartment, then pick
-  // one via the server-provided seed (so SSR and client agree, and each request
-  // rotates the spotlight).
+export default function HomeContent({ locale, data }: HomeProps & { data: HomeData }) {
+  const { homePage } = data;
+  const seed = useSyncExternalStore(subscribe, getClientSeed, getServerSeed);
+
+  // The pool is deduped here, from `data`, to the most recent review per
+  // apartment (realtime-safe: Draft Mode passes the raw subscription data). The
+  // pick happens once per page load on the client; the server snapshot is index 0.
   const spotlightPool = (() => {
     const seen = new Set<string>();
     const out: typeof data.spotlightReviews = [];
@@ -41,7 +47,7 @@ export default function HomeContent({
     return out;
   })();
   const spotlightReview = spotlightPool.length
-    ? spotlightPool[Math.floor(spotlightSeed * spotlightPool.length) % spotlightPool.length]
+    ? spotlightPool[Math.floor(seed * spotlightPool.length)]
     : null;
 
   const t = useTranslations('home');
@@ -74,7 +80,7 @@ export default function HomeContent({
 
       {spotlightReview && (
         <div id="home-review" className="scroll-mt-24">
-          <ReviewSpotlight data={spotlightReview} locale={locale} />
+          <ReviewSpotlight key={spotlightReview.id} data={spotlightReview} locale={locale} />
         </div>
       )}
 
