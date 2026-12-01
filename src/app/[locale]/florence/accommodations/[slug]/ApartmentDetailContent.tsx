@@ -472,7 +472,7 @@ export default function ApartmentDetailContent({
                   {t('ctaBookLabel')}
                 </p>
                 <h3 className="font-heading italic text-h3 text-white mb-4">{t('ctaBookTitle')}</h3>
-                <p className="font-body text-body text-white/60 mb-6 max-w-md">
+                <p className="font-body text-body text-white/60 mb-6 max-w-md text-pretty">
                   {t('ctaBookText')}
                 </p>
                 <ScrollToBooking
@@ -491,7 +491,7 @@ export default function ApartmentDetailContent({
                 <h3 className="font-heading italic text-h3 text-white mb-4">
                   {t('ctaContactTitle')}
                 </h3>
-                <p className="font-body text-body text-white/60 mb-6 max-w-md">
+                <p className="font-body text-body text-white/60 mb-6 max-w-md text-pretty">
                   {t('ctaContactText')}
                 </p>
                 <a

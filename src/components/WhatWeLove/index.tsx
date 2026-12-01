@@ -8,7 +8,7 @@ import ResponsiveImage from '@/components/ResponsiveImage';
 import { GalleryImageFragment } from '@/components/ImageGallery/fragment';
 import HtmlContent from '@/components/HtmlContent';
 import PhotoLightbox from '@/components/PhotoLightbox';
-import { isLightColor } from '@/lib/heroColor';
+import { prefersDarkText } from '@/lib/heroColor';
 import { wonkyClip } from '@/lib/wonkyClip';
 import type { LightboxSlide } from '@/components/Lightbox';
 
@@ -122,7 +122,7 @@ function ZigZagItem({ photo, isRight, index }: { photo: Photo; isRight: boolean;
 
   const full = photo.image?.full;
   const bg = full?.bgColor ?? '#eaf2f1';
-  const textClass = isLightColor(bg) ? 'text-dark' : 'text-white';
+  const textClass = prefersDarkText(bg) ? 'text-dark' : 'text-white';
 
   return (
     <div

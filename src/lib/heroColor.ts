@@ -49,6 +49,27 @@ export function pickHeroColor(colors: ImageColor[] | null | undefined): string {
 }
 
 /** Perceived-luminance test, to pick readable text over a coloured hero. */
+function relativeLuminance(hex: string): number {
+  const m = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(m.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Whether Night Navy text reads better than white on `hex`, by WCAG contrast
+ * ratio rather than perceived brightness: mid tones such as a terracotta
+ * (#ba7036) look dark but give white only 3.85:1, and navy 5.26:1.
+ */
+export function prefersDarkText(hex: string): boolean {
+  const l = relativeLuminance(hex);
+  const onWhite = 1.05 / (l + 0.05);
+  const onNavy = (l + 0.05) / (relativeLuminance('#00012a') + 0.05);
+  return onNavy > onWhite;
+}
+
 export function isLightColor(hex: string): boolean {
   const m = hex.replace('#', '');
   const r = parseInt(m.slice(0, 2), 16);

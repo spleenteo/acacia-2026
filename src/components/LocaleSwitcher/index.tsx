@@ -33,7 +33,7 @@ type Tone = { active: string; idle: string; sep: string };
  * `menu` entry left with its last call site instead of lingering as dead code.
  */
 const INLINE_TONES = {
-  footer: { active: 'text-white/90', idle: 'text-white/45 hover:text-white', sep: 'text-white/25' },
+  footer: { active: 'text-white/90', idle: 'text-white/60 hover:text-white', sep: 'text-white/25' },
 } satisfies Record<Exclude<Variant, 'header'>, Tone>;
 
 /**
