@@ -96,7 +96,7 @@ export default async function SiteFooter({ locale, footerColumns, socialLinks, l
           <span className="font-heading italic font-normal text-h4 text-white tracking-tight block mb-4">
             Acacia Firenze
           </span>
-          <p className="font-body text-body text-white/80 leading-relaxed max-w-md">
+          <p className="font-body text-body text-white/80 leading-relaxed max-w-md text-pretty">
             {tFooter('brandDescription')}
           </p>
         </div>
