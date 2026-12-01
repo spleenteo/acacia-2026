@@ -1,8 +1,8 @@
 ---
 status: open
 phase: slice
-slice: V1
-step: execute
+slice: V2
+step: plan
 work: static-cache-tags
 stacks: [datocms, react]
 base: main
@@ -23,7 +23,7 @@ Context: Vercel Hobby suspended on 2026-11-20 for Fluid Active CPU (FAIR_USE_LIM
 
 ## Slices
 
-- [ ] V1 — Static pages served from cache
+- [x] V1 — Static pages served from cache (local; Done 5–7, T5/T6 after deploy)
 - [ ] V2 — Granular DatoCMS cache tags (mechanism settled by a spike)
 
 ## Pending proposals
@@ -37,3 +37,4 @@ Context: Vercel Hobby suspended on 2026-11-20 for Fluid Active CPU (FAIR_USE_LIM
 - 2026-11-30 — opening — work opened on `work/static-cache-tags`, technical path (slicing, impact, loop), spotlight option (a) — slicing — 10 min — n/a
 - 2026-11-30 — slicing — 2 slices; build confirms every [locale] route is ƒ; V2 mechanism open (A store vs B Cache Components) — impact — 15 min — n/a
 - 2026-12-01 — impact — 1 high (webhook may not refresh static pages: Done 6 + `revalidatePath` fallback), 5 medium (proxy CPU, spotlight vs realtime, Draft Mode on Vercel, CategoryFilter fallback, `setRequestLocale` rule undocumented), minors; all fixed in V1, V2 spike notes added — V1 plan — 12 min — n/a
+- 2026-12-01 — V1 — every `[locale]` route `●` except `search`; gate green; 4 commits, all reviews round 1, no rulings; Done 3–4 ok in browser — merge and deploy V1, then Done 5–7 (T5 if Done 6 fails, T6); V2 planned only after the production numbers — ~45 min — n/a

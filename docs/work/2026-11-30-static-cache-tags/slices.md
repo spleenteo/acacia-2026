@@ -61,6 +61,10 @@ Owner decision (2026-11-30): the spotlight keeps rotating on every visit, chosen
 
 - T3 renders the real filter button row (inactive) in the Suspense fallback instead of a fixed-height placeholder: the row wraps (`flex-wrap`), so no single fixed height fits every width and label count.
 
+**V1 — done on 2026-12-01**
+
+V1 made every `[locale]` route static (`●`) except `search`, by calling `setRequestLocale` in the locale layout and all 12 pages; no other request-time reader turned up, as the impact predicted. The home spotlight pick moved to the client via `useSyncExternalStore` with the dedup still derived from `data`, so Draft Mode realtime is untouched. `CategoryFilter`'s Suspense fallback now renders the real button row (inactive) instead of a fixed-height placeholder, since the row wraps. Docs gained the `setRequestLocale` rule (CLAUDE.md, the realtime-page-pattern skill, the proxy comment) and the pre-launch review records the client-side pick. Four tasks, every review passed on round 1, no rulings. Locally pages are served `HIT` and Draft Mode still renders on demand with drafts and stega under the bypass cookie. T5 and T6 wait for production (Done 6); browser-only parts of Done 3–4 and Done 5–7 are pending with the owner. T6 must also replace the § Data flow sentence about static routes not being purged by the tag. The owner ran the browser checks of Done 3 and 4 on 2026-12-01: all ok. Still open after deploy: Done 5, 6 and 7, then T5 (only if Done 6 fails) and T6.
+
 ---
 
 ## V2 — Granular DatoCMS cache tags
