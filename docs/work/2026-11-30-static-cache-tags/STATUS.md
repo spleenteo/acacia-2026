@@ -1,12 +1,12 @@
 ---
 status: open
-phase: impact
-slice: null
-step: null
+phase: slice
+slice: V1
+step: plan
 work: static-cache-tags
 stacks: [datocms, react]
 base: main
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [work, static-cache-tags]
 description: 'Pagine pubbliche servite dalla cache (statiche/ISR) con i cache tag granulari di DatoCMS: una pubblicazione invalida e rigenera solo le pagine che usano quel record; la Fluid Active CPU scende ben sotto le 4 h/mese del piano Hobby di Vercel. Pubblicabile in produzione, con la misura dei consumi.'
 ---
@@ -36,3 +36,4 @@ Context: Vercel Hobby suspended on 2026-11-20 for Fluid Active CPU (FAIR_USE_LIM
 
 - 2026-11-30 — opening — work opened on `work/static-cache-tags`, technical path (slicing, impact, loop), spotlight option (a) — slicing — 10 min — n/a
 - 2026-11-30 — slicing — 2 slices; build confirms every [locale] route is ƒ; V2 mechanism open (A store vs B Cache Components) — impact — 15 min — n/a
+- 2026-12-01 — impact — 1 high (webhook may not refresh static pages: Done 6 + `revalidatePath` fallback), 5 medium (proxy CPU, spotlight vs realtime, Draft Mode on Vercel, CategoryFilter fallback, `setRequestLocale` rule undocumented), minors; all fixed in V1, V2 spike notes added — V1 plan — 12 min — n/a
