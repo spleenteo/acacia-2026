@@ -407,12 +407,18 @@ export default function ApartmentDetailContent({
               )}
               {essentials.length > 0 && (
                 <div className="break-inside-avoid">
-                  <EssentialsList data={essentials} title={t('essentials')} />
+                  <EssentialsList
+                    data={essentials}
+                    label={t('essentials')}
+                    title={t('essentialsTitle')}
+                    collapseAfter={3}
+                    moreLabel={(count) => t('essentialsMore', { count })}
+                  />
                 </div>
               )}
               {comforts.length > 0 && (
                 <div className="break-inside-avoid">
-                  <ComfortsList data={comforts} title={t('comforts')} />
+                  <ComfortsList data={comforts} label={t('comforts')} title={t('comfortsTitle')} />
                 </div>
               )}
             </div>
