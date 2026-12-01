@@ -44,11 +44,18 @@
     "noPosts": "Nessun articolo in questa categoria"
   },
   "booking": {
+    "body": "Date e prezzi arrivano dal nostro portale di prenotazione esterno, di cui ci fidiamo.",
+    "close": "Chiudi",
     "kicker": "Prenotazione",
+    "loading": "Carico il calendario…",
+    "preferToWrite": "Preferisci scriverci?",
+    "prefill": "Ciao! Vorrei sapere la disponibilità per un soggiorno a Firenze.",
+    "prefillFor": "Ciao! Vorrei sapere la disponibilità di {name}.",
     "title": "Prenota il tuo soggiorno",
     "titleFor": "Prenota {name}",
-    "body": "Date e prezzi arrivano dal nostro portale di prenotazione esterno, di cui ci fidiamo.",
-    "close": "Chiudi"
+    "unavailable": "Il calendario delle prenotazioni non si è caricato. Scrivici su WhatsApp: ti diciamo noi disponibilità e prezzo.",
+    "whatsappCta": "Scrivici su WhatsApp",
+    "whatsappLink": "Chatta su WhatsApp"
   },
   "chat": {
     "closeLabel": "Chiudi",

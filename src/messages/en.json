@@ -44,11 +44,18 @@
     "noPosts": "No posts in this category"
   },
   "booking": {
+    "body": "Dates and prices come from our booking portal, an outside service we trust.",
+    "close": "Close",
     "kicker": "Booking",
+    "loading": "Loading the calendar…",
+    "preferToWrite": "Rather write to us?",
+    "prefill": "Hi! I would like to check availability for a stay in Florence.",
+    "prefillFor": "Hi! I would like to check availability for {name}.",
     "title": "Book your stay",
     "titleFor": "Book {name}",
-    "body": "Dates and prices come from our booking portal, an outside service we trust.",
-    "close": "Close"
+    "unavailable": "The booking calendar did not load. Message us on WhatsApp and we will tell you availability and price.",
+    "whatsappCta": "Message us on WhatsApp",
+    "whatsappLink": "Chat on WhatsApp"
   },
   "chat": {
     "closeLabel": "Close",

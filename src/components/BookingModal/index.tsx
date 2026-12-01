@@ -3,9 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/config';
-import BeddyBar from '@/components/BeddyBar';
+import BeddyBar, { type BeddyStatus } from '@/components/BeddyBar';
 import WidgetLabel, { type Tone } from '@/components/WidgetLabel';
 import { trackEvent } from '@/lib/analytics';
+import { whatsappUrl } from '@/lib/whatsapp';
 import { stripStega } from 'react-datocms/stega';
 
 const TONES_LIST: Tone[] = ['rust', 'gold', 'sage', 'slate'];
@@ -63,6 +64,7 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
   // The house being booked, when the widget that opens is the page's own.
   const [house, setHouse] = useState<Omit<PageBooking, 'widgetCode'> | null>(null);
   const t = useTranslations('booking');
+  const [status, setStatus] = useState<BeddyStatus>('loading');
 
   const open = useCallback(
     (opts?: OpenOptions) => {
@@ -73,6 +75,7 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
       const page = pageRef.current;
       const code = opts?.widgetCode || page?.widgetCode || defaultWidgetCode;
       setWidgetCode(code);
+      setStatus('loading');
       setHouse(page && page.widgetCode && code === page.widgetCode ? page : null);
       // A random tone for the label chip each time the modal opens.
       setTone(TONES_LIST[Math.floor(Math.random() * TONES_LIST.length)]);
@@ -174,15 +177,70 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
                   <WidgetLabel tone={tone}>{kicker}</WidgetLabel>
                 </p>
                 <h2 className="mb-2 font-heading italic text-h2 text-dark sm:mb-3">{title}</h2>
-                <p className="mx-auto max-w-xl font-body text-body-sm text-muted leading-relaxed">
-                  {t('body')}
-                </p>
+                {widgetCode && status !== 'failed' && (
+                  <p className="mx-auto max-w-xl font-body text-body-sm text-muted leading-relaxed">
+                    {t('body')}
+                  </p>
+                )}
               </div>
 
-              {/* Beddy booking widget — Beddy picks horizontal/vertical by viewport */}
-              <div className="px-5 pb-9 sm:px-8">
-                {widgetCode && (
-                  <BeddyBar key={widgetCode} locale={locale} widgetCode={widgetCode} />
+              {/* Beddy booking widget — Beddy picks horizontal/vertical by viewport.
+                  It is an external script: while it loads a placeholder holds
+                  its place, and if it never renders (or there is no widget to
+                  show) the guest gets WhatsApp instead of an empty card. */}
+              <div className="px-5 pb-8 sm:px-8">
+                {widgetCode && status !== 'failed' && (
+                  <>
+                    {status === 'loading' && (
+                      <div
+                        role="status"
+                        className="mx-auto flex h-40 max-w-3xl animate-pulse items-center justify-center rounded-card bg-surface-alt font-body text-body-sm text-muted motion-reduce:animate-none"
+                      >
+                        {t('loading')}
+                      </div>
+                    )}
+                    <BeddyBar
+                      key={widgetCode}
+                      locale={locale}
+                      widgetCode={widgetCode}
+                      onStatus={setStatus}
+                    />
+                  </>
+                )}
+
+                {(!widgetCode || status === 'failed') && (
+                  <div role="alert" className="mx-auto max-w-md text-center">
+                    <p className="mb-5 font-body text-body text-dark">{t('unavailable')}</p>
+                    <a
+                      href={whatsappUrl(
+                        house ? t('prefillFor', { name: house.name }) : t('prefill'),
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('whatsapp_click', { location: 'booking-fallback' })}
+                      className="inline-flex items-center justify-center rounded-pill bg-primary px-8 py-3.5 font-body text-caption font-medium tracking-[0.06em] text-white transition-colors duration-300 hover:bg-primary-hover"
+                    >
+                      {t('whatsappCta')}
+                    </a>
+                  </div>
+                )}
+
+                {/* Always there: a human alternative to the booking form. */}
+                {widgetCode && status !== 'failed' && (
+                  <p className="mt-6 text-center font-body text-body-sm text-muted">
+                    {t('preferToWrite')}{' '}
+                    <a
+                      href={whatsappUrl(
+                        house ? t('prefillFor', { name: house.name }) : t('prefill'),
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('whatsapp_click', { location: 'booking-modal' })}
+                      className="font-medium text-primary underline underline-offset-4 decoration-primary/40 transition-colors hover:decoration-primary"
+                    >
+                      {t('whatsappLink')}
+                    </a>
+                  </p>
                 )}
               </div>
             </div>
