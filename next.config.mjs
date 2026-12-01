@@ -87,13 +87,14 @@ const nextConfig = {
         // WHOLE ancestor chain: admin → plugin → site. This project uses a
         // custom admin domain (DATOCMS_BASE_EDITING_URL = dato.acaciafirenze.com),
         // so it must be allowed alongside the plugin CDN — otherwise the
-        // browser refuses to connect ("refused to connect").
+        // browser refuses to connect ("refused to connect"). The new DatoCMS UI
+        // (beta) serves the admin from *.admin-next.datocms.com.
         source: '/:path*',
         headers: [
           {
             key: 'Content-Security-Policy',
             value:
-              "frame-ancestors 'self' https://plugins-cdn.datocms.com https://*.admin.datocms.com https://dato.acaciafirenze.com",
+              "frame-ancestors 'self' https://plugins-cdn.datocms.com https://*.admin.datocms.com https://*.admin-next.datocms.com https://dato.acaciafirenze.com",
           },
         ],
       },
