@@ -10,6 +10,8 @@ type Props = {
   tone?: Tone;
   /** Optional serif title rendered under the chip. */
   title?: ReactNode;
+  /** Replaces the default outer spacing (e.g. inside a card). */
+  spacingClassName?: string;
 };
 
 /**
@@ -23,9 +25,9 @@ type Props = {
  * column, so a margin would misalign the second column's first widget — padding
  * is preserved and keeps both columns' first widgets aligned.
  */
-export default function WidgetTitle({ label, tone = 'sage', title }: Props) {
+export default function WidgetTitle({ label, tone = 'sage', title, spacingClassName }: Props) {
   return (
-    <div className="mt-10 mb-5 md:mt-0 md:pt-10 lg:mt-10 lg:pt-0">
+    <div className={spacingClassName ?? 'mt-10 mb-5 md:mt-0 md:pt-10 lg:mt-10 lg:pt-0'}>
       <p className={title ? 'mb-2' : undefined}>
         <WidgetLabel tone={tone}>{label}</WidgetLabel>
       </p>

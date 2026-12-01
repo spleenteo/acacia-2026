@@ -367,12 +367,11 @@ export default function ApartmentDetailContent({
               )}
             </div>
 
-            {/* ── Facts band ── On tablet a CSS multi-column (two balanced
-                columns, so the tall map widget never leaves a gap beside a
-                short list). From lg a three-column grid instead: multi-column
-                drops the top margin of a widget that starts a new column, so
-                the column heads would sit at different heights. */}
-            <div className="mt-12 md:columns-2 md:gap-8 lg:mt-6 lg:grid lg:columns-auto lg:grid-cols-3 lg:items-start lg:gap-x-12">
+            {/* ── Facts band ── The text groups share one row (each at least
+                15rem, so they wrap to two per row on tablet and stack on
+                phones, never leaving a lone column beside an empty slot); the
+                map follows at full width with the address card over it. */}
+            <div className="mt-12 lg:mt-6">
               <BookingSidebar
                 name={apartment.name}
                 district={apartment.district?.name}
@@ -382,47 +381,54 @@ export default function ApartmentDetailContent({
                 acaciaReward={apartment.acaciaReward}
                 beddyId={apartment.beddyId}
               />
+              <div className="flex flex-wrap gap-x-12">
+                {apartment.homeTruth.length > 0 && (
+                  <div className="min-w-0 grow basis-60">
+                    <HomeTruths
+                      data={apartment.homeTruth}
+                      label={t('truthsLabel')}
+                      title={t('truthsTitle')}
+                    />
+                  </div>
+                )}
+                {apartment.amenities.length > 0 && (
+                  <div className="min-w-0 grow basis-60">
+                    <AmenitiesList
+                      data={apartment.amenities}
+                      label={t('amenitiesLabel')}
+                      title={t('amenitiesTitle')}
+                    />
+                  </div>
+                )}
+                {essentials.length > 0 && (
+                  <div className="min-w-0 grow basis-60">
+                    <EssentialsList
+                      data={essentials}
+                      label={t('essentials')}
+                      title={t('essentialsTitle')}
+                      collapseAfter={3}
+                      moreLabel={(count) => t('essentialsMore', { count })}
+                    />
+                  </div>
+                )}
+                {comforts.length > 0 && (
+                  <div className="min-w-0 grow basis-60">
+                    <ComfortsList
+                      data={comforts}
+                      label={t('comforts')}
+                      title={t('comfortsTitle')}
+                    />
+                  </div>
+                )}
+              </div>
               {addresses.length > 0 && (
-                <div className="break-inside-avoid">
+                <div className="md:mt-12">
                   <InfoDetail
                     data={addresses as never}
                     title={t('location')}
                     district={apartment.district}
+                    variant="overlay"
                   />
-                </div>
-              )}
-              {apartment.homeTruth.length > 0 && (
-                <div className="break-inside-avoid">
-                  <HomeTruths
-                    data={apartment.homeTruth}
-                    label={t('truthsLabel')}
-                    title={t('truthsTitle')}
-                  />
-                </div>
-              )}
-              {apartment.amenities.length > 0 && (
-                <div className="break-inside-avoid">
-                  <AmenitiesList
-                    data={apartment.amenities}
-                    label={t('amenitiesLabel')}
-                    title={t('amenitiesTitle')}
-                  />
-                </div>
-              )}
-              {essentials.length > 0 && (
-                <div className="break-inside-avoid">
-                  <EssentialsList
-                    data={essentials}
-                    label={t('essentials')}
-                    title={t('essentialsTitle')}
-                    collapseAfter={3}
-                    moreLabel={(count) => t('essentialsMore', { count })}
-                  />
-                </div>
-              )}
-              {comforts.length > 0 && (
-                <div className="break-inside-avoid">
-                  <ComfortsList data={comforts} label={t('comforts')} title={t('comfortsTitle')} />
                 </div>
               )}
             </div>
