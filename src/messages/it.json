@@ -13,7 +13,7 @@
     "comforts": "Comfort",
     "ctaBookLabel": "Ti piace l'idea?",
     "ctaBookText": "Scopri disponibilità e prezzi in tempo reale per questo appartamento.",
-    "ctaBookTitle": "Verifica disponibilità",
+    "ctaBookTitle": "Scegli le tue date",
     "ctaContactButton": "Chatta su WhatsApp",
     "ctaContactLabel": "Parla con noi",
     "ctaContactText": "Chatta con il team di Acacia® su WhatsApp per un consiglio personalizzato sul tuo soggiorno.",
@@ -33,7 +33,7 @@
     "similarLabel": "Potrebbe piacerti anche",
     "similarTitle": "Appartamenti simili",
     "sleeps": "Ospiti",
-    "sleepsWord": "posti letto",
+    "sleepsWord": "ospiti",
     "truthsLabel": "Da sapere",
     "truthsTitle": "Per una grande esperienza",
     "wwlLabel": "Cosa adoriamo di questa casa",
@@ -44,7 +44,7 @@
     "noPosts": "Nessun articolo in questa categoria"
   },
   "booking": {
-    "body": "Date e prezzi arrivano dal nostro portale di prenotazione esterno, di cui ci fidiamo.",
+    "body": "Scegli date e ospiti: vedrai disponibilità e prezzo prima di confermare qualsiasi cosa.",
     "close": "Chiudi",
     "kicker": "Prenotazione",
     "loading": "Carico il calendario…",

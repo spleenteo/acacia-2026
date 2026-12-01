@@ -214,9 +214,11 @@ export default function ApartmentDetailContent({
               {(() => {
                 const beds = apartment.bedrooms ?? 0;
                 const baths = apartment.bathrooms ?? 0;
-                // Use the real `bedrooms` figure (the category label already
-                // embeds it, which caused "1 bedroom 1 bedroom apartment").
-                const bedLabel = t('bedLabel', { count: beds });
+                // The category name is the editor's own label ("Monolocale",
+                // "Appartamento 2 camere", "Villa") and already embeds the room
+                // count, so it is shown as is; the computed label is only a
+                // fallback for a house without a category.
+                const bedLabel = apartment.category?.name || t('bedLabel', { count: beds });
                 const pillClass =
                   'inline-block font-body font-medium text-label uppercase tracking-[0.15em] text-white px-3 py-1.5 rounded-sm';
                 const gold = (v: React.ReactNode) => (
