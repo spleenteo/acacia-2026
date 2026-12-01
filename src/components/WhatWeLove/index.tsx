@@ -55,9 +55,19 @@ export function WhatWeLoveIntro({ title, description }: IntroProps) {
  * left/right, followed by the full-gallery button. Rendered full width below
  * the description + sidebar block.
  */
+/** Photos shown in the full-size alternating flow before the rest pair up
+ *  (one more when the remainder is odd). */
+const ZIGZAG_COUNT = 3;
+
 export function WhatWeLoveGallery({ data, label, lightboxSlides }: GalleryProps) {
   const tGallery = useTranslations('gallery');
   const photos = data.map((d) => readFragment(GalleryImageFragment, d));
+  // Keep the paired grid even: an odd leftover joins the alternating flow
+  // instead of sitting alone in half a row.
+  const zigzagCount = Math.min(
+    photos.length,
+    ZIGZAG_COUNT + (Math.max(photos.length - ZIGZAG_COUNT, 0) % 2),
+  );
 
   if (photos.length === 0 && !lightboxSlides?.length) return null;
 
@@ -68,11 +78,27 @@ export function WhatWeLoveGallery({ data, label, lightboxSlides }: GalleryProps)
           <p className="font-body text-label uppercase tracking-[0.22em] text-primary font-medium mb-6">
             {label}
           </p>
+          {/* The first photos alternate full size; the rest pair up, so a long
+              gallery does not push the reviews several screens down (the full
+              set is one click away in the lightbox below). */}
           <div className="space-y-10 md:space-y-20">
-            {photos.map((photo, i) => (
+            {photos.slice(0, zigzagCount).map((photo, i) => (
               <ZigZagItem key={photo.id} photo={photo} isRight={i % 2 === 1} index={i} />
             ))}
           </div>
+          {photos.length > zigzagCount && (
+            <div className="mt-10 grid gap-10 md:mt-20 md:grid-cols-2 md:gap-x-8 md:gap-y-12">
+              {photos.slice(zigzagCount).map((photo, i) => (
+                <ZigZagItem
+                  key={photo.id}
+                  photo={photo}
+                  isRight={i % 2 === 1}
+                  index={zigzagCount + i}
+                  paired
+                />
+              ))}
+            </div>
+          )}
         </>
       )}
 
@@ -92,7 +118,18 @@ export function WhatWeLoveGallery({ data, label, lightboxSlides }: GalleryProps)
  * with a serif face and a slightly skewed shape. It fades + slides + pops in
  * (overshoot easing) only once the photo is essentially fully in view.
  */
-function ZigZagItem({ photo, isRight, index }: { photo: Photo; isRight: boolean; index: number }) {
+function ZigZagItem({
+  photo,
+  isRight,
+  index,
+  paired = false,
+}: {
+  photo: Photo;
+  isRight: boolean;
+  index: number;
+  /** Half-width cell of the paired grid: full cell width, caption kept inside. */
+  paired?: boolean;
+}) {
   const imgRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -132,8 +169,8 @@ function ZigZagItem({ photo, isRight, index }: { photo: Photo; isRight: boolean;
         // only grazes the photo's top edge instead of covering a big slice of
         // it. The padding stays INSIDE the block, so it never collides with the
         // previous item. lg restores the original inline overlay.
-        'relative pt-16 lg:pt-0 md:w-[72%]',
-        isRight ? 'md:ml-auto' : 'md:mr-auto',
+        photo.description ? 'relative pt-16 lg:pt-0' : 'relative',
+        paired ? '' : ['md:w-[72%]', isRight ? 'md:ml-auto' : 'md:mr-auto'].join(' '),
       ].join(' ')}
     >
       <div ref={imgRef}>
@@ -158,7 +195,13 @@ function ZigZagItem({ photo, isRight, index }: { photo: Photo; isRight: boolean;
             // reserved padding above the photo and only its bottom edge overlaps
             // the image. Desktop keeps the original inline overlay (top: 24px).
             'absolute top-2 lg:top-6 z-10 max-w-[15rem] md:max-w-xs px-7 py-3 lg:py-5',
-            isRight ? 'left-0 md:-left-10' : 'right-0 md:-right-10',
+            paired
+              ? isRight
+                ? 'left-0 lg:-left-4'
+                : 'right-0 lg:-right-4'
+              : isRight
+                ? 'left-0 md:-left-10'
+                : 'right-0 md:-right-10',
             'transition-all duration-700',
             textClass,
             visible
