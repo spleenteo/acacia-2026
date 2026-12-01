@@ -12,25 +12,28 @@ import { isLightColor } from '@/lib/heroColor';
 import { wonkyClip } from '@/lib/wonkyClip';
 import type { LightboxSlide } from '@/components/Lightbox';
 
-type Props = {
-  data: FragmentOf<typeof GalleryImageFragment>[];
+type IntroProps = {
   title: string;
-  label: string;
   description?: string | null;
+};
+
+type GalleryProps = {
+  data: FragmentOf<typeof GalleryImageFragment>[];
+  label: string;
   lightboxSlides?: LightboxSlide[];
 };
 
 type Photo = ResultOf<typeof GalleryImageFragment>;
 
-export default function WhatWeLove({ data, title, label, description, lightboxSlides }: Props) {
-  const tGallery = useTranslations('gallery');
+/**
+ * The apartment's claim and description. It sits beside the facts sidebar, so
+ * a guest reads the facts before the long photo flow below.
+ */
+export function WhatWeLoveIntro({ title, description }: IntroProps) {
   const headingRef = useInView<HTMLDivElement>();
-  const photos = data.map((d) => readFragment(GalleryImageFragment, d));
 
   return (
     <div>
-      {/* Title only — the "What We Love" kicker now sits with the gallery it
-          labels (below), letting the heading rise into the reclaimed space. */}
       <div ref={headingRef} className="mb-6">
         <h2 className="font-heading text-h2 text-dark">
           <em>{title}</em>
@@ -38,16 +41,28 @@ export default function WhatWeLove({ data, title, label, description, lightboxSl
       </div>
 
       {description && (
-        <div className="mb-16 md:mb-24">
-          <HtmlContent
-            html={description}
-            className="font-body text-body-lg text-dark leading-relaxed prose-acacia"
-          />
-        </div>
+        <HtmlContent
+          html={description}
+          className="max-w-2xl font-body text-body-lg text-dark leading-relaxed prose-acacia"
+        />
       )}
+    </div>
+  );
+}
 
-      {/* Vertical, alternating photo flow — every wwl_gallery image, left/right.
-          The "What We Love" kicker labels this gallery directly. */}
+/**
+ * "What We Love": every wwl_gallery image in a vertical flow, alternating
+ * left/right, followed by the full-gallery button. Rendered full width below
+ * the description + sidebar block.
+ */
+export function WhatWeLoveGallery({ data, label, lightboxSlides }: GalleryProps) {
+  const tGallery = useTranslations('gallery');
+  const photos = data.map((d) => readFragment(GalleryImageFragment, d));
+
+  if (photos.length === 0 && !lightboxSlides?.length) return null;
+
+  return (
+    <div>
       {photos.length > 0 && (
         <>
           <p className="font-body text-label uppercase tracking-[0.22em] text-primary font-medium mb-6">

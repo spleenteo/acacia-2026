@@ -15,7 +15,7 @@ import InfoDetail from '@/components/InfoDetail';
 import KeyFacts from '@/components/KeyFacts';
 import DistrictLink from '@/components/DistrictLink';
 import BookingSidebar from '@/components/BookingSidebar';
-import WhatWeLove from '@/components/WhatWeLove';
+import { WhatWeLoveIntro, WhatWeLoveGallery } from '@/components/WhatWeLove';
 import { FeaturedSlideshowFragment } from '@/components/WhatWeLove/fragment';
 import HomeTruths from '@/components/HomeTruths';
 import ReviewsList from '@/components/ReviewsList';
@@ -298,38 +298,32 @@ export default function ApartmentDetailContent({
       {/* Content scrolls BEHIND the hero — on mobile it tucks up under the
           hero's diagonal (negative margin) so there's no white band. */}
       <div className="relative z-0 -mt-8 lg:mt-0">
-        {/* ── Two-column layout ── */}
-        <div className="mx-auto max-w-7xl px-5 md:px-8 pt-[68px] pb-16 lg:pt-10 lg:pb-20">
-          <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-16 xl:gap-20">
-            {/* ── Main content ── */}
+        {/* ── Intro, then facts ── A side column ran out long before the
+            description or the photo flow did and left a void beside one of
+            them, so the facts run as their own full-width band instead: a
+            guest reads the description, then checks the facts, then sees the
+            photos. */}
+        <div className="mx-auto max-w-7xl px-5 md:px-8 pt-[68px] pb-16 lg:pt-10 lg:pb-24">
+          <div>
             <div className="min-w-0">
               <KeyFacts data={keyFacts as never} label={t('info')} />
 
-              {/* What We Love + Description */}
-              {(apartment.wwlGallery.length >= 2 || apartment.description) && (
-                <section className="mb-16 lg:mb-20">
-                  <WhatWeLove
-                    data={apartment.wwlGallery}
-                    label={t('wwlLabel')}
+              {(apartment.claim || apartment.description) && (
+                <section>
+                  <WhatWeLoveIntro
                     title={apartment.claim ?? ''}
                     description={apartment.description}
-                    lightboxSlides={apartment.featuredSlideshow
-                      .map((f) => readFragment(FeaturedSlideshowFragment, f))
-                      .filter((img) => img.full)
-                      .map((img) => toSlide(img.full!, img.title || img.alt))}
                   />
                 </section>
               )}
             </div>
 
-            {/* ── Sidebar ── */}
-            {/* top-[-40px] cancels the first widget's WidgetTitle top margin
-                (mt-10) so the sidebar's first label lines up with the content
-                column's "What We Love" label. On tablet (md, no lg sidebar yet)
-                the widgets flow into two balanced columns (CSS multi-column, so
-                the tall map widget doesn't leave a gap beside a short list);
-                each widget stays intact and CIN/APE spans the full width below. */}
-            <div className="mt-12 md:columns-2 md:gap-8 lg:mt-0 lg:columns-1 lg:relative lg:top-[-40px]">
+            {/* ── Facts band ── On tablet a CSS multi-column (two balanced
+                columns, so the tall map widget never leaves a gap beside a
+                short list). From lg a three-column grid instead: multi-column
+                drops the top margin of a widget that starts a new column, so
+                the column heads would sit at different heights. */}
+            <div className="mt-12 md:columns-2 md:gap-8 lg:mt-6 lg:grid lg:columns-auto lg:grid-cols-3 lg:items-start lg:gap-x-12">
               <BookingSidebar
                 name={apartment.name}
                 district={apartment.district?.name}
@@ -376,23 +370,36 @@ export default function ApartmentDetailContent({
                   <ComfortsList data={comforts} title={t('comforts')} />
                 </div>
               )}
-              {(apartment.cin || apartment.ape) && (
-                <div className="mt-10 pt-6 border-t border-border/50 flex flex-wrap gap-x-6 gap-y-1 md:[column-span:all]">
-                  {apartment.cin && (
-                    <p className="font-body text-fine text-muted">
-                      <span className="font-medium">CIN:</span> {apartment.cin}
-                    </p>
-                  )}
-                  {apartment.ape && (
-                    <p className="font-body text-fine text-muted">
-                      <span className="font-medium">APE:</span> {apartment.ape}
-                    </p>
-                  )}
-                </div>
-              )}
             </div>
           </div>
         </div>
+
+        {/* What We Love — the photo flow, full width so the pictures get the
+            room the sidebar column used to take from them. */}
+        <section className="mx-auto max-w-7xl px-5 pb-16 md:px-8 lg:pb-24">
+          <WhatWeLoveGallery
+            data={apartment.wwlGallery}
+            label={t('wwlLabel')}
+            lightboxSlides={apartment.featuredSlideshow
+              .map((f) => readFragment(FeaturedSlideshowFragment, f))
+              .filter((img) => img.full)
+              .map((img) => toSlide(img.full!, img.title || img.alt))}
+          />
+          {(apartment.cin || apartment.ape) && (
+            <div className="mt-12 flex flex-wrap gap-x-6 gap-y-1 border-t border-border/50 pt-6">
+              {apartment.cin && (
+                <p className="font-body text-fine text-muted">
+                  <span className="font-medium">CIN:</span> {apartment.cin}
+                </p>
+              )}
+              {apartment.ape && (
+                <p className="font-body text-fine text-muted">
+                  <span className="font-medium">APE:</span> {apartment.ape}
+                </p>
+              )}
+            </div>
+          )}
+        </section>
 
         {/* ── Full-width sections ── */}
 
