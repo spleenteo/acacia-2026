@@ -1,3 +1,4 @@
+import { setRequestLocale } from 'next-intl/server';
 import { executeQuery } from '@/lib/datocms/executeQuery';
 import { graphql, readFragment, type FragmentOf, type ResultOf } from '@/lib/datocms/graphql';
 import { type Locale } from '@/i18n/config';
@@ -306,6 +307,7 @@ export default async function ApartmentDetailPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
+  setRequestLocale(locale);
   const { isEnabled: isDraftModeEnabled } = await draftMode();
 
   const variables = { locale: locale as Locale, slug };

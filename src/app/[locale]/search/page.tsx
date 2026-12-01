@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { type Locale } from '@/i18n/config';
 import SearchResults from './SearchResults';
@@ -23,6 +23,7 @@ export default async function SearchPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const { q } = await searchParams;
 
   return (
