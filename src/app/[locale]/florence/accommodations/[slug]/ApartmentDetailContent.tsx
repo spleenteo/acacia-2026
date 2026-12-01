@@ -82,21 +82,31 @@ export default function ApartmentDetailContent({
     return () => setPageBooking(null);
   }, [beddyId, houseName, districtName, setPageBooking]);
 
-  // While the closing band (which carries its own WhatsApp button) is on
-  // screen, the floating WhatsApp button would be a second copy of the same
-  // action right beside it: flag the root so global.css hides it.
+  // While the closing band (which carries its own booking and WhatsApp
+  // buttons) is on screen, the floating WhatsApp button and the mobile booking
+  // bar would be second copies of the same actions right beside it; likewise,
+  // while the hero's own booking button is visible the header one is a
+  // duplicate. Flag the root so global.css steps the copies aside.
   const ctaBandRef = useRef<HTMLElement>(null);
+  const heroCtaRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const band = ctaBandRef.current;
-    if (!band) return;
     const root = document.documentElement;
-    const observer = new IntersectionObserver(([entry]) => {
-      root.toggleAttribute('data-inline-whatsapp', entry.isIntersecting);
-    });
-    observer.observe(band);
+    const watch = (el: Element | null, flag: string) => {
+      if (!el) return () => {};
+      const observer = new IntersectionObserver(([entry]) => {
+        root.toggleAttribute(flag, entry.isIntersecting);
+      });
+      observer.observe(el);
+      return () => {
+        observer.disconnect();
+        root.removeAttribute(flag);
+      };
+    };
+    const stopBand = watch(ctaBandRef.current, 'data-inline-cta');
+    const stopHero = watch(heroCtaRef.current, 'data-hero-cta');
     return () => {
-      observer.disconnect();
-      root.removeAttribute('data-inline-whatsapp');
+      stopBand();
+      stopHero();
     };
   }, [apartment?.id]);
 
@@ -271,7 +281,7 @@ export default function ApartmentDetailContent({
                         {', '}
                         {gold(baths)} {t('bathWord', { count: baths })}
                       </p>
-                      <div className="hidden shrink-0 lg:block">
+                      <div ref={heroCtaRef} className="hidden shrink-0 lg:block">
                         <ScrollToBooking
                           widgetCode={apartment.beddyId}
                           className="cursor-pointer rounded-pill bg-primary px-8 py-3.5 font-body text-body font-medium tracking-wide text-white transition-colors duration-300 hover:bg-primary-hover"

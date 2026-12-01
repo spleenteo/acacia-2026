@@ -145,12 +145,23 @@
   }
 }
 
-/* On an apartment page the closing band carries its own WhatsApp button:
-   while it is on screen the floating one steps aside (the page sets the flag).
-   visibility also takes it out of the tab order. */
-:root[data-inline-whatsapp] [data-floating-whatsapp] {
+/* On an apartment page the page flags the root while a section carries its
+   own copy of a floating action (ApartmentDetailContent): the closing band
+   has booking + WhatsApp, the hero has the booking button. The floating copy
+   steps aside; visibility also takes it out of the tab order. */
+:root[data-inline-cta] [data-floating-whatsapp] {
   opacity: 0;
   visibility: hidden;
+}
+:root[data-inline-cta] [data-mobile-booking-bar] {
+  transform: translateY(100%);
+  visibility: hidden;
+}
+@media (min-width: 64rem) {
+  :root[data-hero-cta] [data-header-book] {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 @layer base {
