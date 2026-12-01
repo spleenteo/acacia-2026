@@ -69,13 +69,18 @@ export default function ApartmentDetailContent({
   }, [apartment?.id]);
 
   // The header's Book CTA does not know which apartment is on screen: register
-  // this one's Beddy widget so it opens it rather than the site-wide one.
-  const { setPageWidgetCode } = useBooking();
+  // this one's Beddy widget so it opens it rather than the site-wide one, and
+  // its name and district so the modal says which house is being booked.
+  const { setPageBooking } = useBooking();
   const beddyId = apartment?.beddyId ?? null;
+  const houseName = apartment?.name ?? null;
+  const districtName = apartment?.district?.name ?? null;
   useEffect(() => {
-    setPageWidgetCode(beddyId);
-    return () => setPageWidgetCode(null);
-  }, [beddyId, setPageWidgetCode]);
+    setPageBooking(
+      houseName ? { widgetCode: beddyId, name: houseName, district: districtName } : null,
+    );
+    return () => setPageBooking(null);
+  }, [beddyId, houseName, districtName, setPageBooking]);
 
   // While the closing band (which carries its own WhatsApp button) is on
   // screen, the floating WhatsApp button would be a second copy of the same

@@ -43,6 +43,13 @@
     "label": "Acacia Magazine",
     "noPosts": "No posts in this category"
   },
+  "booking": {
+    "kicker": "Booking",
+    "title": "Book your stay",
+    "titleFor": "Book {name}",
+    "body": "Dates and prices come from our booking portal, an outside service we trust.",
+    "close": "Close"
+  },
   "chat": {
     "closeLabel": "Close",
     "cta": "Message us on WhatsApp",
