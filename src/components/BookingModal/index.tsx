@@ -9,9 +9,19 @@ import { trackEvent } from '@/lib/analytics';
 const TONES_LIST: Tone[] = ['rust', 'gold', 'sage', 'slate'];
 
 type OpenOptions = { widgetCode?: string | null; source?: string };
-type BookingContextValue = { open: (opts?: OpenOptions) => void; close: () => void };
+type BookingContextValue = {
+  open: (opts?: OpenOptions) => void;
+  close: () => void;
+  /** A page (an apartment) registers its own widget, so a Book CTA that does
+   *  not know the page, like the header's, still opens the right one. */
+  setPageWidgetCode: (code: string | null) => void;
+};
 
-const BookingContext = createContext<BookingContextValue>({ open: () => {}, close: () => {} });
+const BookingContext = createContext<BookingContextValue>({
+  open: () => {},
+  close: () => {},
+  setPageWidgetCode: () => {},
+});
 
 export function useBooking() {
   return useContext(BookingContext);
@@ -58,6 +68,10 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
   const [tone, setTone] = useState<Tone>('sage');
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const pageWidgetCodeRef = useRef<string | null>(null);
+  const setPageWidgetCode = useCallback((code: string | null) => {
+    pageWidgetCodeRef.current = code;
+  }, []);
 
   const open = useCallback(
     (opts?: OpenOptions) => {
@@ -65,7 +79,7 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
       // ('header' or 'apartment'). The current page is attached by GA automatically.
       trackEvent('book_cta', { location: opts?.source ?? 'unknown' });
       triggerRef.current = document.activeElement as HTMLElement | null;
-      setWidgetCode(opts?.widgetCode || defaultWidgetCode);
+      setWidgetCode(opts?.widgetCode || pageWidgetCodeRef.current || defaultWidgetCode);
       // A random tone for the label chip each time the modal opens.
       setTone(TONES_LIST[Math.floor(Math.random() * TONES_LIST.length)]);
       setMounted(true);
@@ -104,7 +118,7 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
   const intro = INTRO[locale];
 
   return (
-    <BookingContext.Provider value={{ open, close }}>
+    <BookingContext.Provider value={{ open, close, setPageWidgetCode }}>
       {/* `contents` adds no box, so the layout is the same with or without it. */}
       <div className="contents" inert={mounted}>
         {children}

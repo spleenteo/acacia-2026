@@ -21,6 +21,7 @@ import HomeTruths from '@/components/HomeTruths';
 import ReviewsList from '@/components/ReviewsList';
 import RelatedContent from '@/components/RelatedContent';
 import ScrollToBooking from '@/components/ScrollToBooking';
+import { useBooking } from '@/components/BookingModal';
 import { OverDarkHeader } from '@/components/HeaderTheme';
 import { type ApartmentCardFragment } from '@/components/ApartmentCard/fragment';
 import { type MoodCardFragment } from '@/components/MoodCard';
@@ -66,6 +67,15 @@ export default function ApartmentDetailContent({
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [apartment?.id]);
+
+  // The header's Book CTA does not know which apartment is on screen: register
+  // this one's Beddy widget so it opens it rather than the site-wide one.
+  const { setPageWidgetCode } = useBooking();
+  const beddyId = apartment?.beddyId ?? null;
+  useEffect(() => {
+    setPageWidgetCode(beddyId);
+    return () => setPageWidgetCode(null);
+  }, [beddyId, setPageWidgetCode]);
 
   // While the closing band (which carries its own WhatsApp button) is on
   // screen, the floating WhatsApp button would be a second copy of the same
@@ -306,7 +316,7 @@ export default function ApartmentDetailContent({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/acacia-isologo.svg" alt="" className="h-6 w-6" />
               <span className="font-body text-caption font-medium tracking-wide text-dark">
-                Acacia Reward
+                {t('acaciaReward')}
               </span>
             </div>
           </div>

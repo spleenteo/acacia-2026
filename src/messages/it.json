@@ -1,7 +1,8 @@
 {
   "apartment": {
+    "acaciaReward": "Acacia Reward",
     "allPhotos": "Galleria foto",
-    "amenitiesLabel": "Amenities",
+    "amenitiesLabel": "Dotazioni",
     "amenitiesTitle": "La casa include",
     "bathWord": "{count, plural, one {bagno} other {bagni}}",
     "bathrooms": "Bagni",
@@ -9,7 +10,7 @@
     "bedrooms": "Camere",
     "book": "Verifica disponibilità",
     "bookingScoreAlt": "Punteggio Booking.com",
-    "comforts": "Comforts",
+    "comforts": "Comfort",
     "ctaBookLabel": "Ti piace l'idea?",
     "ctaBookText": "Scopri disponibilità e prezzi in tempo reale per questo appartamento.",
     "ctaBookTitle": "Verifica disponibilità",
@@ -100,7 +101,7 @@
     "close": "Chiudi",
     "next": "Successiva",
     "previous": "Precedente",
-    "viewAll": "View gallery"
+    "viewAll": "Tutte le foto"
   },
   "guestbook": {
     "kicker": "Guestbook"

@@ -89,7 +89,7 @@ export default function WhatsAppWidget() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label={t('closeLabel')}
-            className="-mr-1 shrink-0 p-1 text-white/60 transition-colors hover:text-white"
+            className="-mr-2 -mt-1 shrink-0 p-2 text-white/60 transition-colors hover:text-white"
           >
             <svg
               viewBox="0 0 24 24"
