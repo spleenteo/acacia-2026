@@ -126,7 +126,8 @@ export default function LocaleSwitcher({
   // control rather than as decoration.
   if (variant === 'header') {
     const tone = onLight ? HEADER_TONES.light : HEADER_TONES.dark;
-    const cell = 'px-1.5 py-1 font-body text-label uppercase tracking-[0.06em] leading-none';
+    // px-2 py-1.5 makes the link cell at least 24px tall (WCAG 2.5.8).
+    const cell = 'px-2 py-1.5 font-body text-label uppercase tracking-[0.06em] leading-none';
     return (
       <div
         className={`inline-flex items-center overflow-hidden rounded-pill border transition-colors duration-300 ${tone.wrap}`}
@@ -186,7 +187,7 @@ export default function LocaleSwitcher({
                 e.preventDefault();
                 handleSwitch(l);
               }}
-              className={`uppercase transition-colors duration-200 ${tone.idle}`}
+              className={`-mx-1 -my-1 inline-block px-1 py-1 uppercase transition-colors duration-200 ${tone.idle}`}
             >
               {l}
             </a>

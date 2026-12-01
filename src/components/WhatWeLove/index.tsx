@@ -202,11 +202,12 @@ function ZigZagItem({
               : isRight
                 ? 'left-0 md:-left-10'
                 : 'right-0 md:-right-10',
-            'transition-all duration-700',
+            'transition-all duration-700 motion-reduce:transition-none',
             textClass,
+            // Under reduced motion the caption is simply there, no entrance.
             visible
               ? 'opacity-100 translate-x-0 scale-100'
-              : `opacity-0 scale-95 ${isRight ? '-translate-x-6' : 'translate-x-6'}`,
+              : `opacity-0 scale-95 motion-reduce:translate-x-0 motion-reduce:scale-100 motion-reduce:opacity-100 ${isRight ? '-translate-x-6' : 'translate-x-6'}`,
           ].join(' ')}
         >
           <p className="font-heading text-h4 leading-snug">{photo.description}</p>

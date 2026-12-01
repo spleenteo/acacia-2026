@@ -174,6 +174,7 @@ export default function ApartmentDetailContent({
             clipPath: heroClip,
             transition: 'clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
+          data-motion
         />
 
         {/* Dark photo / colour hero → transparent white header until scrolled. */}
@@ -255,9 +256,12 @@ export default function ApartmentDetailContent({
                             // "#district" href was resolving against the path
                             // directory and dropping the apartment slug.
                             e.preventDefault();
+                            const reduce = window.matchMedia(
+                              '(prefers-reduced-motion: reduce)',
+                            ).matches;
                             document
                               .getElementById('district')
-                              ?.scrollIntoView({ behavior: 'smooth' });
+                              ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
                           }}
                           className={`${pillClass} cursor-pointer transition-opacity hover:opacity-85`}
                           style={{ backgroundColor: pillB }}
@@ -489,7 +493,7 @@ export default function ApartmentDetailContent({
                 <p className="font-body text-label uppercase tracking-[0.18em] text-gold font-medium mb-2">
                   {t('ctaBookLabel')}
                 </p>
-                <h3 className="font-heading italic text-h3 text-white mb-4">{t('ctaBookTitle')}</h3>
+                <h2 className="font-heading italic text-h3 text-white mb-4">{t('ctaBookTitle')}</h2>
                 <p className="font-body text-body text-white/60 mb-6 max-w-md text-pretty">
                   {t('ctaBookText')}
                 </p>
@@ -506,9 +510,9 @@ export default function ApartmentDetailContent({
                 <p className="font-body text-label uppercase tracking-[0.18em] text-gold font-medium mb-2">
                   {t('ctaContactLabel')}
                 </p>
-                <h3 className="font-heading italic text-h3 text-white mb-4">
+                <h2 className="font-heading italic text-h3 text-white mb-4">
                   {t('ctaContactTitle')}
-                </h3>
+                </h2>
                 <p className="font-body text-body text-white/60 mb-6 max-w-md text-pretty">
                   {t('ctaContactText')}
                 </p>

@@ -410,6 +410,13 @@ body.lightbox-open beddy-bar {
   .hero-enter > * {
     animation: none;
   }
+  /* Inline transitions (the apartment hero's diagonal wipe, its photo
+     cross-fade) opt in with data-motion so reduced motion can switch them off. */
+  [data-motion],
+  .hero-photo,
+  .hero-photo * {
+    transition: none !important;
+  }
 }
 
 @layer components {
