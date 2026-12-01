@@ -8,8 +8,10 @@ import { canonicalPath, localizedPath } from '@/i18n/paths';
  * Renamed in V3: every `NEXT_LOCALE` already on a visitor's machine — most of
  * them written by a visit rather than by a choice — goes inert the moment this
  * ships, instead of steering them for another year. next-intl does not read it
- * in this project: it resolves the locale from `x-next-intl-locale` and
- * `requestLocale`, so the conventional name bought us nothing.
+ * in this project: it gets the locale from `setRequestLocale` in every
+ * `[locale]` layout and page (which keeps those routes static);
+ * `x-next-intl-locale` is only the fallback for code that skips it, and
+ * reading it makes a route dynamic. The conventional name bought us nothing.
  */
 const LOCALE_COOKIE = 'acacia_locale';
 const ONE_YEAR = 60 * 60 * 24 * 365;

@@ -60,7 +60,7 @@ Every collection query either omits `first:` (silent default of 20) or hard-caps
 ### Perf
 
 - **DistrictCardFragment over-fetches the entire gallery's responsiveImage** — `src/components/DistrictCard/fragment.ts:13-20`. Card/detail only read `gallery[0]` but the fragment pulls full srcset + blur-up for every image of all 13 districts. Fix: fetch only the cover image. Effort: medium.
-- **Home page is a `'use client'` component receiving the full query incl. a 50-review pool** — `src/app/[locale]/HomeContent.tsx`. The 50-item `spotlightReviews` pool is serialized to the client to pick one. Fix: keep HomeContent a server component, do the spotlight pick on the server, push `'use client'` to the interactive leaves. Effort: medium.
+- **Home page is a `'use client'` component receiving the full query incl. a 50-review pool** — `src/app/[locale]/HomeContent.tsx`. The spotlight pick stays client-side by owner decision (2026-11-30): it rotates on every visit while the page is served static. The remaining cost is the 50-review pool serialized to the client. 50 is deliberate (about 10 distinct apartments after dedup, see the query comment in `src/app/[locale]/page.tsx`), so the trade-off is payload size against rotation variety. Effort: low.
 - **FAQ alternate-locale trees fetched sequentially** — `src/app/[locale]/faq/[[...slug]]/page.tsx:217-221` and `:120-124`. Serial `await fetchFaqTree(l)` in a for-loop (extra round-trip per render). Fix: `Promise.all`. Effort: low.
 - **VideoBlockFragment over-fetches `thumbnailUrl`** (never consumed) — `src/components/StructuredText/blocksFragment.ts:53`. Fix: drop it. Effort: low.
 
