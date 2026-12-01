@@ -50,6 +50,8 @@ Scripts are in `package.json`; the non-obvious ones:
 
 Each route has `page.tsx` (server: query, `generateMetadata`, `generateStaticParams`, draft/published switch) and a `*Content.tsx` presentational component. In Draft Mode `page.tsx` returns `<RealtimeWrapper>` (`src/lib/datocms/realtime/`) spread with `getDraftRealtimeOptions()`, so editors get live updates via `useQuerySubscription`; otherwise it renders the Content component directly. Follow the `realtime-page-pattern` skill when adding a page; never duplicate `RealtimeWrapper`.
 
+Every `[locale]` layout and page calls `setRequestLocale(locale)` right after `await params`, before any next-intl call; without it next-intl falls back to `headers()` and the route silently turns `ƒ (Dynamic)`, so it is rendered on a function at every visit. The API is deprecated but kept over `next/root-params`: see `docs/decisions-log/2026-12-01-set-request-locale-despite-deprecation.md`.
+
 Legacy text fields (apartment/district/home `description`, `abstract`, `claim`) are still queried with `markdown: true` and rendered by `<HtmlContent>`; newer models use Structured Text (`src/components/StructuredText*`).
 
 ## Draft Mode, Content Link and stega
@@ -75,6 +77,7 @@ Legacy text fields (apartment/district/home `description`, `abstract`, `claim`) 
 - No hardcoded UI strings except in `not-found.tsx`, `error.tsx` and `NotFoundScene` (no locale context there, copy is bilingual). Source of truth is `src/messages/en.json` and `it.json`, nested by section (`section.camelCaseKey`).
 - `src/i18n/request.ts` imports the JSON of the requested locale and feeds next-intl; the locale layout provides `NextIntlClientProvider`. `src/i18n/appConfig.ts` types the keys, so an unknown key or a key in one language only fails `tsc`; computed keys need a literal map (`as const satisfies`).
 - Client components: `useTranslations('section')`; server components: `await getTranslations('section')` from `next-intl/server`. ICU placeholders: `t('key', { name })`. Sections are whatever `useTranslations('…')` calls exist in `src/` — grep before inventing a new one.
+- Server-side next-intl calls (`getTranslations`, `getMessages`) only render statically if `setRequestLocale(locale)` ran first in that layout/page (see § Page pattern).
 - New string: add the key to both JSON files, then `t('key')`. It ships with a deploy, no CMS and no webhook.
 
 ## Turbopack workaround

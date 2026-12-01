@@ -26,6 +26,7 @@ import { executeQuery } from '@/lib/datocms/executeQuery';
 import { graphql } from '@/lib/datocms/graphql';
 import { type Locale } from '@/i18n/config';
 import { draftMode } from 'next/headers';
+import { setRequestLocale } from 'next-intl/server';
 import { TagFragment } from '@/lib/datocms/commonFragments';
 import { toNextMetadata } from 'react-datocms';
 import type { Metadata } from 'next';
@@ -84,6 +85,7 @@ export const query = graphql(
 // ── Page component ──
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const { isEnabled: isDraftModeEnabled } = await draftMode();
 
   const variables = { locale: locale as Locale };
@@ -148,6 +150,7 @@ export default function PageContent({ locale, data }: PageProps & { data: PageDa
 5. **RealtimeWrapper props are always the same** — token, query, variables, initialData, includeDrafts, excludeInvalid, contentLink, baseEditingUrl, environment
 6. **Only the main query gets real-time updates** — secondary queries (reviews, similar items, etc.) are fetched server-side and passed via `resolvedProps`
 7. **Detail pages with `notFound()`** — call `notFound()` between data fetch and render, before the draft mode check
+8. **Every `[locale]` page calls `setRequestLocale(locale)` right after `await params`, before any next-intl call** — otherwise next-intl falls back to `headers()` and the route silently turns `ƒ (Dynamic)`
 
 ## Detail Page with Multiple Queries
 

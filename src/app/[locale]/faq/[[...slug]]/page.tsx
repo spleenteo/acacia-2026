@@ -1,3 +1,4 @@
+import { setRequestLocale } from 'next-intl/server';
 import { executeQuery } from '@/lib/datocms/executeQuery';
 import { graphql } from '@/lib/datocms/graphql';
 import { type Locale, locales } from '@/i18n/config';
@@ -122,6 +123,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function FaqPage({ params }: { params: Promise<Params> }) {
   const { locale, slug } = await params;
+  setRequestLocale(locale);
   const loc = locale as Locale;
   const { isEnabled: includeDrafts } = await draftMode();
 

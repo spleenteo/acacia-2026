@@ -30,6 +30,59 @@ type Props = {
   emptyLabel?: string;
 };
 
+type FilterButtonsProps = {
+  categories: Category[];
+  allLabel: string;
+  activeCategory: string | null;
+  /** Omitted in the Suspense fallback, where the row is inert until hydration. */
+  onSelect?: (slug: string | null) => void;
+};
+
+function FilterButtons({ categories, allLabel, activeCategory, onSelect }: FilterButtonsProps) {
+  return (
+    <div className="flex flex-wrap justify-start gap-x-1 gap-y-1 mb-10">
+      {[
+        { slug: null as string | null, label: allLabel },
+        ...categories.map((c) => ({ slug: c.slug, label: c.name })),
+      ].map((item, i) => {
+        const isActive = (item.slug ?? null) === (activeCategory ?? null);
+        return (
+          <button
+            key={item.slug ?? '__all'}
+            type="button"
+            onClick={onSelect ? () => onSelect(item.slug) : undefined}
+            className="group relative inline-flex items-center px-3 py-1.5 font-body text-body-sm font-normal tracking-wide cursor-pointer"
+          >
+            {/* Wonky-clip tint that wipes in on hover (and stays for the active filter). */}
+            <span
+              aria-hidden
+              className={[
+                'pointer-events-none absolute -inset-x-1 -inset-y-0.5 transition-all duration-300',
+                isActive
+                  ? 'scale-100 opacity-100'
+                  : 'scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100',
+              ].join(' ')}
+              style={{
+                backgroundColor: FILTER_TINTS[i % FILTER_TINTS.length],
+                clipPath: wonkyClip(i + 1),
+                transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+              }}
+            />
+            <span
+              className={[
+                'relative transition-colors duration-300',
+                isActive ? 'text-dark font-medium' : 'text-muted group-hover:text-dark',
+              ].join(' ')}
+            >
+              {item.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function CategoryFilterInner({ categories, items, allLabel, emptyLabel }: Props) {
   const searchParams = useSearchParams();
   const [activeCategory, setActiveCategory] = useState<string | null>(searchParams.get('category'));
@@ -58,46 +111,12 @@ function CategoryFilterInner({ categories, items, allLabel, emptyLabel }: Props)
 
   return (
     <>
-      <div className="flex flex-wrap justify-start gap-x-1 gap-y-1 mb-10">
-        {[
-          { slug: null as string | null, label: allLabel },
-          ...categories.map((c) => ({ slug: c.slug, label: c.name })),
-        ].map((item, i) => {
-          const isActive = (item.slug ?? null) === (activeCategory ?? null);
-          return (
-            <button
-              key={item.slug ?? '__all'}
-              type="button"
-              onClick={() => setCategory(item.slug)}
-              className="group relative inline-flex items-center px-3 py-1.5 font-body text-body-sm font-normal tracking-wide cursor-pointer"
-            >
-              {/* Wonky-clip tint that wipes in on hover (and stays for the active filter). */}
-              <span
-                aria-hidden
-                className={[
-                  'pointer-events-none absolute -inset-x-1 -inset-y-0.5 transition-all duration-300',
-                  isActive
-                    ? 'scale-100 opacity-100'
-                    : 'scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100',
-                ].join(' ')}
-                style={{
-                  backgroundColor: FILTER_TINTS[i % FILTER_TINTS.length],
-                  clipPath: wonkyClip(i + 1),
-                  transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
-                }}
-              />
-              <span
-                className={[
-                  'relative transition-colors duration-300',
-                  isActive ? 'text-dark font-medium' : 'text-muted group-hover:text-dark',
-                ].join(' ')}
-              >
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <FilterButtons
+        categories={categories}
+        allLabel={allLabel}
+        activeCategory={activeCategory}
+        onSelect={setCategory}
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-12 sm:gap-6">
         {filteredItems.map((item) => (
@@ -118,11 +137,18 @@ export default function CategoryFilter(props: Props) {
   return (
     <Suspense
       fallback={
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-12 sm:gap-6">
-          {props.items.map((item) => (
-            <div key={item.id}>{item.node}</div>
-          ))}
-        </div>
+        <>
+          <FilterButtons
+            categories={props.categories}
+            allLabel={props.allLabel}
+            activeCategory={null}
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-12 sm:gap-6">
+            {props.items.map((item) => (
+              <div key={item.id}>{item.node}</div>
+            ))}
+          </div>
+        </>
       }
     >
       <CategoryFilterInner {...props} />

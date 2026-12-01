@@ -1,3 +1,4 @@
+import { setRequestLocale } from 'next-intl/server';
 import { executeQuery } from '@/lib/datocms/executeQuery';
 import { graphql } from '@/lib/datocms/graphql';
 import { type Locale } from '@/i18n/config';
@@ -72,10 +73,10 @@ export const query = graphql(
         stayText(locale: $locale, markdown: true)
         doText(locale: $locale, markdown: true)
       }
-      # Recent reviews that have a linked apartment — cached as a pool; the page
-      # is dynamic, so each load rotates which one the spotlight shows (deduped
-      # to one review per apartment in HomeContent). Fetch wide to ensure enough
-      # distinct apartments after dedup.
+      # Recent reviews that have a linked apartment — a pool cached with the
+      # page, deduped to one review per apartment in HomeContent, which picks one
+      # per page load on the client. Fetch wide to ensure enough distinct
+      # apartments after dedup.
       spotlightReviews: allGuestbooks(
         locale: $locale
         filter: { apartment: { exists: true } }
@@ -98,6 +99,7 @@ export const query = graphql(
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const { isEnabled: isDraftModeEnabled } = await draftMode();
 
   const variables = { locale: locale as Locale };
@@ -106,13 +108,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     includeDrafts: isDraftModeEnabled,
   });
 
-  // Per-request seed → the spotlight rotates which cached review it shows on
-  // each load (the page is dynamic). Selection itself happens in HomeContent,
-  // after the reviews are deduped to one per apartment. The randomness is the
-  // intended per-request behaviour, hence the impure-call override.
-  // eslint-disable-next-line react-hooks/purity
-  const spotlightSeed = Math.random();
-  const resolvedProps: HomeProps = { locale: locale as Locale, spotlightSeed };
+  const resolvedProps: HomeProps = { locale: locale as Locale };
 
   if (isDraftModeEnabled) {
     return (

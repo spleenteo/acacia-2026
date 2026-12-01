@@ -18,7 +18,7 @@ import { draftMode } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { toNextMetadata } from 'react-datocms/seo';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import Script from 'next/script';
 import type { Metadata } from 'next';
 
@@ -201,6 +201,7 @@ export default async function LocaleLayout({
   if (!isValidLocale(locale)) {
     notFound();
   }
+  setRequestLocale(locale);
 
   const { isEnabled: isDraftModeEnabled } = await draftMode();
   const data = await executeQuery(query, {
