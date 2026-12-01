@@ -7,11 +7,11 @@ import { fetchFaqTree, pathSlugsForNode } from '@/lib/faq/faqTree';
 import { SITE_URL } from '@/lib/siteUrl';
 
 /**
- * Regenerate the sitemap at most hourly. This route is statically rendered and
- * served from Vercel's edge CDN; `revalidateTag('datocms')` (fired by the
- * cache-invalidation webhook) refreshes the underlying Data Cache but does not
- * purge the edge copy of a static route, so without a TTL the sitemap could lag
- * far behind content changes. An hour bounds that staleness.
+ * Regenerate the sitemap at least hourly. This route is statically rendered and
+ * served from Vercel's edge CDN. The cache-invalidation webhook's
+ * `revalidateTag('datocms')` refreshes static routes too (verified on
+ * 2026-12-01 on the static `[locale]` pages: STALE, then a fresh HIT), so the
+ * TTL is only a safety net for a missed or failed webhook delivery.
  */
 export const revalidate = 3600;
 
