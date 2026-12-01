@@ -145,6 +145,14 @@
   }
 }
 
+/* On an apartment page the closing band carries its own WhatsApp button:
+   while it is on screen the floating one steps aside (the page sets the flag).
+   visibility also takes it out of the tab order. */
+:root[data-inline-whatsapp] [data-floating-whatsapp] {
+  opacity: 0;
+  visibility: hidden;
+}
+
 @layer base {
   /* One focus ring for the whole site. The white halo keeps it visible on navy
      bands and photos, where blackberry alone would disappear (1.39:1). */

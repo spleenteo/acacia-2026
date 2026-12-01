@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { type Locale } from '@/i18n/config';
 import { useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
@@ -65,6 +65,24 @@ export default function ApartmentDetailContent({
   // state (the shared layout otherwise keeps the previous scroll position).
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, [apartment?.id]);
+
+  // While the closing band (which carries its own WhatsApp button) is on
+  // screen, the floating WhatsApp button would be a second copy of the same
+  // action right beside it: flag the root so global.css hides it.
+  const ctaBandRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const band = ctaBandRef.current;
+    if (!band) return;
+    const root = document.documentElement;
+    const observer = new IntersectionObserver(([entry]) => {
+      root.toggleAttribute('data-inline-whatsapp', entry.isIntersecting);
+    });
+    observer.observe(band);
+    return () => {
+      observer.disconnect();
+      root.removeAttribute('data-inline-whatsapp');
+    };
   }, [apartment?.id]);
 
   // Fade the hero photo out the moment the hero pins (desktop sticky). It's not
@@ -408,10 +426,48 @@ export default function ApartmentDetailContent({
           <ReviewsList reviews={reviews} label={t('reviewsLabel')} title={t('reviewsTitle')} />
         )}
 
-        {/* CTA Band — Contact + Booking */}
-        <section className="bg-dark py-16 lg:py-20">
+        {/* District — anchor target for the hero pill. On desktop the hero is
+            pinned (~348px tall, diagonal cut topping out ~314px), so the scroll
+            target is offset to tuck this section under that diagonal, not behind it. */}
+        {apartment.district && (
+          <div id="district" className="scroll-mt-[var(--header-height)] lg:scroll-mt-[314px]">
+            <DistrictLink
+              name={apartment.district.name}
+              slug={apartment.district.slug}
+              locale={locale}
+              abstract={apartment.district.abstract}
+              description={apartment.district.description}
+              image={
+                apartment.district.gallery.flatMap((g) =>
+                  g.__typename === 'GalleryImageRecord' ? [g.image?.responsiveImage] : [],
+                )[0]
+              }
+            />
+          </div>
+        )}
+
+        {/* CTA Band — Booking, then Contact. It closes the page right after the
+            district, so the last thing a guest meets is the way to book. */}
+        <section ref={ctaBandRef} className="bg-dark py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+              {/* Booking CTA */}
+              <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+                <p className="font-body text-label uppercase tracking-[0.18em] text-gold font-medium mb-2">
+                  {t('ctaBookLabel')}
+                </p>
+                <h3 className="font-heading italic text-h3 text-white mb-4">{t('ctaBookTitle')}</h3>
+                <p className="font-body text-body text-white/60 mb-6 max-w-md">
+                  {t('ctaBookText')}
+                </p>
+                <ScrollToBooking
+                  widgetCode={apartment.beddyId}
+                  className="w-full cursor-pointer rounded-pill bg-surface-warm px-8 py-3.5 text-center font-body text-body font-medium tracking-wide text-dark transition-colors duration-300 hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:w-auto"
+                >
+                  {t('book')}
+                </ScrollToBooking>
+              </div>
+
               {/* WhatsApp Contact */}
               <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
                 <p className="font-body text-label uppercase tracking-[0.18em] text-gold font-medium mb-2">
@@ -441,46 +497,9 @@ export default function ApartmentDetailContent({
                   {t('ctaContactButton')}
                 </a>
               </div>
-
-              {/* Booking CTA */}
-              <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-                <p className="font-body text-label uppercase tracking-[0.18em] text-gold font-medium mb-2">
-                  {t('ctaBookLabel')}
-                </p>
-                <h3 className="font-heading italic text-h3 text-white mb-4">{t('ctaBookTitle')}</h3>
-                <p className="font-body text-body text-white/60 mb-6 max-w-md">
-                  {t('ctaBookText')}
-                </p>
-                <ScrollToBooking
-                  widgetCode={apartment.beddyId}
-                  className="w-full cursor-pointer rounded-pill bg-surface-warm px-8 py-3.5 text-center font-body text-body font-medium tracking-wide text-dark transition-colors duration-300 hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:w-auto"
-                >
-                  {t('book')}
-                </ScrollToBooking>
-              </div>
             </div>
           </div>
         </section>
-
-        {/* District — anchor target for the hero pill. On desktop the hero is
-            pinned (~348px tall, diagonal cut topping out ~314px), so the scroll
-            target is offset to tuck this section under that diagonal, not behind it. */}
-        {apartment.district && (
-          <div id="district" className="scroll-mt-[var(--header-height)] lg:scroll-mt-[314px]">
-            <DistrictLink
-              name={apartment.district.name}
-              slug={apartment.district.slug}
-              locale={locale}
-              abstract={apartment.district.abstract}
-              description={apartment.district.description}
-              image={
-                apartment.district.gallery.flatMap((g) =>
-                  g.__typename === 'GalleryImageRecord' ? [g.image?.responsiveImage] : [],
-                )[0]
-              }
-            />
-          </div>
-        )}
 
         {/* Related Content */}
         {(similarApartments.length > 0 || relatedMoods.length > 0) && (
