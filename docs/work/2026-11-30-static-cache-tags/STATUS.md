@@ -2,7 +2,7 @@
 status: open
 phase: slice
 slice: V1
-step: plan
+step: execute
 work: static-cache-tags
 stacks: [datocms, react]
 base: main

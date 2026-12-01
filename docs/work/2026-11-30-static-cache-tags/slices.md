@@ -33,6 +33,7 @@ Owner decision (2026-11-30): the spotlight keeps rotating on every visit, chosen
 - `/[locale]/search` stays `ƒ`: the server `searchParams` prop (`search/page.tsx:20-26`) feeds `initialQuery`; low traffic, not worth moving `?q=` to the client in this slice.
 - The proxy (`src/proxy.ts`) still runs a Node function on every page view and RSC prefetch: narrowing its matcher is a separate decision, taken from Done 5's numbers.
 - Values computed at render freeze until the next regeneration: the guestbook's 24-month window (`guestbook/page.tsx:45-49`) and the footer year (`SiteFooter/index.tsx:110-112`, after 1 January it shows the old year until a publish). Accepted.
+- On the static accommodations and magazine index, a `?category=x` link shows every card in the HTML and filters after hydration, with the "All" highlight moving to `x` (owner, 2026-12-01: accepted; full list in HTML serves SEO and no-JS).
 - `<html lang>` is always `en` (`src/app/layout.tsx:43-53` reads a `params.locale` it never receives): pre-existing bug, its own work.
 
 **Done**
@@ -55,6 +56,10 @@ Owner decision (2026-11-30): the spotlight keeps rotating on every visit, chosen
 - `draftMode()` itself does not opt a route into dynamic rendering (`next/dist/server/request/draft-mode.js`); leave those calls. No `generateMetadata` calls next-intl, and `SiteFooter`, `BookingProvider`, `HomeLink`, `LocaleSwitcher`, `PostHogAnalytics` and the sitemap helpers use no `headers()` or `cookies()`: the build table is the check, one route at a time.
 - The proxy sets `x-next-intl-locale` and renews `acacia_locale` with a `Set-Cookie`: unverified whether a `Set-Cookie` on a cached page affects Vercel's cache (Done 5).
 - The Vercel Data Cache survives deploys. After the deploy, fire the webhook once so that pages built with stale data are refreshed.
+
+**Deviations found while planning V1**
+
+- T3 renders the real filter button row (inactive) in the Suspense fallback instead of a fixed-height placeholder: the row wraps (`flex-wrap`), so no single fixed height fits every width and label count.
 
 ---
 
