@@ -2,7 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { House, Landmark, MapPinned, Moon, Sun } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  House,
+  Landmark,
+  MapPinned,
+  Moon,
+  Sun,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -166,7 +175,9 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
   const [mode, setMode] = useState<MapTheme>('day');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [ready, setReady] = useState(false);
-  const [showHomes, setShowHomes] = useState(true);
+  // Apartments shown: all of them, none, or one by id (the picker and arrows).
+  const [homeSel, setHomeSel] = useState<string>('all');
+  const showHomes = homeSel !== 'none';
   const [showOsm, setShowOsm] = useState(false);
   const [showDistricts, setShowDistricts] = useState(true);
 
@@ -389,7 +400,7 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
     }
     for (const { home, marker } of homeMarkersRef.current) {
       if (marker.getPopup()?.isOpen()) marker.togglePopup();
-      if (!showHomes) {
+      if (homeSel === 'none' || (homeSel !== 'all' && homeSel !== home.id)) {
         marker.remove();
         continue;
       }
@@ -400,12 +411,24 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
     // Reframe on the places now shown: after a card has panned the map, or
     // with a category spread out of view, a filter would otherwise seem to do
     // nothing.
-    if (refitRef.current && !bounds.isEmpty()) {
+    // One apartment picked: fly to it and open its card (with its 500 m ring)
+    // instead of reframing on everything.
+    const single = homeMarkersRef.current.find(({ home }) => home.id === homeSel);
+    if (single) {
+      m.flyTo({
+        center: [single.home.longitude, single.home.latitude],
+        zoom: Math.max(m.getZoom(), 15),
+        duration: 700,
+      });
+      m.once('moveend', () => {
+        if (!single.marker.getPopup()?.isOpen()) single.marker.togglePopup();
+      });
+    } else if (refitRef.current && !bounds.isEmpty()) {
       const wide = window.matchMedia('(min-width: 768px)').matches;
       m.fitBounds(bounds, { padding: framePadding(wide), maxZoom: 16, duration: 600 });
     }
     refitRef.current = true;
-  }, [mode, picked, showHomes, ready]);
+  }, [mode, picked, homeSel, ready]);
 
   const toggleCategory = (id: string) =>
     setPicked((prev) => {
@@ -435,15 +458,54 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
       count={districts.length}
     />
   );
+  // Arrows step through the apartments one by one (from "all" or "none" they
+  // start at either end) and wrap around.
+  const stepHome = (dir: 1 | -1) => {
+    const i = homes.findIndex((h) => h.id === homeSel);
+    const next =
+      i === -1 ? (dir === 1 ? 0 : homes.length - 1) : (i + dir + homes.length) % homes.length;
+    setHomeSel(homes[next].id);
+  };
   const homesToggle = (
-    <FilterButton
-      active={showHomes}
-      onClick={() => setShowHomes((v) => !v)}
-      label={t('apartments')}
-      glyph={<House size={14} strokeWidth={2.25} aria-hidden />}
-      color="var(--color-primary)"
-      count={homes.length}
-    />
+    <div
+      className={`flex items-center gap-1 rounded-pill p-1 md:rounded-card ${
+        showHomes ? 'bg-primary text-white' : 'bg-surface-alt text-body'
+      }`}
+    >
+      <ArrowButton label={t('prevApartment')} onClick={() => stepHome(-1)}>
+        <ChevronLeft size={16} strokeWidth={2.25} aria-hidden />
+      </ArrowButton>
+      <label className="relative flex min-w-0 flex-1 items-center gap-2">
+        <span className="sr-only">{t('apartments')}</span>
+        <House size={14} strokeWidth={2.25} className="shrink-0 opacity-80" aria-hidden />
+        <select
+          value={homeSel}
+          onChange={(e) => setHomeSel(e.target.value)}
+          className="w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent py-1 pr-5 text-caption outline-offset-2"
+        >
+          <option value="all" className="text-dark">
+            {t('allApartments', { count: homes.length })}
+          </option>
+          {homes.map((h) => (
+            <option key={h.id} value={h.id} className="text-dark">
+              {stripStega(h.name)}
+            </option>
+          ))}
+          <option value="none" className="text-dark">
+            {t('noApartments')}
+          </option>
+        </select>
+        <ChevronDown
+          size={14}
+          strokeWidth={2.25}
+          className="pointer-events-none absolute right-0 opacity-80"
+          aria-hidden
+        />
+      </label>
+      <ArrowButton label={t('nextApartment')} onClick={() => stepHome(1)}>
+        <ChevronRight size={16} strokeWidth={2.25} aria-hidden />
+      </ArrowButton>
+    </div>
   );
 
   return (
@@ -524,7 +586,7 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
           className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-0.5 md:mx-0 md:mt-2 md:flex-col md:gap-0.5 md:overflow-visible md:px-0"
           aria-label={t('categoriesLabel')}
         >
-          {homes.length > 0 && <li className="shrink-0 md:hidden">{homesToggle}</li>}
+          {homes.length > 0 && <li className="w-64 shrink-0 md:hidden">{homesToggle}</li>}
           <li className="shrink-0">
             <FilterButton
               active={picked.size === 0}
@@ -560,6 +622,28 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
         </p>
       </div>
     </div>
+  );
+}
+
+function ArrowButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="grid size-7 shrink-0 place-items-center rounded-full transition-colors hover:bg-white/15"
+    >
+      {children}
+    </button>
   );
 }
 

@@ -223,6 +223,10 @@
     "walkRingLegend": "Apri un appartamento per vedere cosa c'è entro 500 m",
     "osmPlaces": "Altri punti di interesse",
     "osmHint": "Musei, chiese e monumenti da OpenStreetMap, avvicinandoti.",
-    "districts": "Quartieri"
+    "districts": "Quartieri",
+    "allApartments": "Tutti gli appartamenti ({count})",
+    "noApartments": "Nascondi appartamenti",
+    "prevApartment": "Appartamento precedente",
+    "nextApartment": "Appartamento successivo"
   }
 }
