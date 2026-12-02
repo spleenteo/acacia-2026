@@ -25,6 +25,7 @@ import { useBooking } from '@/components/BookingModal';
 import { OverDarkHeader } from '@/components/HeaderTheme';
 import { type ApartmentCardFragment } from '@/components/ApartmentCard/fragment';
 import { type MoodCardFragment } from '@/components/MoodCard';
+import { type PoiCardFragment } from '@/components/PoiCard/fragment';
 import { readFragment } from '@/lib/datocms/graphql';
 import { pickHeroColor, isLightColor, pickPillColors } from '@/lib/heroColor';
 import { useHeroDiagonal } from '@/lib/useHeroDiagonal';
@@ -46,6 +47,7 @@ export type ApartmentDetailProps = {
   }[];
   similarApartments: FragmentOf<typeof ApartmentCardFragment>[];
   relatedMoods: FragmentOf<typeof MoodCardFragment>[];
+  districtPois: FragmentOf<typeof PoiCardFragment>[];
 };
 type ApartmentDetailData = ResultOf<typeof apartmentDetailQuery>;
 
@@ -55,6 +57,7 @@ export default function ApartmentDetailContent({
   reviews,
   similarApartments,
   relatedMoods,
+  districtPois,
   data,
 }: ApartmentDetailProps & { data: ApartmentDetailData }) {
   const t = useTranslations('apartment');
@@ -478,6 +481,7 @@ export default function ApartmentDetailContent({
               locale={locale}
               abstract={apartment.district.abstract}
               description={apartment.district.description}
+              pois={districtPois}
               image={
                 apartment.district.gallery.flatMap((g) =>
                   g.__typename === 'GalleryImageRecord' ? [g.image?.responsiveImage] : [],

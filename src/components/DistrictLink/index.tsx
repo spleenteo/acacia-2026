@@ -8,6 +8,8 @@ import type { ResponsiveImageFragment } from '@/components/ResponsiveImage';
 import ResponsiveImage from '@/components/ResponsiveImage';
 import HtmlContent from '@/components/HtmlContent';
 import Link from 'next/link';
+import { readFragment } from '@/lib/datocms/graphql';
+import { PoiCardFragment } from '@/components/PoiCard/fragment';
 
 type Props = {
   name: string;
@@ -16,58 +18,93 @@ type Props = {
   abstract?: string | null;
   description?: string | null;
   image?: FragmentOf<typeof ResponsiveImageFragment> | null;
+  /** POIs linked to this district (nearby places). */
+  pois?: FragmentOf<typeof PoiCardFragment>[];
 };
 
-export default function DistrictLink({ name, slug, locale, abstract, description, image }: Props) {
+export default function DistrictLink({
+  name,
+  slug,
+  locale,
+  abstract,
+  description,
+  image,
+  pois = [],
+}: Props) {
   const t = useTranslations('listing');
   const href = modelPath('district', slug, locale)!;
+  const places = pois.map((p) => readFragment(PoiCardFragment, p));
+  // Places with a photo lead; the rest still count and show in lists.
+  const withPhoto = places.filter((p) => p.featuredImage?.responsiveImage);
 
   return (
     <div className="py-20 lg:py-28 bg-surface-alt">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        {/* Label + Title */}
-        <p className="font-body text-label uppercase tracking-[0.22em] text-primary font-medium mb-2">
-          {t('discoverArea')}
-        </p>
-        <Link
-          href={href}
-          className="font-heading text-h2 font-normal text-dark hover:text-primary transition-colors duration-300"
-        >
-          <em>{name}</em>
-        </Link>
-
-        {/* Abstract */}
-        {abstract && (
-          <div className="mt-4 max-w-2xl">
-            <HtmlContent
-              html={abstract}
-              className="font-body text-body-lg text-muted leading-relaxed prose-acacia"
-            />
+        {/* The district photo is the cover, with the name set on it. */}
+        {image ? (
+          <div className="district-cover relative aspect-video overflow-hidden rounded-card-xl lg:aspect-[21/9]">
+            <ResponsiveImage data={image} />
+            <h2 className="district-cover-title absolute inset-x-6 bottom-5 z-10 font-heading italic text-white md:left-10 md:bottom-8">
+              <Link href={href} className="hover:underline decoration-1 underline-offset-[0.12em]">
+                {name}
+              </Link>
+            </h2>
           </div>
+        ) : (
+          <h2 className="font-heading italic text-h1 text-dark">
+            <Link href={href} className="hover:text-primary transition-colors duration-300">
+              {name}
+            </Link>
+          </h2>
         )}
 
-        {/* Image + Description — flag layout */}
-        {(image || description) && (
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
-            {image && (
-              <div className="overflow-hidden rounded-card">
-                <ResponsiveImage data={image} />
-              </div>
-            )}
+        {/* Abstract as a serif lead; the long description is a teaser that
+            fades out and sends the reader to the district page. */}
+        {(abstract || description) && (
+          <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16">
+            {abstract && <HtmlContent html={abstract} className="district-lead prose-acacia" />}
             {description && (
               <div>
                 <HtmlContent
                   html={description}
-                  className="font-body text-body text-muted leading-relaxed prose-acacia"
+                  className="district-teaser font-body text-body text-muted leading-relaxed prose-acacia"
                 />
                 <Link
                   href={href}
-                  className="inline-block mt-6 font-body text-caption font-medium text-primary uppercase tracking-wider hover:text-primary-hover transition-colors"
+                  className="mt-3 inline-block font-body text-caption font-medium text-primary uppercase tracking-wider hover:text-primary-hover transition-colors"
                 >
-                  {t('exploreDistrict', { name })} &rarr;
+                  {t('continueReading')} &rarr;
                 </Link>
               </div>
             )}
+          </div>
+        )}
+
+        {/* POIs that link to this district; only those with a photo make a card. */}
+        {withPhoto.length > 0 && (
+          <div className="mt-14">
+            <div className="mb-5 flex items-baseline justify-between gap-4">
+              <h3 className="font-heading italic text-h3 text-dark">{t('placesNearby')}</h3>
+              <Link
+                href={href}
+                className="shrink-0 font-body text-caption font-medium text-primary uppercase tracking-wider hover:text-primary-hover transition-colors"
+              >
+                {t('allPlaces', { count: places.length })} &rarr;
+              </Link>
+            </div>
+            <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+              {withPhoto.slice(0, 4).map((place) => (
+                <li key={place.id}>
+                  <div className="district-place-photo relative aspect-[4/5] overflow-hidden rounded-card-lg">
+                    <ResponsiveImage data={place.featuredImage!.responsiveImage!} />
+                  </div>
+                  <p className="mt-3 font-heading text-h4 leading-snug text-dark">{place.name}</p>
+                  {place.category[0] && (
+                    <p className="font-body text-caption text-muted">{place.category[0].name}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
