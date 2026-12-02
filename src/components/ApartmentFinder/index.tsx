@@ -199,14 +199,15 @@ export default function ApartmentFinder({ items, districts, moods, amenities, le
       maxGuests={maxGuests}
       setGuests={(guests) => update({ ...filters, guests })}
       groups={[
-        { facet: 'district', title: t('districtFacet'), options: districts },
-        { facet: 'mood', title: t('moodFacet'), options: moods },
+        // Amenities right after guests: the practical needs come first.
         {
           facet: 'amenity',
           title: t('amenityFacet'),
           options: amenities,
           preview: AMENITIES_PREVIEW,
         },
+        { facet: 'district', title: t('districtFacet'), options: districts },
+        { facet: 'mood', title: t('moodFacet'), options: moods },
       ]}
       toggle={toggle}
       countFor={countFor}
