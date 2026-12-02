@@ -219,6 +219,7 @@
     "apartments": "Acacia apartments",
     "guests": "{count, plural, one {# guest} other {# guests}}",
     "bedrooms": "{count, plural, one {# bedroom} other {# bedrooms}}",
-    "viewApartment": "See the apartment"
+    "viewApartment": "See the apartment",
+    "walkRingLegend": "Open an apartment to see what lies within 500 m"
   }
 }

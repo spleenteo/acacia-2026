@@ -403,7 +403,26 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
 
         {homes.length > 0 && (
           // From md up a row of its own; on phones the first chip of the row below.
-          <div className="mt-5 hidden md:block">{homesToggle}</div>
+          <div className="mt-5 hidden md:block">
+            {homesToggle}
+            {/* Legend for the walking ring an apartment's card draws. */}
+            {showHomes && (
+              <p className="mt-2 flex items-center gap-2.5 pl-1.5 text-caption leading-snug text-muted">
+                <svg viewBox="0 0 20 20" className="size-7 shrink-0 p-1" aria-hidden>
+                  <circle
+                    cx="10"
+                    cy="10"
+                    r="8"
+                    fill="rgb(72 24 47 / 0.06)"
+                    stroke="rgb(72 24 47 / 0.6)"
+                    strokeWidth="1.5"
+                    strokeDasharray="3 2.5"
+                  />
+                </svg>
+                {t('walkRingLegend')}
+              </p>
+            )}
+          </div>
         )}
 
         <p className="mt-5 hidden text-caption font-semibold text-dark md:block">
