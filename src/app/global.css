@@ -445,6 +445,64 @@ body.lightbox-open beddy-bar {
   .wwl-lead p {
     margin: 0 0 0.75em;
   }
+  /* Apartment map (PoiMap): the home is a blackberry pin, each place of the
+     district a small white disc with a rust heart. */
+  .poi-map-home {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.45rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: var(--shadow-card-hover);
+  }
+  /* The pin's point, so the home reads as "here" and not as one more place. */
+  .poi-map-home::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.45rem;
+    translate: -50% 0;
+    border: 0.4rem solid transparent;
+    border-bottom: 0;
+    border-top: 0.5rem solid var(--color-primary);
+  }
+  .poi-map-marker {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: var(--color-card);
+    color: var(--color-rust);
+    box-shadow: var(--shadow-card-hover);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .poi-map-marker:hover {
+    transform: scale(1.12);
+  }
+  .poi-map-popup-name {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.25;
+    color: var(--color-dark);
+  }
+  .poi-map-popup-category {
+    margin-top: 0.15rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+  .maplibregl-popup-content {
+    border-radius: var(--radius-card);
+    padding: 0.6rem 0.85rem;
+    font-family: var(--font-body);
+  }
+
   /* Mood thumbnails in the apartment's "trips this home is made for" band. */
   .mood-fit-thumb picture,
   .mood-fit-thumb img {

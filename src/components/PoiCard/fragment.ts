@@ -15,6 +15,10 @@ export const PoiCardFragment = graphql(
       nightDay
       instagram
       description
+      location {
+        latitude
+        longitude
+      }
       category {
         name(locale: $locale)
       }

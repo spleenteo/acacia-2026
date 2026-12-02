@@ -25,7 +25,7 @@ import { useBooking } from '@/components/BookingModal';
 import { OverDarkHeader } from '@/components/HeaderTheme';
 import { type ApartmentCardFragment } from '@/components/ApartmentCard/fragment';
 import { type MoodCardFragment } from '@/components/MoodCard';
-import { type PoiCardFragment } from '@/components/PoiCard/fragment';
+import { PoiCardFragment } from '@/components/PoiCard/fragment';
 import { readFragment } from '@/lib/datocms/graphql';
 import { pickHeroColor, isLightColor, pickPillColors } from '@/lib/heroColor';
 import { useHeroDiagonal } from '@/lib/useHeroDiagonal';
@@ -447,6 +447,20 @@ export default function ApartmentDetailContent({
                     title={t('location')}
                     district={apartment.district}
                     variant="overlay"
+                    places={districtPois.flatMap((p) => {
+                      const poi = readFragment(PoiCardFragment, p);
+                      return poi.location
+                        ? [
+                            {
+                              id: poi.id,
+                              name: poi.name,
+                              category: poi.category[0]?.name,
+                              latitude: poi.location.latitude,
+                              longitude: poi.location.longitude,
+                            },
+                          ]
+                        : [];
+                    })}
                   />
                 </div>
               )}

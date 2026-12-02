@@ -26,7 +26,6 @@
     "inDistrict": "in {district}",
     "info": "Dettagli",
     "location": "Dove si trova",
-    "map": "Mappa",
     "moodsFitBody": "Ogni casa Acacia è adatta a un modo di viaggiare. {name} è perfetta per questi.",
     "moodsFitTitle": "I viaggi per cui è pensata",
     "openInMaps": "Apri in Google Maps (si apre in una nuova scheda)",
@@ -145,6 +144,16 @@
     "searchAvailability": "Cerca disponibilità",
     "typeInDistrict": "{type} in {district}",
     "whereToStay": "Dove alloggiare"
+  },
+  "map": {
+    "title": "Mappa della casa e dei luoghi vicini",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "close": "Chiudi",
+    "helpWindows": "Usa Ctrl + scorrimento per ingrandire la mappa",
+    "helpMac": "Usa ⌘ + scorrimento per ingrandire la mappa",
+    "helpMobile": "Usa due dita per spostare la mappa",
+    "home": "L'appartamento"
   },
   "moods": {
     "apartments": "Alloggi per questo mood",

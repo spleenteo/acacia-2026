@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { type FragmentOf, graphql, readFragment } from '@/lib/datocms/graphql';
 import WidgetTitle from '@/components/WidgetTitle';
 import DistrictAnchor from '@/components/DistrictAnchor';
+import PoiMap, { type MapPlace } from '@/components/PoiMap';
 
 export const InfoAddressFragment = graphql(`
   fragment InfoAddressFragment on InfoAddressBlockRecord {
@@ -33,11 +34,20 @@ type Props = {
    * its top-left corner from md up; on phones it stacks like 'stacked'.
    */
   variant?: 'stacked' | 'overlay';
+  /** Places of the district, marked on the map beside the home. */
+  places?: MapPlace[];
 };
 
-export default function InfoDetail({ data, title, district, variant = 'stacked' }: Props) {
+export default function InfoDetail({
+  data,
+  title,
+  district,
+  variant = 'stacked',
+  places = [],
+}: Props) {
   const overlay = variant === 'overlay';
   const t = useTranslations('apartment');
+  const tMap = useTranslations('map');
   if (data.length === 0) return null;
 
   return (
@@ -89,18 +99,17 @@ export default function InfoDetail({ data, title, district, variant = 'stacked' 
             </div>
             {info.addressMap && (
               <div className={`overflow-hidden rounded-card ${overlay ? 'mt-3 md:mt-0' : 'mt-2'}`}>
-                <iframe
-                  src={`https://maps.google.com/maps?q=${info.addressMap.latitude},${info.addressMap.longitude}&z=16&layer=transit&output=embed`}
-                  width="100%"
-                  height="220"
-                  style={{ border: 0 }}
+                <PoiMap
+                  home={{
+                    latitude: info.addressMap.latitude,
+                    longitude: info.addressMap.longitude,
+                    label: tMap('home'),
+                  }}
+                  places={places}
+                  // The overlay card is 22rem wide, 1.5rem in from the edge.
+                  overlayInset={overlay ? 376 : 0}
                   // 460px is the height picked in live review for the overlay map.
-                  className={overlay ? 'block h-[220px] md:h-[460px]' : undefined}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title={t('map')}
-                  tabIndex={-1}
+                  className={overlay ? 'h-[220px] md:h-[460px]' : 'h-[220px]'}
                 />
               </div>
             )}
