@@ -42,6 +42,13 @@ export type AcaciaMapPlace = {
 
 type Props = { places: AcaciaMapPlace[]; categories: AcaciaMapCategory[] };
 
+/** Room kept clear of the panel: on the left from md up, across the top below. */
+function framePadding(wide: boolean) {
+  return wide
+    ? { top: 64, right: 72, bottom: 48, left: 28 * 16 }
+    : { top: 200, right: 32, bottom: 48, left: 32 };
+}
+
 /** A place belongs to the day map, the night map, or both when it is `anytime`. */
 function fitsMoment(place: AcaciaMapPlace, mode: MapTheme) {
   return place.moment === mode || (place.moment !== 'day' && place.moment !== 'night');
@@ -61,6 +68,9 @@ export default function AcaciaMap({ places, categories }: Props) {
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<{ place: AcaciaMapPlace; marker: Marker; root: Root }[]>([]);
   const modeRef = useRef<MapTheme>('day');
+  // False until the markers have been shown once in the initial frame.
+  const refitRef = useRef(false);
+  const libRef = useRef<typeof import('maplibre-gl') | null>(null);
 
   const [mode, setMode] = useState<MapTheme>('day');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -93,6 +103,7 @@ export default function AcaciaMap({ places, categories }: Props) {
     const build = async () => {
       const maplibregl = await loadMapLibre();
       if (cancelled) return;
+      libRef.current = maplibregl;
       const wide = window.matchMedia('(min-width: 768px)').matches;
       const m = new maplibregl.Map({
         container,
@@ -158,15 +169,10 @@ export default function AcaciaMap({ places, categories }: Props) {
         return { place, marker, root };
       });
       if (places.length > 0) {
-        m.fitBounds(bounds, {
-          // Clear of the panel: on the left from md up, across the top below.
-          padding: wide
-            ? { top: 64, right: 72, bottom: 48, left: 28 * 16 }
-            : { top: 200, right: 32, bottom: 48, left: 32 },
-          maxZoom: 16,
-          animate: false,
-        });
+        m.fitBounds(bounds, { padding: framePadding(wide), maxZoom: 16, animate: false });
       }
+      // The marker effect's first run shows them in this frame, no refit.
+      refitRef.current = false;
       setReady(true);
     };
     void build();
@@ -176,6 +182,9 @@ export default function AcaciaMap({ places, categories }: Props) {
       mapRef.current?.remove();
       mapRef.current = null;
       markersRef.current = [];
+      // The next build must flip `ready` again, or the marker effect never
+      // reruns for the new map (a remount, a hot reload): no markers, dead filters.
+      setReady(false);
       setTimeout(() => roots.forEach((r) => r.unmount()));
     };
     // places and strings are fixed for the page's life; locale remounts it.
@@ -194,7 +203,12 @@ export default function AcaciaMap({ places, categories }: Props) {
   useEffect(() => {
     const m = mapRef.current;
     if (!ready || !m) return;
+    const lib = libRef.current;
+    if (!lib) return;
+    const bounds = new lib.LngLatBounds();
     for (const { place, marker, root } of markersRef.current) {
+      // An open card would be left floating over the new frame.
+      if (marker.getPopup()?.isOpen()) marker.togglePopup();
       const show =
         fitsMoment(place, mode) &&
         (picked.size === 0 || place.categories.some((c) => picked.has(c.id)));
@@ -207,7 +221,16 @@ export default function AcaciaMap({ places, categories }: Props) {
       root.render(<PlaceGlyph icon={shown?.icon} size={19} />);
       if (shown) marker.getElement().style.setProperty('--poi-color', shown.color);
       marker.addTo(m);
+      bounds.extend([place.longitude, place.latitude]);
     }
+    // Reframe on the places now shown: after a card has panned the map, or
+    // with a category spread out of view, a filter would otherwise seem to do
+    // nothing.
+    if (refitRef.current && !bounds.isEmpty()) {
+      const wide = window.matchMedia('(min-width: 768px)').matches;
+      m.fitBounds(bounds, { padding: framePadding(wide), maxZoom: 16, duration: 600 });
+    }
+    refitRef.current = true;
   }, [mode, picked, ready]);
 
   const toggleCategory = (id: string) =>
