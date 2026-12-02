@@ -170,3 +170,48 @@ export default function PoiCard({ data }: Props) {
     </article>
   );
 }
+
+/**
+ * Stand-in for a POI photo where the place has none (some never will): the
+ * same day/night tint as PoiCard, with the moment, the description and the
+ * Instagram handle. Fills whatever box it is given (e.g. a 4:5 photo slot);
+ * name and category are left to the caller, which shows them under every
+ * place alike. "Anytime" goes white rather than sage: the tile usually sits on
+ * a sage band, where the PoiCard tint would vanish.
+ */
+const TILE: Record<string, string> = { ...BOX, anytime: 'bg-card' };
+
+export function PoiNoteTile({ data, className = '' }: Props & { className?: string }) {
+  const t = useTranslations('poi');
+  const poi = readFragment(PoiCardFragment, data);
+  const moment = stripStega(poi.nightDay ?? 'anytime');
+  const sunActive = moment === 'day' || moment === 'anytime';
+  const moonActive = moment === 'night' || moment === 'anytime';
+  const momentLabel =
+    moment === 'day' ? t('dayTime') : moment === 'night' ? t('nightTime') : t('nightAndDay');
+
+  return (
+    <div
+      className={`flex flex-col rounded-card-lg p-4 sm:p-5 ${TILE[moment] ?? TILE.anytime} ${className}`}
+    >
+      <div className="flex items-center gap-2">
+        <MoonIcon className={`h-4 w-4 ${moonActive ? 'text-dark' : 'text-dark/20'}`} />
+        <SunIcon className={`h-4 w-4 ${sunActive ? 'text-dark' : 'text-dark/20'}`} />
+        <span className="sr-only sm:not-sr-only font-body text-caption text-muted">
+          {momentLabel}
+        </span>
+      </div>
+      {poi.description && (
+        <p className="mt-3 line-clamp-4 font-body text-caption text-dark sm:mt-4 sm:line-clamp-6 sm:text-body-sm">
+          {poi.description}
+        </p>
+      )}
+      {poi.instagram && (
+        <p className="mt-auto flex min-w-0 items-center gap-1.5 pt-3 font-body text-caption text-muted">
+          <InstagramIcon className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{poi.instagram}</span>
+        </p>
+      )}
+    </div>
+  );
+}

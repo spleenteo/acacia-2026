@@ -10,6 +10,7 @@ import HtmlContent from '@/components/HtmlContent';
 import Link from 'next/link';
 import { readFragment } from '@/lib/datocms/graphql';
 import { PoiCardFragment } from '@/components/PoiCard/fragment';
+import { PoiNoteTile } from '@/components/PoiCard';
 
 type Props = {
   name: string;
@@ -33,9 +34,15 @@ export default function DistrictLink({
 }: Props) {
   const t = useTranslations('listing');
   const href = modelPath('district', slug, locale)!;
-  const places = pois.map((p) => readFragment(PoiCardFragment, p));
-  // Places with a photo lead; the rest still count and show in lists.
-  const withPhoto = places.filter((p) => p.featuredImage?.responsiveImage);
+  // Up to four places, those with a photo first; a place without one (some
+  // never get one) shows a note tile in the photo slot instead.
+  const places = pois
+    .map((p) => ({ raw: p, place: readFragment(PoiCardFragment, p) }))
+    .sort(
+      (a, b) =>
+        Number(!!b.place.featuredImage?.responsiveImage) -
+        Number(!!a.place.featuredImage?.responsiveImage),
+    );
 
   return (
     <div className="py-20 lg:py-28 bg-surface-alt">
@@ -81,7 +88,7 @@ export default function DistrictLink({
         )}
 
         {/* POIs that link to this district; only those with a photo make a card. */}
-        {withPhoto.length > 0 && (
+        {places.length > 0 && (
           <div className="mt-14">
             <div className="mb-5 flex items-baseline justify-between gap-4">
               <h3 className="font-heading italic text-h3 text-dark">{t('placesNearby')}</h3>
@@ -93,11 +100,15 @@ export default function DistrictLink({
               </Link>
             </div>
             <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
-              {withPhoto.slice(0, 4).map((place) => (
+              {places.slice(0, 4).map(({ raw, place }) => (
                 <li key={place.id}>
-                  <div className="district-place-photo relative aspect-[4/5] overflow-hidden rounded-card-lg">
-                    <ResponsiveImage data={place.featuredImage!.responsiveImage!} />
-                  </div>
+                  {place.featuredImage?.responsiveImage ? (
+                    <div className="district-place-photo relative aspect-[4/5] overflow-hidden rounded-card-lg">
+                      <ResponsiveImage data={place.featuredImage.responsiveImage} />
+                    </div>
+                  ) : (
+                    <PoiNoteTile data={raw} className="aspect-[4/5] overflow-hidden" />
+                  )}
                   <p className="mt-3 font-heading text-h4 leading-snug text-dark">{place.name}</p>
                   {place.category[0] && (
                     <p className="font-body text-caption text-muted">{place.category[0].name}</p>
