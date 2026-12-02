@@ -833,6 +833,55 @@ body.lightbox-open beddy-bar {
       top: calc(300px - 68svh);
     }
   }
+
+  /* The hosts' letter in the apartments list: a sheet laid slightly askew,
+     airmail edge on top, an Acacia postmark in the corner. */
+  .acacia-letter {
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 1px 2px rgb(72 24 47 / 0.06),
+      0 18px 40px -24px rgb(72 24 47 / 0.35);
+  }
+  /* Askew only from md up: on a phone the sheet is so tall that even 1deg
+     pushes its corners past the screen edge. */
+  @media (min-width: 768px) {
+    .acacia-letter {
+      rotate: -1deg;
+    }
+  }
+  .acacia-letter::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 8px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-primary) 0 14px,
+      transparent 14px 22px,
+      var(--color-rust) 22px 36px,
+      transparent 36px 44px
+    );
+    opacity: 0.85;
+  }
+  .acacia-letter-stamp {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 4.5rem;
+    height: 4.5rem;
+    color: var(--color-primary);
+    rotate: 12deg;
+    opacity: 0.85;
+  }
+  @media (min-width: 640px) {
+    .acacia-letter-stamp {
+      top: 1.5rem;
+      right: 1.5rem;
+      width: 6.5rem;
+      height: 6.5rem;
+    }
+  }
 }
 
 /*

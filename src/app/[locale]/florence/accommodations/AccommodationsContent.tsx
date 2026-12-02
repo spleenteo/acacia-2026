@@ -75,12 +75,35 @@ export default function AccommodationsContent({
   const letter = page?.description?.value ? (
     <aside
       id={LETTER_ID}
-      className="my-6 scroll-mt-24 rounded-card-lg bg-surface-warm px-8 py-10 sm:px-12 sm:py-14"
+      className="acacia-letter my-10 scroll-mt-24 rounded-card-lg bg-surface-warm px-8 py-12 sm:px-14 sm:py-16"
     >
-      <h2 className="font-heading text-h3 text-dark">{t('letterTitle')}</h2>
+      {/* Postmark: the brand and the city around an italic A. */}
+      <svg className="acacia-letter-stamp" viewBox="0 0 120 120" aria-hidden>
+        <defs>
+          <path id="acacia-letter-ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" />
+        </defs>
+        <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="60" cy="60" r="33" fill="none" stroke="currentColor" strokeWidth="1" />
+        <text fill="currentColor" fontSize="10.5" className="font-body font-semibold uppercase">
+          <textPath href="#acacia-letter-ring" textLength="274" lengthAdjust="spacing">
+            {t('letterStamp')}
+          </textPath>
+        </text>
+        <text
+          x="60"
+          y="68"
+          textAnchor="middle"
+          fill="currentColor"
+          fontSize="24"
+          className="font-heading italic"
+        >
+          A
+        </text>
+      </svg>
+      <h2 className="max-w-[80%] font-heading text-h3 text-dark">{t('letterTitle')}</h2>
       <StructuredTextContent
         data={page.description}
-        className="mt-6 font-body text-body-sm text-muted md:columns-2 md:gap-12 [&_p]:break-inside-avoid"
+        className="mt-6 font-body text-body-sm text-body md:columns-2 md:gap-12 [&_p]:break-inside-avoid"
       />
       <p className="mt-8 font-heading text-h4 italic text-primary">{t('letterSign')}</p>
     </aside>
