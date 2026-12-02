@@ -31,6 +31,9 @@ const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 // famous a place is (its `rank` is only an order within a tile), so every
 // landmark of these kinds is a candidate and collisions thin them out.
 const LANDMARK_CLASSES = ['attraction', 'museum', 'monument', 'castle', 'place_of_worship'];
+// Radius of the dashed ring around the home (metres).
+const WALK_RADIUS_M = 500;
+
 // The tiles only carry these places from zoom 14.
 const LANDMARK_MIN_ZOOM = 14;
 
@@ -92,6 +95,29 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
       // Credits stay one tap away (an "i" button) instead of a bar over the map.
       m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
       m.once('load', () => {
+        // A dashed 500 m ring around the home: a few minutes' walk at a glance.
+        m.addSource('acacia-walk-ring', {
+          type: 'geojson',
+          data: circlePolygon(home.longitude, home.latitude, WALK_RADIUS_M),
+        });
+        m.addLayer({
+          id: 'acacia-walk-ring-fill',
+          type: 'fill',
+          source: 'acacia-walk-ring',
+          paint: { 'fill-color': '#48182f', 'fill-opacity': 0.04 },
+        });
+        m.addLayer({
+          id: 'acacia-walk-ring',
+          type: 'line',
+          source: 'acacia-walk-ring',
+          paint: {
+            'line-color': '#48182f',
+            'line-width': 1.5,
+            'line-opacity': 0.55,
+            'line-dasharray': [3, 2.5],
+          },
+        });
+
         // City landmarks from the OSM data already in the tiles (Positron hides
         // them): quiet grey labels with their icon, under our own markers.
         // Names in the page language when OSM has one.
@@ -210,4 +236,21 @@ function popupContent(place: MapPlace): HTMLElement {
     box.appendChild(category);
   }
   return box;
+}
+
+/** A circle of `radius` metres around a point, as a GeoJSON polygon. */
+function circlePolygon(lng: number, lat: number, radius: number, steps = 96) {
+  const earth = 6371008.8;
+  const dLat = (radius / earth) * (180 / Math.PI);
+  const dLng = dLat / Math.cos((lat * Math.PI) / 180);
+  const ring: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * 2 * Math.PI;
+    ring.push([lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)]);
+  }
+  return {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: { type: 'Polygon' as const, coordinates: [ring] },
+  };
 }
