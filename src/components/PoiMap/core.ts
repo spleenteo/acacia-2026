@@ -58,7 +58,7 @@ export const LANDMARK_MIN_ZOOM = 14;
 
 const LANDMARK_INK: Record<MapTheme, { minor: string; major: string; halo: string }> = {
   day: { minor: '#4c5168', major: '#00012a', halo: '#fbf6ec' },
-  night: { minor: '#a9adc0', major: '#ffffff', halo: '#14152b' },
+  night: { minor: '#a9adc0', major: '#ffffff', halo: '#1c2350' },
 };
 
 /**
@@ -149,13 +149,13 @@ const TINTS: Record<MapTheme, [layer: string, prop: TintProp, value: string][]> 
     ['water', 'fill-color', '#c6d6d3'],
   ],
   night: [
-    ['background', 'background-color', '#05061f'],
-    ['landuse_residential', 'fill-color', '#080a28'],
-    ['landcover_wood', 'fill-color', '#0f1433'],
-    ['landuse_park', 'fill-color', '#0f1433'],
-    ['water', 'fill-color', '#121a3e'],
-    ['building', 'fill-color', '#04051a'],
-    ['building', 'fill-outline-color', '#1a1e45'],
+    ['background', 'background-color', '#1c2350'],
+    ['landuse_residential', 'fill-color', '#1f2756'],
+    ['landcover_wood', 'fill-color', '#233058'],
+    ['landuse_park', 'fill-color', '#233058'],
+    ['water', 'fill-color', '#4a64a3'],
+    ['building', 'fill-color', '#181e46'],
+    ['building', 'fill-outline-color', '#2c3566'],
   ],
 };
 
@@ -163,6 +163,20 @@ const TINTS: Record<MapTheme, [layer: string, prop: TintProp, value: string][]> 
 export function tintMap(m: MapLibreMap, theme: MapTheme) {
   for (const [layer, prop, value] of TINTS[theme]) {
     if (m.getLayer(layer)) m.setPaintProperty(layer, prop, value);
+  }
+  if (theme !== 'night') return;
+  // The dark style draws streets near-black, heavy on the blue: lighten them
+  // to a step above the ground, main roads a little more.
+  for (const layer of m.getStyle().layers) {
+    // Street and place labels carry a near-black halo: match it to the blue.
+    if (layer.type === 'symbol' && layer.layout?.['text-field']) {
+      m.setPaintProperty(layer.id, 'text-halo-color', '#1c2350');
+      continue;
+    }
+    if (layer.type !== 'line' || !('source-layer' in layer)) continue;
+    if (layer['source-layer'] !== 'transportation') continue;
+    const major = /motorway|trunk|primary|secondary/.test(layer.id);
+    m.setPaintProperty(layer.id, 'line-color', major ? '#4a5590' : '#353f76');
   }
 }
 
