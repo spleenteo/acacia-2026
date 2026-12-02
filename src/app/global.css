@@ -511,10 +511,11 @@ body.lightbox-open beddy-bar {
     color: var(--color-body);
   }
 
-  /* Acacia Map page: the map fills the viewport under the header. */
+  /* Acacia Map page frame. */
+  /* 80% of the screen, so the top of the footer stays in sight below. */
   .acacia-map-frame {
-    height: calc(100svh - var(--header-height));
-    min-height: 30rem;
+    height: 80svh;
+    min-height: 28rem;
   }
   /* Acacia Map markers: larger, filled with their category colour, a white
      glyph and a white rim that holds on both the day and the night tiles. */

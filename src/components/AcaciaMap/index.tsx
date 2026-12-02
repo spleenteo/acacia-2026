@@ -42,6 +42,31 @@ export type AcaciaMapPlace = {
 
 type Props = { places: AcaciaMapPlace[]; categories: AcaciaMapCategory[] };
 
+/**
+ * Pans the map by the least amount that brings `card` fully inside the map
+ * frame and clear of the filter panel (left of it from md up, below it on
+ * phones). No move when it already fits.
+ */
+function nudgeIntoView(m: MapLibreMap, card: HTMLElement | undefined) {
+  if (!card) return;
+  const frame = m.getContainer().getBoundingClientRect();
+  const panel = m.getContainer().parentElement?.querySelector('.acacia-map-panel');
+  const p = panel?.getBoundingClientRect();
+  const wide = window.matchMedia('(min-width: 768px)').matches;
+  const gap = 12;
+  const box = {
+    top: frame.top + gap + (p && !wide ? p.bottom - frame.top : 0),
+    bottom: frame.bottom - gap,
+    left: frame.left + gap + (p && wide ? p.right - frame.left : 0),
+    right: frame.right - gap,
+  };
+  const c = card.getBoundingClientRect();
+  // Positive panBy moves the view right/down, so the card moves left/up.
+  const dx = c.left < box.left ? c.left - box.left : c.right > box.right ? c.right - box.right : 0;
+  const dy = c.top < box.top ? c.top - box.top : c.bottom > box.bottom ? c.bottom - box.bottom : 0;
+  if (dx || dy) m.panBy([dx, dy], { duration: 300 });
+}
+
 /** Room kept clear of the panel: on the left from md up, across the top below. */
 function framePadding(wide: boolean) {
   return wide
@@ -147,21 +172,12 @@ export default function AcaciaMap({ places, categories }: Props) {
           maxWidth: 'none',
           className: 'acacia-place-popup',
           closeButton: true,
-          // Always above the marker; the map then moves to make room for it.
-          anchor: 'bottom',
           // No focus jump into the card: it ringed the Instagram link on every click.
           focusAfterOpen: false,
         }).setDOMContent(card);
-        // The card is tall: bring its marker near the bottom of the map (and,
-        // on wide screens, right of the panel) so the whole card shows.
-        popup.on('open', () => {
-          const height = m.getContainer().clientHeight;
-          m.easeTo({
-            center: [place.longitude, place.latitude],
-            offset: [wide ? 180 : 0, height / 2 - 48],
-            duration: 450,
-          });
-        });
+        // MapLibre picks the side with room; when the card still spills out
+        // of the map or under the panel, nudge the map by just that much.
+        popup.on('open', () => requestAnimationFrame(() => nudgeIntoView(m, popup.getElement())));
         bounds.extend([place.longitude, place.latitude]);
         const marker = new maplibregl.Marker({ element: el })
           .setLngLat([place.longitude, place.latitude])
