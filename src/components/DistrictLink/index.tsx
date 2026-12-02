@@ -101,17 +101,19 @@ export default function DistrictLink({
             </div>
             <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
               {places.slice(0, 4).map(({ raw, place }) => (
-                <li key={place.id}>
+                <li key={place.id} className="flex flex-col">
+                  {/* Name and category head the place, then its photo or, when
+                      it has none, a note tile: read the same way either way. */}
+                  <p className="font-heading text-h4 leading-snug text-dark">{place.name}</p>
+                  <p className="mb-3 font-body text-caption text-muted">
+                    {place.category[0]?.name ?? '\u00a0'}
+                  </p>
                   {place.featuredImage?.responsiveImage ? (
-                    <div className="district-place-photo relative aspect-[4/5] overflow-hidden rounded-card-lg">
+                    <div className="district-place-photo relative mt-auto aspect-[4/5] overflow-hidden rounded-card-lg">
                       <ResponsiveImage data={place.featuredImage.responsiveImage} />
                     </div>
                   ) : (
-                    <PoiNoteTile data={raw} className="aspect-[4/5] overflow-hidden" />
-                  )}
-                  <p className="mt-3 font-heading text-h4 leading-snug text-dark">{place.name}</p>
-                  {place.category[0] && (
-                    <p className="font-body text-caption text-muted">{place.category[0].name}</p>
+                    <PoiNoteTile data={raw} className="mt-auto aspect-[4/5] overflow-hidden" />
                   )}
                 </li>
               ))}
