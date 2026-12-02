@@ -1,12 +1,22 @@
 'use client';
 
-import { createElement, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { Heart } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { getAmenityIcon } from '@/lib/amenity-icons';
+import {
+  addLandmarkLayers,
+  collapseAttribution,
+  LANDMARK_MIN_ZOOM,
+  loadMapLibre,
+  mapLocale,
+  PlaceGlyph,
+  popupContent,
+  STYLE_URLS,
+} from './core';
+
+export { PlaceGlyph };
 
 export type MapPlace = {
   id: string;
@@ -28,42 +38,8 @@ type Props = {
   className?: string;
 };
 
-// Vector tiles and style from OpenFreeMap: free, no key, OSM data.
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
-
-// OpenMapTiles `poi` classes shown as city landmarks, in display priority:
-// where labels collide the earlier class wins. OSM carries no notion of how
-// famous a place is (its `rank` is only an order within a tile), so every
-// landmark of these kinds is a candidate and collisions thin them out.
-const LANDMARK_CLASSES = ['attraction', 'museum', 'monument', 'castle', 'place_of_worship'];
-// The landmarks every guest looks for, by their exact OSM `name` (checked in
-// the OpenFreeMap tiles): OSM has no notion of fame, so they are named here.
-// They get a stronger label and win over every other landmark.
-const MAJOR_LANDMARKS = [
-  'Cattedrale di Santa Maria del Fiore',
-  'Battistero di San Giovanni',
-  'Campanile di Giotto',
-  "Galleria dell'Accademia",
-  'Galleria degli Uffizi',
-  'Ponte Vecchio',
-  'Palazzo Vecchio',
-  'Piazza della Signoria',
-  'Palazzo Pitti',
-  'Basilica di Santa Croce',
-  'Basilica di Santa Maria Novella',
-  'Basilica di San Lorenzo',
-  'Palazzo del Bargello',
-  'Chiesa di Orsanmichele',
-  'Basilica di Santa Maria del Santo Spirito',
-  'Basilica della Santissima Annunziata',
-  'Piazzale Michelangiolo',
-];
-
 // Radius of the dashed ring around the home (metres).
 const WALK_RADIUS_M = 500;
-
-// The tiles only carry these places from zoom 14.
-const LANDMARK_MIN_ZOOM = 14;
 
 // Lucide "house" path, inlined: the home marker is a plain DOM node.
 const HOUSE_SVG =
@@ -92,31 +68,18 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
     const roots: Root[] = [];
 
     const build = async () => {
-      const maplibregl = await import('maplibre-gl');
+      const maplibregl = await loadMapLibre();
       if (cancelled) return;
-      // The library looks for its worker next to its own file, which the
-      // bundler moves: point it at the worker emitted as a same-origin asset.
-      maplibregl.setWorkerUrl(
-        new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href,
-      );
 
       const wide = window.matchMedia('(min-width: 720px)').matches;
       const m = new maplibregl.Map({
         container,
-        style: STYLE_URL,
+        style: STYLE_URLS.day,
         center: [home.longitude, home.latitude],
         zoom: 15,
         cooperativeGestures: true,
         attributionControl: false,
-        locale: {
-          'NavigationControl.ZoomIn': t('zoomIn'),
-          'NavigationControl.ZoomOut': t('zoomOut'),
-          'Popup.Close': t('close'),
-          'Map.Title': t('title'),
-          'CooperativeGesturesHandler.WindowsHelpText': t('helpWindows'),
-          'CooperativeGesturesHandler.MacHelpText': t('helpMac'),
-          'CooperativeGesturesHandler.MobileHelpText': t('helpMobile'),
-        },
+        locale: mapLocale(t),
       });
       map = m;
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
@@ -145,74 +108,8 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
             'line-dasharray': [3, 2.5],
           },
         });
-
-        // City landmarks from the OSM data already in the tiles (Positron hides
-        // them): quiet grey labels with their icon, under our own markers.
-        // Names in the page language when OSM has one.
-        m.addLayer({
-          id: 'acacia-landmarks',
-          type: 'symbol',
-          source: 'openmaptiles',
-          'source-layer': 'poi',
-          minzoom: LANDMARK_MIN_ZOOM,
-          filter: [
-            'all',
-            ['in', ['get', 'class'], ['literal', LANDMARK_CLASSES]],
-            ['!', ['in', ['get', 'name'], ['literal', MAJOR_LANDMARKS]]],
-          ],
-          layout: {
-            'icon-image': ['concat', ['get', 'class'], '_11'],
-            'icon-size': 1,
-            'text-field': ['coalesce', ['get', `name:${locale}`], ['get', 'name']],
-            'text-font': ['Noto Sans Regular'],
-            'text-size': 11.5,
-            'text-anchor': 'top',
-            'text-offset': [0, 0.7],
-            'text-max-width': 8,
-            'symbol-sort-key': ['index-of', ['get', 'class'], ['literal', LANDMARK_CLASSES]],
-          },
-          paint: {
-            'text-color': '#4c5168',
-            'text-halo-color': '#ffffff',
-            'text-halo-width': 1.2,
-            'icon-opacity': 0.75,
-          },
-        });
-        // Added last, so its labels are placed first and win any collision.
-        m.addLayer({
-          id: 'acacia-major-landmarks',
-          type: 'symbol',
-          source: 'openmaptiles',
-          'source-layer': 'poi',
-          // Class too: OSM also has a hotel and a town-hall entry named
-          // "Palazzo Vecchio".
-          filter: [
-            'all',
-            ['in', ['get', 'class'], ['literal', LANDMARK_CLASSES]],
-            ['in', ['get', 'name'], ['literal', MAJOR_LANDMARKS]],
-          ],
-          layout: {
-            'icon-image': ['concat', ['get', 'class'], '_11'],
-            'icon-size': 1.25,
-            'icon-allow-overlap': true,
-            'text-field': ['coalesce', ['get', `name:${locale}`], ['get', 'name']],
-            'text-font': ['Noto Sans Bold'],
-            'text-size': 13,
-            'text-anchor': 'top',
-            'text-offset': [0, 0.8],
-            'text-max-width': 9,
-            // List order: the Duomo wins over the Baptistery and the Campanile.
-            'symbol-sort-key': ['index-of', ['get', 'name'], ['literal', MAJOR_LANDMARKS]],
-          },
-          paint: {
-            'text-color': '#00012a',
-            'text-halo-color': '#ffffff',
-            'text-halo-width': 1.6,
-          },
-        });
-        container
-          .querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
-          ?.classList.remove('maplibregl-compact-show');
+        addLandmarkLayers(m, locale, 'day');
+        collapseAttribution(container);
       });
 
       // POIs first, so the home marker paints on top where they overlap.
@@ -289,31 +186,6 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
   }, [homeKey, placesKey, overlayInset, locale]);
 
   return <div ref={containerRef} className={className} aria-label={t('title')} />;
-}
-
-/** A place's category icon (Lucide), or a heart when the category has none. */
-export function PlaceGlyph({ icon, size = 14 }: { icon?: string | null; size?: number }) {
-  // createElement: the icon is looked up from data, not declared in render.
-  return createElement(icon ? getAmenityIcon(icon) : Heart, {
-    size,
-    strokeWidth: 2.25,
-    'aria-hidden': true,
-  });
-}
-
-function popupContent(place: MapPlace): HTMLElement {
-  const box = document.createElement('div');
-  const name = document.createElement('p');
-  name.className = 'poi-map-popup-name';
-  name.textContent = stripStega(place.name);
-  box.appendChild(name);
-  if (place.category) {
-    const category = document.createElement('p');
-    category.className = 'poi-map-popup-category';
-    category.textContent = stripStega(place.category);
-    box.appendChild(category);
-  }
-  return box;
 }
 
 /** A circle of `radius` metres around a point, as a GeoJSON polygon. */
