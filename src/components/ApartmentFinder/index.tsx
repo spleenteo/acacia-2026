@@ -52,13 +52,19 @@ const itemValues = (item: FinderItem, facet: ListFacet) =>
       : []
     : item[facet === 'mood' ? 'moods' : 'amenities'];
 
-/** Options within a facet add up (OR); facets narrow each other (AND). */
+/** Facets whose options must all hold (a home with lift AND balcony); in
+ *  the others, options are alternatives (Santa Croce OR Duomo). */
+const ALL_OF: ReadonlySet<ListFacet> = new Set(['amenity']);
+
+/** Options add up within an OR facet, narrow within an AND facet; facets
+ *  always narrow each other. */
 function matches(item: FinderItem, f: Filters, skip?: ListFacet | 'guests') {
   if (skip !== 'guests' && f.guests > 0 && item.sleeps < f.guests) return false;
   for (const facet of ['district', 'mood', 'amenity'] as const) {
     if (facet === skip || f[facet].length === 0) continue;
     const values = itemValues(item, facet);
-    if (!f[facet].some((v) => values.includes(v))) return false;
+    const hit = (v: string) => values.includes(v);
+    if (ALL_OF.has(facet) ? !f[facet].every(hit) : !f[facet].some(hit)) return false;
   }
   return true;
 }
@@ -133,8 +139,14 @@ export default function ApartmentFinder({ items, districts, moods, amenities, le
   const maxGuests = useMemo(() => Math.max(1, ...items.map((i) => i.sleeps)), [items]);
 
   // How many homes each option would leave, given the other facets.
+  // An AND facet counts against every filter, its own included: ticking one
+  // more option can only narrow.
   const countFor = (facet: ListFacet, key: string) =>
-    items.filter((i) => matches(i, filters, facet) && itemValues(i, facet).includes(key)).length;
+    items.filter(
+      (i) =>
+        matches(i, filters, ALL_OF.has(facet) ? undefined : facet) &&
+        itemValues(i, facet).includes(key),
+    ).length;
 
   const labelOf = (facet: ListFacet, key: string) =>
     (facet === 'district' ? districts : facet === 'mood' ? moods : amenities).find(
