@@ -19,7 +19,13 @@ import {
   tintNight,
 } from '@/components/PoiMap/core';
 
-export type AcaciaMapCategory = { id: string; name: string; icon: string | null };
+export type AcaciaMapCategory = {
+  id: string;
+  name: string;
+  icon: string | null;
+  /** Marker and legend colour, see ./colors. */
+  color: string;
+};
 
 export type AcaciaMapPlace = {
   id: string;
@@ -109,7 +115,7 @@ export default function AcaciaMap({ places, categories }: Props) {
       markersRef.current = places.map((place) => {
         const el = document.createElement('button');
         el.type = 'button';
-        el.className = 'poi-map-marker';
+        el.className = 'poi-map-marker poi-map-marker--color';
         el.setAttribute('aria-label', stripStega(place.name));
         const root = createRoot(el);
         roots.push(root);
@@ -173,7 +179,8 @@ export default function AcaciaMap({ places, categories }: Props) {
       }
       // A place in several categories wears the icon of the one being filtered.
       const shown = place.categories.find((c) => picked.has(c.id)) ?? place.categories[0];
-      root.render(<PlaceGlyph icon={shown?.icon} />);
+      root.render(<PlaceGlyph icon={shown?.icon} size={19} />);
+      if (shown) marker.getElement().style.setProperty('--poi-color', shown.color);
       marker.addTo(m);
     }
   }, [mode, picked, ready]);
@@ -257,6 +264,7 @@ export default function AcaciaMap({ places, categories }: Props) {
                 onClick={() => toggleCategory(c.id)}
                 label={c.name}
                 icon={c.icon}
+                color={c.color}
                 count={counts.get(c.id) ?? 0}
               />
             </li>
@@ -276,12 +284,14 @@ function FilterButton({
   onClick,
   label,
   icon,
+  color,
   count,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
   icon?: string | null;
+  color?: string;
   count: number;
 }) {
   return (
@@ -296,12 +306,17 @@ function FilterButton({
       }`}
     >
       <span
-        className={`grid size-6 shrink-0 place-items-center rounded-full ${
-          active ? 'bg-white/15 text-white' : 'bg-card text-rust shadow-card-hover'
-        }`}
+        className={`grid size-7 shrink-0 place-items-center rounded-full ${
+          color
+            ? 'text-white'
+            : active
+              ? 'bg-white/15 text-white'
+              : 'bg-card text-rust shadow-card-hover'
+        } ${color && active ? 'ring-2 ring-white/70' : ''}`}
+        style={color ? { backgroundColor: color } : undefined}
         aria-hidden
       >
-        {icon !== undefined ? <PlaceGlyph icon={icon} size={12} /> : <AllGlyph />}
+        {icon !== undefined ? <PlaceGlyph icon={icon} size={14} /> : <AllGlyph />}
       </span>
       <span className="flex-1">{label}</span>
       <span className={`tabular-nums ${active ? 'text-white/75' : 'text-light'}`}>{count}</span>
