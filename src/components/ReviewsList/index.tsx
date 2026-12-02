@@ -102,19 +102,18 @@ export default function ReviewsList({ reviews, label, title }: Props) {
                 key={review.id}
                 className="snap-start shrink-0 w-[85vw] sm:w-[45vw] lg:w-[calc((80rem-4.5rem)/3.4)] bg-card rounded-card p-7 shadow-card flex flex-col relative hover:shadow-card-hover transition-shadow duration-300"
               >
-                {/* Channel logo + opening quote */}
-                <div className="flex justify-between items-start mb-3">
-                  <span className="font-heading text-h1 text-primary/20 leading-none select-none">
+                {/* Channel logo + opening quote mark */}
+                <div className="flex h-10 items-start justify-between">
+                  <span className="review-mark font-heading text-primary select-none" aria-hidden>
                     &ldquo;
                   </span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={logo.src} alt={logo.alt} className="w-6 h-6 opacity-40" />
+                  <img src={logo.src} alt={logo.alt} className="w-6 h-6 opacity-50" />
                 </div>
 
-                {/* Quote — truncated to 5 lines */}
-                {/* A real button named by the quote; its ::after stretches over
-                    the card so the whole card stays clickable. */}
-                <p className="-mt-4 mb-5 flex-1 font-body text-body text-muted leading-relaxed line-clamp-5">
+                {/* The quote leads the card (live review): serif italic, larger,
+                    still clamped to 5 lines; the full text is in the modal. */}
+                <p className="review-quote mt-2 mb-6 flex-1 font-heading italic text-dark line-clamp-5 text-pretty">
                   {review.quote}
                 </p>
                 {/* The whole card opens the full review: a button stretched over

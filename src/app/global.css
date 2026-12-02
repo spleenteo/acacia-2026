@@ -441,6 +441,15 @@ body.lightbox-open beddy-bar {
   .wwl-lead p {
     margin: 0 0 0.75em;
   }
+  /* Review cards: the quote is the card's lead (live review, scale 1.25). */
+  .review-quote {
+    font-size: 1.48rem;
+    line-height: 1.38;
+  }
+  .review-mark {
+    font-size: 4.5rem;
+    line-height: 0.9;
+  }
   /* What We Love photo captions: white serif on the deepened photo colour. */
   .wwl-caption {
     font-size: 1.45rem;
