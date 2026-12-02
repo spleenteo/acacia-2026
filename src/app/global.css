@@ -429,7 +429,6 @@ body.lightbox-open beddy-bar {
     text-wrap: balance;
   }
   .wwl-lead {
-    max-width: 38ch;
     font-family: var(--font-heading);
     font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.5rem);
     line-height: 1.45;

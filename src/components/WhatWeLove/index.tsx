@@ -33,15 +33,17 @@ export function WhatWeLoveIntro({ title, description }: IntroProps) {
   const headingRef = useInView<HTMLDivElement>();
 
   return (
-    <div>
+    // Claim and lead share one column (live review, 47rem), so the claim no
+    // longer runs the full page width while the text under it stops short.
+    <div className="max-w-[47rem]">
       <div ref={headingRef} className="mb-6">
         <h2 className="wwl-claim font-heading text-dark">
           <em>{title}</em>
         </h2>
       </div>
 
-      {/* The description is the page's lead: set in Fraunces at a larger
-          size on a short measure (chosen in live review), see .wwl-lead. */}
+      {/* The description is the page's lead, set in Fraunces at a larger
+          size, see .wwl-lead. */}
       {description && (
         <HtmlContent html={description} className="wwl-lead text-dark prose-acacia" />
       )}
