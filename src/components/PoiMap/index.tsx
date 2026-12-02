@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -26,6 +26,14 @@ type Props = {
 // Vector tiles and style from OpenFreeMap: free, no key, OSM data.
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
+// OpenMapTiles `poi` classes shown as city landmarks, in display priority:
+// where labels collide the earlier class wins. OSM carries no notion of how
+// famous a place is (its `rank` is only an order within a tile), so every
+// landmark of these kinds is a candidate and collisions thin them out.
+const LANDMARK_CLASSES = ['attraction', 'museum', 'monument', 'castle', 'place_of_worship'];
+// The tiles only carry these places from zoom 14.
+const LANDMARK_MIN_ZOOM = 14;
+
 // Lucide "house" and "heart" paths, inlined: markers are plain DOM nodes.
 const HOUSE_SVG =
   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
@@ -39,6 +47,7 @@ const HEART_SVG =
  */
 export default function PoiMap({ home, places = [], overlayInset = 0, className }: Props) {
   const t = useTranslations('map');
+  const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Strings and data are read once per mount; plain values keep the effect stable.
@@ -83,6 +92,34 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
       // Credits stay one tap away (an "i" button) instead of a bar over the map.
       m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
       m.once('load', () => {
+        // City landmarks from the OSM data already in the tiles (Positron hides
+        // them): quiet grey labels with their icon, under our own markers.
+        // Names in the page language when OSM has one.
+        m.addLayer({
+          id: 'acacia-landmarks',
+          type: 'symbol',
+          source: 'openmaptiles',
+          'source-layer': 'poi',
+          minzoom: LANDMARK_MIN_ZOOM,
+          filter: ['in', ['get', 'class'], ['literal', LANDMARK_CLASSES]],
+          layout: {
+            'icon-image': ['concat', ['get', 'class'], '_11'],
+            'icon-size': 1,
+            'text-field': ['coalesce', ['get', `name:${locale}`], ['get', 'name']],
+            'text-font': ['Noto Sans Regular'],
+            'text-size': 11.5,
+            'text-anchor': 'top',
+            'text-offset': [0, 0.7],
+            'text-max-width': 8,
+            'symbol-sort-key': ['index-of', ['get', 'class'], ['literal', LANDMARK_CLASSES]],
+          },
+          paint: {
+            'text-color': '#4c5168',
+            'text-halo-color': '#ffffff',
+            'text-halo-width': 1.2,
+            'icon-opacity': 0.75,
+          },
+        });
         container
           .querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
           ?.classList.remove('maplibregl-compact-show');
@@ -131,6 +168,8 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
           maxZoom: 16,
           animate: false,
         });
+        // Never wider than the zoom where the landmarks appear.
+        if (m.getZoom() < LANDMARK_MIN_ZOOM) m.setZoom(LANDMARK_MIN_ZOOM);
       }
     };
 
@@ -153,7 +192,7 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
     };
     // homeKey / placesKey stand for home and places; t is stable per locale.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [homeKey, placesKey, overlayInset]);
+  }, [homeKey, placesKey, overlayInset, locale]);
 
   return <div ref={containerRef} className={className} aria-label={t('title')} />;
 }
