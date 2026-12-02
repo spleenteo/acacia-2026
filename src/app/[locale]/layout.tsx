@@ -2,6 +2,7 @@ import ContentLink from '@/components/ContentLink';
 import DraftModeToggler from '@/components/DraftModeToggler';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import { stripStega } from 'react-datocms/stega';
 import WhatsAppWidget from '@/components/WhatsAppWidget';
 import PostHogAnalytics from '@/components/PostHogAnalytics';
 import JsonLd from '@/components/JsonLd';
@@ -140,7 +141,12 @@ function resolveMenuLink(
   }
   if (item.__typename === 'MenuExternalItemBlockRecord') {
     if (!item.label || !item.url) return null;
-    return { label: item.label, href: item.url, isExternal: true };
+    // A site path ("/en/map") links to a page built in code, with no record to
+    // point a MenuItemBlock at: it stays in the same tab like any other link.
+    // In Draft Mode the url carries stega characters: clean it before use.
+    const url = stripStega(item.url);
+    const sitePath = url.startsWith('/') && !url.startsWith('//');
+    return { label: item.label, href: url, isExternal: !sitePath };
   }
   // MenuDropdownBlockRecord and others — skipped
   return null;
