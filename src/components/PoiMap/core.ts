@@ -52,7 +52,7 @@ const MAJOR_LANDMARKS = [
 export const LANDMARK_MIN_ZOOM = 14;
 
 const LANDMARK_INK: Record<MapTheme, { minor: string; major: string; halo: string }> = {
-  day: { minor: '#4c5168', major: '#00012a', halo: '#ffffff' },
+  day: { minor: '#4c5168', major: '#00012a', halo: '#fbf6ec' },
   night: { minor: '#a9adc0', major: '#ffffff', halo: '#14152b' },
 };
 
@@ -127,22 +127,36 @@ export function addLandmarkLayers(m: MapLibreMap, locale: string, theme: MapThem
   });
 }
 
-// The dark style is a neutral black: its ground, water, parks and buildings
-// are retinted in the site's navy so the night map belongs to Acacia.
+// Both OpenFreeMap styles are neutral (grey by day, black by night): their
+// ground, water, parks and buildings are retinted so the map belongs to Acacia,
+// warm beige by day and the site's navy by night. Roads and labels stay as
+// the styles draw them.
 type TintProp = 'background-color' | 'fill-color' | 'fill-outline-color';
-const NIGHT_TINT: [layer: string, prop: TintProp, value: string][] = [
-  ['background', 'background-color', '#05061f'],
-  ['landuse_residential', 'fill-color', '#080a28'],
-  ['landcover_wood', 'fill-color', '#0f1433'],
-  ['landuse_park', 'fill-color', '#0f1433'],
-  ['water', 'fill-color', '#121a3e'],
-  ['building', 'fill-color', '#04051a'],
-  ['building', 'fill-outline-color', '#1a1e45'],
-];
+const TINTS: Record<MapTheme, [layer: string, prop: TintProp, value: string][]> = {
+  day: [
+    ['background', 'background-color', '#f6eedf'],
+    ['road_area_pier', 'fill-color', '#f6eedf'],
+    ['landuse_residential', 'fill-color', '#f1e7d5'],
+    ['building', 'fill-color', '#ebdfc8'],
+    ['building', 'fill-outline-color', '#e0d2b8'],
+    ['park', 'fill-color', '#e6e7cf'],
+    ['landcover_wood', 'fill-color', '#dfe2c6'],
+    ['water', 'fill-color', '#c6d6d3'],
+  ],
+  night: [
+    ['background', 'background-color', '#05061f'],
+    ['landuse_residential', 'fill-color', '#080a28'],
+    ['landcover_wood', 'fill-color', '#0f1433'],
+    ['landuse_park', 'fill-color', '#0f1433'],
+    ['water', 'fill-color', '#121a3e'],
+    ['building', 'fill-color', '#04051a'],
+    ['building', 'fill-outline-color', '#1a1e45'],
+  ],
+};
 
-/** Retints the dark style in navy. Call after every `setStyle` to night. */
-export function tintNight(m: MapLibreMap) {
-  for (const [layer, prop, value] of NIGHT_TINT) {
+/** Retints the style of `theme` in the site palette. Call after every `setStyle`. */
+export function tintMap(m: MapLibreMap, theme: MapTheme) {
+  for (const [layer, prop, value] of TINTS[theme]) {
     if (m.getLayer(layer)) m.setPaintProperty(layer, prop, value);
   }
 }

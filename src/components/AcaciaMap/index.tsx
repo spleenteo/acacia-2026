@@ -16,7 +16,7 @@ import {
   type MapTheme,
   PlaceGlyph,
   STYLE_URLS,
-  tintNight,
+  tintMap,
 } from '@/components/PoiMap/core';
 
 export type AcaciaMapCategory = {
@@ -143,11 +143,19 @@ export default function AcaciaMap({ places, categories }: Props) {
       m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
       // Fires for the first style and after every day/night switch, which
       // drops the layers we added.
-      m.on('style.load', () => {
-        if (modeRef.current === 'night') tintNight(m);
+      // The first style can finish loading before this listener is attached,
+      // so `load` applies it too; the landmark layer's presence marks a style
+      // that has been dressed already.
+      const dress = () => {
+        if (m.getLayer('acacia-landmarks')) return;
+        tintMap(m, modeRef.current);
         addLandmarkLayers(m, locale, modeRef.current);
+      };
+      m.on('style.load', dress);
+      m.once('load', () => {
+        dress();
+        collapseAttribution(container);
       });
-      m.once('load', () => collapseAttribution(container));
 
       const cardLabels = {
         day: t('dayTime'),

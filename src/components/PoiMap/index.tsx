@@ -14,6 +14,7 @@ import {
   PlaceGlyph,
   popupContent,
   STYLE_URLS,
+  tintMap,
 } from './core';
 
 export { PlaceGlyph };
@@ -108,6 +109,7 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
             'line-dasharray': [3, 2.5],
           },
         });
+        tintMap(m, 'day');
         addLandmarkLayers(m, locale, 'day');
         collapseAttribution(container);
       });
