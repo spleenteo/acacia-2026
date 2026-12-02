@@ -224,9 +224,9 @@
     "osmPlaces": "Other points of interest",
     "osmHint": "Museums, churches and sights from OpenStreetMap, when you zoom in.",
     "districts": "Neighbourhoods",
-    "allApartments": "All apartments ({count})",
-    "noApartments": "Hide apartments",
+    "allApartments": "All apartments",
     "prevApartment": "Previous apartment",
-    "nextApartment": "Next apartment"
+    "nextApartment": "Next apartment",
+    "pickApartment": "Pick an apartment"
   }
 }

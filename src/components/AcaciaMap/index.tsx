@@ -177,11 +177,15 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
   const [ready, setReady] = useState(false);
   // Apartments shown: all of them, none, or one by id (the picker and arrows).
   const [homeSel, setHomeSel] = useState<string>('all');
-  const showHomes = homeSel !== 'none';
+  // "All apartments" and "All places" are on/off toggles.
+  const [homesOn, setHomesOn] = useState(true);
+  const [placesOn, setPlacesOn] = useState(true);
+  const showHomes = homesOn;
   const [showOsm, setShowOsm] = useState(false);
   const [showDistricts, setShowDistricts] = useState(true);
 
   const visible = (place: AcaciaMapPlace) =>
+    placesOn &&
     fitsMoment(place, mode) &&
     (picked.size === 0 || place.categories.some((c) => picked.has(c.id)));
 
@@ -385,6 +389,7 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
       // An open card would be left floating over the new frame.
       if (marker.getPopup()?.isOpen()) marker.togglePopup();
       const show =
+        placesOn &&
         fitsMoment(place, mode) &&
         (picked.size === 0 || place.categories.some((c) => picked.has(c.id)));
       if (!show) {
@@ -400,7 +405,7 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
     }
     for (const { home, marker } of homeMarkersRef.current) {
       if (marker.getPopup()?.isOpen()) marker.togglePopup();
-      if (homeSel === 'none' || (homeSel !== 'all' && homeSel !== home.id)) {
+      if (!homesOn || (homeSel !== 'all' && homeSel !== home.id)) {
         marker.remove();
         continue;
       }
@@ -413,7 +418,9 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
     // nothing.
     // One apartment picked: fly to it and open its card (with its 500 m ring)
     // instead of reframing on everything.
-    const single = homeMarkersRef.current.find(({ home }) => home.id === homeSel);
+    const single = homesOn
+      ? homeMarkersRef.current.find(({ home }) => home.id === homeSel)
+      : undefined;
     if (single) {
       m.flyTo({
         center: [single.home.longitude, single.home.latitude],
@@ -428,15 +435,31 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
       m.fitBounds(bounds, { padding: framePadding(wide), maxZoom: 16, duration: 600 });
     }
     refitRef.current = true;
-  }, [mode, picked, homeSel, ready]);
+  }, [mode, picked, homeSel, homesOn, placesOn, ready]);
 
-  const toggleCategory = (id: string) =>
+  const toggleCategory = (id: string) => {
+    // A category always shows its places, even with "All places" switched off.
+    if (!placesOn) {
+      setPlacesOn(true);
+      setPicked(new Set([id]));
+      return;
+    }
     setPicked((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
+  };
+  // "All places": on with no category → off; otherwise → every place.
+  const allPlacesActive = placesOn && picked.size === 0;
+  const toggleAllPlaces = () => {
+    if (allPlacesActive) setPlacesOn(false);
+    else {
+      setPicked(new Set());
+      setPlacesOn(true);
+    }
+  };
 
   const night = mode === 'night';
   const osmToggle = (
@@ -458,18 +481,41 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
       count={districts.length}
     />
   );
-  // Arrows step through the apartments one by one (from "all" or "none" they
-  // start at either end) and wrap around.
+  // "All apartments": on with none picked → off; otherwise → all of them.
+  const allHomesActive = homesOn && homeSel === 'all';
+  const homesToggle = (
+    <FilterButton
+      active={allHomesActive}
+      onClick={() => {
+        if (allHomesActive) setHomesOn(false);
+        else {
+          setHomeSel('all');
+          setHomesOn(true);
+        }
+      }}
+      label={t('allApartments')}
+      glyph={<House size={14} strokeWidth={2.25} aria-hidden />}
+      color="var(--color-primary)"
+      count={homes.length}
+    />
+  );
+  const pickHome = (id: string) => {
+    setHomeSel(id);
+    setHomesOn(true);
+  };
+  // Arrows step through the apartments one by one (from "all" they start at
+  // either end) and wrap around.
   const stepHome = (dir: 1 | -1) => {
     const i = homes.findIndex((h) => h.id === homeSel);
     const next =
       i === -1 ? (dir === 1 ? 0 : homes.length - 1) : (i + dir + homes.length) % homes.length;
-    setHomeSel(homes[next].id);
+    pickHome(homes[next].id);
   };
-  const homesToggle = (
+  const singleHome = homesOn && homeSel !== 'all';
+  const homePicker = (
     <div
       className={`flex items-center gap-1 rounded-pill p-1 md:rounded-card ${
-        showHomes ? 'bg-primary text-white' : 'bg-surface-alt text-body'
+        singleHome ? 'bg-primary text-white' : 'bg-surface-alt text-body'
       }`}
     >
       <ArrowButton label={t('prevApartment')} onClick={() => stepHome(-1)}>
@@ -479,21 +525,21 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
         <span className="sr-only">{t('apartments')}</span>
         <House size={14} strokeWidth={2.25} className="shrink-0 opacity-80" aria-hidden />
         <select
-          value={homeSel}
-          onChange={(e) => setHomeSel(e.target.value)}
+          value={singleHome ? homeSel : 'all'}
+          onChange={(e) => {
+            if (e.target.value === 'all') setHomeSel('all');
+            else pickHome(e.target.value);
+          }}
           className="w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent py-1 pr-5 text-caption outline-offset-2"
         >
           <option value="all" className="text-dark">
-            {t('allApartments', { count: homes.length })}
+            {t('pickApartment')}
           </option>
           {homes.map((h) => (
             <option key={h.id} value={h.id} className="text-dark">
               {stripStega(h.name)}
             </option>
           ))}
-          <option value="none" className="text-dark">
-            {t('noApartments')}
-          </option>
         </select>
         <ChevronDown
           size={14}
@@ -559,6 +605,7 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
           // From md up a row of its own; on phones the first chip of the row below.
           <div className="mt-5 hidden md:block">
             {homesToggle}
+            <div className="mt-1.5">{homePicker}</div>
             {/* Legend for the walking ring an apartment's card draws. */}
             {showHomes && (
               <p className="mt-2 flex items-center gap-2.5 pl-1.5 text-caption leading-snug text-muted">
@@ -586,11 +633,12 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
           className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-0.5 md:mx-0 md:mt-2 md:flex-col md:gap-0.5 md:overflow-visible md:px-0"
           aria-label={t('categoriesLabel')}
         >
-          {homes.length > 0 && <li className="w-64 shrink-0 md:hidden">{homesToggle}</li>}
+          {homes.length > 0 && <li className="shrink-0 md:hidden">{homesToggle}</li>}
+          {homes.length > 0 && <li className="w-64 shrink-0 md:hidden">{homePicker}</li>}
           <li className="shrink-0">
             <FilterButton
-              active={picked.size === 0}
-              onClick={() => setPicked(new Set())}
+              active={allPlacesActive}
+              onClick={toggleAllPlaces}
               label={t('all')}
               count={places.filter((p) => fitsMoment(p, mode)).length}
             />
@@ -598,7 +646,7 @@ export default function AcaciaMap({ places, categories, homes, districts }: Prop
           {shownCategories.map((c) => (
             <li key={c.id} className="shrink-0">
               <FilterButton
-                active={picked.has(c.id)}
+                active={placesOn && picked.has(c.id)}
                 onClick={() => toggleCategory(c.id)}
                 label={c.name}
                 icon={c.icon}

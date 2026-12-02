@@ -224,9 +224,9 @@
     "osmPlaces": "Altri punti di interesse",
     "osmHint": "Musei, chiese e monumenti da OpenStreetMap, avvicinandoti.",
     "districts": "Quartieri",
-    "allApartments": "Tutti gli appartamenti ({count})",
-    "noApartments": "Nascondi appartamenti",
+    "allApartments": "Tutti gli appartamenti",
     "prevApartment": "Appartamento precedente",
-    "nextApartment": "Appartamento successivo"
+    "nextApartment": "Appartamento successivo",
+    "pickApartment": "Scegli un appartamento"
   }
 }
