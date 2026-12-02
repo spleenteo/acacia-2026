@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { Minus, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, Minus, Plus, SlidersHorizontal, X } from 'lucide-react';
 
 /** One option of a checkbox facet: `key` is what goes in the URL. */
 export type FacetOption = { key: string; label: string };
@@ -42,8 +42,6 @@ type Filters = { guests: number } & Record<ListFacet, string[]>;
 const EMPTY: Filters = { guests: 0, district: [], mood: [], amenity: [] };
 /** Homes shown before the letter: two full rows at 2 or 3 columns. */
 const LETTER_AFTER = 6;
-/** Amenities listed before "show all". */
-const AMENITIES_PREVIEW = 6;
 
 const itemValues = (item: FinderItem, facet: ListFacet) =>
   facet === 'district'
@@ -187,13 +185,12 @@ export default function ApartmentFinder({ items, districts, moods, amenities, le
       maxGuests={maxGuests}
       setGuests={(guests) => update({ ...filters, guests })}
       groups={[
-        { facet: 'district', title: t('districtFacet'), options: districts },
+        { facet: 'district', title: t('districtFacet'), options: districts, defaultOpen: true },
         { facet: 'mood', title: t('moodFacet'), options: moods },
         {
           facet: 'amenity',
           title: t('amenityFacet'),
           options: amenities,
-          preview: AMENITIES_PREVIEW,
         },
       ]}
       toggle={toggle}
@@ -210,9 +207,9 @@ export default function ApartmentFinder({ items, districts, moods, amenities, le
         {/* Facets: a sticky rail from lg up. */}
         <aside
           aria-label={t('filtersTitle')}
-          className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-card lg:bg-surface-alt lg:p-7"
+          className="hidden lg:sticky lg:top-20 lg:block lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-card lg:bg-surface-alt lg:px-6 lg:py-5"
         >
-          <h2 className="mb-5 font-heading text-h4 text-dark">{t('filtersTitle')}</h2>
+          <h2 className="mb-3 font-heading text-h4 text-dark">{t('filtersTitle')}</h2>
           {facets}
         </aside>
 
@@ -349,7 +346,14 @@ export default function ApartmentFinder({ items, districts, moods, amenities, le
   );
 }
 
-type Group = { facet: ListFacet; title: string; options: FacetOption[]; preview?: number };
+type Group = {
+  facet: ListFacet;
+  title: string;
+  options: FacetOption[];
+  preview?: number;
+  /** Open on arrival; the others start folded so the rail fits the screen. */
+  defaultOpen?: boolean;
+};
 
 function Facets({
   filters,
@@ -367,10 +371,15 @@ function Facets({
   countFor: (facet: ListFacet, key: string) => number;
 }) {
   const t = useTranslations('listing');
+  // One section open at a time, so the rail fits the screen; a closed
+  // section still shows how many of its options are picked.
+  const [openFacet, setOpenFacet] = useState<ListFacet | null>(
+    groups.find((g) => g.defaultOpen)?.facet ?? null,
+  );
   return (
-    <div className="space-y-7">
+    <div className="divide-y divide-border">
       {/* Guests: homes that sleep at least this many. */}
-      <fieldset>
+      <fieldset className="pb-3">
         <legend className="mb-3 font-body text-label font-medium uppercase tracking-[0.18em] text-muted">
           {t('guestsFacet')}
         </legend>
@@ -399,6 +408,8 @@ function Facets({
         <CheckGroup
           key={g.facet}
           group={g}
+          open={openFacet === g.facet}
+          onToggle={() => setOpenFacet((f) => (f === g.facet ? null : g.facet))}
           checked={filters[g.facet]}
           toggle={(key) => toggle(g.facet, key)}
           countFor={(key) => countFor(g.facet, key)}
@@ -434,11 +445,15 @@ function StepButton({
 
 function CheckGroup({
   group,
+  open,
+  onToggle,
   checked,
   toggle,
   countFor,
 }: {
   group: Group;
+  open: boolean;
+  onToggle: () => void;
   checked: string[];
   toggle: (key: string) => void;
   countFor: (key: string) => number;
@@ -452,47 +467,70 @@ function CheckGroup({
   const visible = group.options.filter((o, i) => i < limit || checked.includes(o.key));
 
   return (
-    <fieldset>
-      <legend className="mb-2 font-body text-label font-medium uppercase tracking-[0.18em] text-muted">
-        {group.title}
-      </legend>
-      <ul id={id} className="space-y-0.5">
-        {visible.map((o) => {
-          const on = checked.includes(o.key);
-          const n = countFor(o.key);
-          return (
-            <li key={o.key}>
-              <label
-                className={`flex cursor-pointer items-start gap-3 rounded-card px-1.5 py-1.5 transition-colors hover:bg-surface/70 ${
-                  n === 0 && !on ? 'opacity-45' : ''
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={on}
-                  onChange={() => toggle(o.key)}
-                  className="mt-1 size-4 shrink-0 cursor-pointer accent-primary"
-                />
-                <span className="flex-1 font-body text-body-sm leading-snug text-dark">
-                  {o.label}
-                </span>
-                <span className="pt-0.5 font-body text-caption text-light tabular-nums">{n}</span>
-              </label>
-            </li>
-          );
-        })}
-      </ul>
-      {group.preview && group.options.length > group.preview && (
+    <section className="py-1">
+      {/* A folding header: what is picked inside shows even when closed. */}
+      <h3>
         <button
           type="button"
-          aria-expanded={expanded}
+          aria-expanded={open}
           aria-controls={id}
-          onClick={() => setExpanded((v) => !v)}
-          className="mt-2 pl-1.5 font-body text-caption font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
+          onClick={onToggle}
+          className="flex w-full items-center gap-2 py-2.5 text-left"
         >
-          {expanded ? t('showFewer') : t('showAllOptions', { count: group.options.length })}
+          <span className="flex-1 font-body text-label font-medium uppercase tracking-[0.18em] text-muted">
+            {group.title}
+          </span>
+          {checked.length > 0 && (
+            <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 font-body text-caption leading-5 text-white tabular-nums">
+              {checked.length}
+            </span>
+          )}
+          <ChevronDown
+            size={16}
+            strokeWidth={2}
+            aria-hidden
+            className={`shrink-0 text-muted transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          />
         </button>
-      )}
-    </fieldset>
+      </h3>
+      <div id={id} hidden={!open} className="pb-3">
+        <ul aria-label={group.title}>
+          {visible.map((o) => {
+            const on = checked.includes(o.key);
+            const n = countFor(o.key);
+            return (
+              <li key={o.key}>
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-card px-1.5 py-1 transition-colors hover:bg-surface/70 ${
+                    n === 0 && !on ? 'opacity-45' : ''
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => toggle(o.key)}
+                    className="mt-1 size-4 shrink-0 cursor-pointer accent-primary"
+                  />
+                  <span className="flex-1 font-body text-body-sm leading-snug text-dark">
+                    {o.label}
+                  </span>
+                  <span className="pt-0.5 font-body text-caption text-light tabular-nums">{n}</span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+        {group.preview && group.options.length > group.preview && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+            className="mt-2 pl-1.5 font-body text-caption font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
+          >
+            {expanded ? t('showFewer') : t('showAllOptions', { count: group.options.length })}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
