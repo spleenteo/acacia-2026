@@ -31,6 +31,29 @@ const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 // famous a place is (its `rank` is only an order within a tile), so every
 // landmark of these kinds is a candidate and collisions thin them out.
 const LANDMARK_CLASSES = ['attraction', 'museum', 'monument', 'castle', 'place_of_worship'];
+// The landmarks every guest looks for, by their exact OSM `name` (checked in
+// the OpenFreeMap tiles): OSM has no notion of fame, so they are named here.
+// They get a stronger label and win over every other landmark.
+const MAJOR_LANDMARKS = [
+  'Cattedrale di Santa Maria del Fiore',
+  'Battistero di San Giovanni',
+  'Campanile di Giotto',
+  "Galleria dell'Accademia",
+  'Galleria degli Uffizi',
+  'Ponte Vecchio',
+  'Palazzo Vecchio',
+  'Piazza della Signoria',
+  'Palazzo Pitti',
+  'Basilica di Santa Croce',
+  'Basilica di Santa Maria Novella',
+  'Basilica di San Lorenzo',
+  'Palazzo del Bargello',
+  'Chiesa di Orsanmichele',
+  'Basilica di Santa Maria del Santo Spirito',
+  'Basilica della Santissima Annunziata',
+  'Piazzale Michelangiolo',
+];
+
 // Radius of the dashed ring around the home (metres).
 const WALK_RADIUS_M = 500;
 
@@ -127,7 +150,11 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
           source: 'openmaptiles',
           'source-layer': 'poi',
           minzoom: LANDMARK_MIN_ZOOM,
-          filter: ['in', ['get', 'class'], ['literal', LANDMARK_CLASSES]],
+          filter: [
+            'all',
+            ['in', ['get', 'class'], ['literal', LANDMARK_CLASSES]],
+            ['!', ['in', ['get', 'name'], ['literal', MAJOR_LANDMARKS]]],
+          ],
           layout: {
             'icon-image': ['concat', ['get', 'class'], '_11'],
             'icon-size': 1,
@@ -144,6 +171,38 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
             'text-halo-color': '#ffffff',
             'text-halo-width': 1.2,
             'icon-opacity': 0.75,
+          },
+        });
+        // Added last, so its labels are placed first and win any collision.
+        m.addLayer({
+          id: 'acacia-major-landmarks',
+          type: 'symbol',
+          source: 'openmaptiles',
+          'source-layer': 'poi',
+          // Class too: OSM also has a hotel and a town-hall entry named
+          // "Palazzo Vecchio".
+          filter: [
+            'all',
+            ['in', ['get', 'class'], ['literal', LANDMARK_CLASSES]],
+            ['in', ['get', 'name'], ['literal', MAJOR_LANDMARKS]],
+          ],
+          layout: {
+            'icon-image': ['concat', ['get', 'class'], '_11'],
+            'icon-size': 1.25,
+            'icon-allow-overlap': true,
+            'text-field': ['coalesce', ['get', `name:${locale}`], ['get', 'name']],
+            'text-font': ['Noto Sans Bold'],
+            'text-size': 13,
+            'text-anchor': 'top',
+            'text-offset': [0, 0.8],
+            'text-max-width': 9,
+            // List order: the Duomo wins over the Baptistery and the Campanile.
+            'symbol-sort-key': ['index-of', ['get', 'name'], ['literal', MAJOR_LANDMARKS]],
+          },
+          paint: {
+            'text-color': '#00012a',
+            'text-halo-color': '#ffffff',
+            'text-halo-width': 1.6,
           },
         });
         container
