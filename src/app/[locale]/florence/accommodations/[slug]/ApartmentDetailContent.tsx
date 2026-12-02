@@ -120,7 +120,11 @@ export default function ApartmentDetailContent({
 
   // Animated diagonal bottom edge — direction seeded per apartment, depth grows
   // past 1600px, and it wipes in on mount / on navigation to another apartment.
-  const { clipPath: heroClip, cut: heroCut } = useHeroDiagonal(apartment?.id ?? '');
+  // Pinned, the cut is flattened so the compact bottom row clears it even where
+  // the wide-screen depth (72px) would run through the stat line.
+  const { clipPath: heroClip, cut: heroCut } = useHeroDiagonal(apartment?.id ?? '', {
+    cap: heroPinned ? 30 : undefined,
+  });
 
   if (!apartment) return null;
 
@@ -213,10 +217,17 @@ export default function ApartmentDetailContent({
             )}
 
             {/* Overlaid copy — bottom-left. */}
-            <div className="absolute inset-x-0 bottom-0 z-10 p-6 md:p-10">
+            {/* Pinned on desktop the copy band tightens: smaller name, CTA lifted
+                beside it, less padding below (useHeroPin + .hero-pin-top). */}
+            <div
+              className={`absolute inset-x-0 bottom-0 z-10 p-6 transition-[padding] duration-500 md:p-10 ${
+                heroPinned ? 'lg:pb-7.5' : ''
+              }`}
+            >
               <h1
                 className={[
-                  'font-heading font-semibold text-h1 md:text-hero leading-none max-w-3xl transition-colors duration-500',
+                  'font-heading font-semibold text-h1 md:text-hero leading-none max-w-3xl transition-[color,font-size] duration-500',
+                  heroPinned ? 'lg:text-[3.25rem]' : '',
                   heroTextDark ? 'text-dark' : 'text-white',
                 ].join(' ')}
               >
@@ -288,7 +299,12 @@ export default function ApartmentDetailContent({
                         {', '}
                         {gold(baths)} {t('bathWord', { count: baths })}
                       </p>
-                      <div ref={heroCtaRef} className="hidden shrink-0 lg:block">
+                      <div
+                        ref={heroCtaRef}
+                        className={`hidden shrink-0 lg:block ${
+                          heroPinned ? 'lg:absolute lg:right-10 lg:top-10' : ''
+                        }`}
+                      >
                         <ScrollToBooking
                           widgetCode={apartment.beddyId}
                           className="cursor-pointer rounded-pill bg-primary px-8 py-3.5 font-body text-body font-medium tracking-wide text-white transition-colors duration-300 hover:bg-primary-hover"

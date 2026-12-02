@@ -668,4 +668,11 @@ body.lightbox-open beddy-bar {
       top: 0;
     }
   }
+  /* Desktop pin is more compact (smaller name, CTA lifted beside it), so less
+     of the hero stays on screen. */
+  @media (min-height: 950px) and (min-width: 1024px) {
+    .hero-pin-top {
+      top: calc(320px - 68svh);
+    }
+  }
 }

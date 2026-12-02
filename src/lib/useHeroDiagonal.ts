@@ -31,6 +31,9 @@ type Options = {
   /** Cut depth (px) at/above 1600px — a wider panel flattens a fixed cut, so the
    *  angle is deepened to stay legible on large monitors. */
   wide?: number;
+  /** Upper bound on the depth, e.g. a flatter cut while the hero is pinned.
+   *  Changing it eases through the same clip-path transition. */
+  cap?: number;
 };
 
 /**
@@ -49,7 +52,7 @@ type Options = {
  */
 export function useHeroDiagonal(
   seed: string,
-  { base = 34, wide = 72 }: Options = {},
+  { base = 34, wide = 72, cap }: Options = {},
 ): { clipPath: string; cut: number } {
   const direction = useMemo(() => diagonalDirection(seed), [seed]);
   const [cut, setCut] = useState(0);
@@ -77,5 +80,6 @@ export function useHeroDiagonal(
     };
   }, [seed, base, wide]);
 
-  return { clipPath: clipFor(direction, cut), cut };
+  const depth = cap === undefined ? cut : Math.min(cut, cap);
+  return { clipPath: clipFor(direction, depth), cut: depth };
 }
