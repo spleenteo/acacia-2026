@@ -2,6 +2,7 @@
 
 import { type FragmentOf, readFragment } from '@/lib/datocms/graphql';
 import { useTranslations } from 'next-intl';
+import { Bath, BedDouble, Users } from 'lucide-react';
 import CardImage from '@/components/CardImage';
 import type { Locale } from '@/i18n/config';
 import { modelPath } from '@/i18n/paths';
@@ -29,6 +30,20 @@ export default function ApartmentCard({ data, locale, divider = false }: Props) 
   const district = apartment.district?.name;
   // Pale wash drawn from the photo's own palette, sitting behind the name.
   const nameTint = pickCardTint(apartment.featuredImage?.colors);
+  // The facts a guest chooses by, read before opening the page.
+  const facts = [
+    { n: apartment.sleeps, Icon: Users, label: t('guests', { count: apartment.sleeps ?? 0 }) },
+    {
+      n: apartment.bedrooms,
+      Icon: BedDouble,
+      label: t('bedrooms', { count: apartment.bedrooms ?? 0 }),
+    },
+    {
+      n: apartment.bathrooms,
+      Icon: Bath,
+      label: t('bathrooms', { count: apartment.bathrooms ?? 0 }),
+    },
+  ].filter((f) => (f.n ?? 0) > 0);
 
   return (
     <div>
@@ -61,6 +76,21 @@ export default function ApartmentCard({ data, locale, divider = false }: Props) 
                 <span className="font-normal text-muted">, {apartment.claim}</span>
               )}
             </h3>
+            {facts.length > 0 && (
+              <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-caption text-body">
+                {facts.map(({ Icon, label }) => (
+                  <li key={label} className="flex items-center gap-1.5">
+                    <Icon
+                      size={16}
+                      strokeWidth={1.75}
+                      className="shrink-0 text-primary"
+                      aria-hidden
+                    />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </article>
       </Link>

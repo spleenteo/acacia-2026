@@ -143,7 +143,10 @@
     "readMore": "Leggi tutto",
     "searchAvailability": "Cerca disponibilità",
     "typeInDistrict": "{type} in {district}",
-    "whereToStay": "Dove alloggiare"
+    "whereToStay": "Dove alloggiare",
+    "guests": "{count, plural, one {# ospite} other {# ospiti}}",
+    "bedrooms": "{count, plural, one {# camera} other {# camere}}",
+    "bathrooms": "{count, plural, one {# bagno} other {# bagni}}"
   },
   "map": {
     "close": "Chiudi",

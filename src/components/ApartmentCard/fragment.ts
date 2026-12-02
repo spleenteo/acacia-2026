@@ -12,6 +12,9 @@ export const ApartmentCardFragment = graphql(
       name
       slug
       claim(locale: $locale)
+      sleeps
+      bedrooms
+      bathrooms
       category {
         name(locale: $locale)
       }
