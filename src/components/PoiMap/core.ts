@@ -53,6 +53,13 @@ const MAJOR_LANDMARKS = [
   'Piazzale Michelangiolo',
 ];
 
+/** Shows or hides the OSM landmarks besides the famous ones. */
+export function setMinorLandmarks(m: MapLibreMap, visible: boolean) {
+  if (m.getLayer('acacia-landmarks')) {
+    m.setLayoutProperty('acacia-landmarks', 'visibility', visible ? 'visible' : 'none');
+  }
+}
+
 /** The tiles only carry landmarks (the `poi` layer) from this zoom. */
 export const LANDMARK_MIN_ZOOM = 14;
 
@@ -66,7 +73,12 @@ const LANDMARK_INK: Record<MapTheme, { minor: string; major: string; halo: strin
  * quiet labels with their icon, and a bolder layer for the famous ones. Names in
  * the page language when OSM has one. Call again after every `setStyle`.
  */
-export function addLandmarkLayers(m: MapLibreMap, locale: string, theme: MapTheme) {
+export function addLandmarkLayers(
+  m: MapLibreMap,
+  locale: string,
+  theme: MapTheme,
+  { minor = true }: { minor?: boolean } = {},
+) {
   const ink = LANDMARK_INK[theme];
   const name: ExpressionSpecification = ['coalesce', ['get', `name:${locale}`], ['get', 'name']];
   m.addLayer({
@@ -81,6 +93,8 @@ export function addLandmarkLayers(m: MapLibreMap, locale: string, theme: MapThem
       ['!', ['in', ['get', 'name'], ['literal', MAJOR_LANDMARKS]]],
     ],
     layout: {
+      // The OSM landmarks besides the famous ones: the Acacia Map can hide them.
+      visibility: minor ? 'visible' : 'none',
       'icon-image': ['concat', ['get', 'class'], '_11'],
       'icon-size': 1,
       'text-field': name,

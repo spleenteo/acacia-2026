@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { House, Moon, Sun } from 'lucide-react';
+import { House, Landmark, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -16,6 +16,7 @@ import {
   mapLocale,
   type MapTheme,
   PlaceGlyph,
+  setMinorLandmarks,
   setWalkRing,
   STYLE_URLS,
   tintMap,
@@ -121,6 +122,9 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
   const modeRef = useRef<MapTheme>('day');
   // The apartment whose card is open: its walking ring is drawn.
   const ringHomeRef = useRef<AcaciaMapHome | null>(null);
+  // OpenStreetMap's own landmarks (museums, churches…) beside the famous
+  // ones, which always show: off until the visitor asks for them.
+  const osmRef = useRef(false);
   // False until the markers have been shown once in the initial frame.
   const refitRef = useRef(false);
   const libRef = useRef<typeof import('maplibre-gl') | null>(null);
@@ -129,6 +133,7 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [ready, setReady] = useState(false);
   const [showHomes, setShowHomes] = useState(true);
+  const [showOsm, setShowOsm] = useState(false);
 
   const visible = (place: AcaciaMapPlace) =>
     fitsMoment(place, mode) &&
@@ -178,7 +183,7 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
       const dress = () => {
         if (m.getLayer('acacia-landmarks')) return;
         tintMap(m, modeRef.current);
-        addLandmarkLayers(m, locale, modeRef.current);
+        addLandmarkLayers(m, locale, modeRef.current, { minor: osmRef.current });
         setWalkRing(m, ringHomeRef.current, modeRef.current);
       };
       m.on('style.load', dress);
@@ -282,6 +287,13 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
 
+  // OpenStreetMap landmarks on/off; the ref carries it across style switches.
+  useEffect(() => {
+    osmRef.current = showOsm;
+    const m = mapRef.current;
+    if (ready && m) setMinorLandmarks(m, showOsm);
+  }, [showOsm, ready]);
+
   // Day/night: swap the tiles and the marker palette.
   useEffect(() => {
     const m = mapRef.current;
@@ -343,6 +355,15 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
     });
 
   const night = mode === 'night';
+  const osmToggle = (
+    <FilterButton
+      active={showOsm}
+      onClick={() => setShowOsm((v) => !v)}
+      label={t('osmPlaces')}
+      glyph={<Landmark size={14} strokeWidth={2.25} aria-hidden />}
+      color="var(--color-muted)"
+    />
+  );
   const homesToggle = (
     <FilterButton
       active={showHomes}
@@ -360,7 +381,7 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
           position: relative, which beats the absolute utility. */}
       <div ref={containerRef} className="h-full w-full" aria-label={t('title')} />
 
-      <div className="acacia-map-panel absolute inset-x-3 top-3 z-10 rounded-card bg-card px-4 py-3.5 shadow-card-hover md:inset-x-auto md:left-6 md:top-6 md:w-[22rem] md:px-6 md:py-6">
+      <div className="acacia-map-panel absolute inset-x-3 top-3 z-10 rounded-card bg-card px-4 py-3.5 shadow-card-hover md:inset-x-auto md:left-6 md:top-6 md:max-h-[calc(100%-3rem)] md:w-[22rem] md:overflow-y-auto md:px-6 md:py-6">
         <div className="flex items-center justify-between gap-4 md:block">
           <div>
             <h1 className="font-heading text-h4 leading-tight text-dark md:text-h3">
@@ -453,7 +474,13 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
               />
             </li>
           ))}
+          <li className="shrink-0 md:hidden">{osmToggle}</li>
         </ul>
+
+        <div className="mt-3 hidden border-t border-border-light pt-3 md:block">
+          {osmToggle}
+          <p className="mt-1 pl-1.5 text-caption leading-snug text-light">{t('osmHint')}</p>
+        </div>
 
         <p className="mt-3 hidden text-caption text-muted md:block" aria-live="polite">
           {shownCount === 0 ? t('empty') : t('count', { count: shownCount })}
@@ -479,7 +506,7 @@ function FilterButton({
   /** Replaces the category icon (used by the apartments toggle). */
   glyph?: React.ReactNode;
   color?: string;
-  count: number;
+  count?: number;
 }) {
   return (
     <button
@@ -506,7 +533,9 @@ function FilterButton({
         {glyph ?? (icon !== undefined ? <PlaceGlyph icon={icon} size={14} /> : <AllGlyph />)}
       </span>
       <span className="flex-1">{label}</span>
-      <span className={`tabular-nums ${active ? 'text-white/75' : 'text-light'}`}>{count}</span>
+      {count !== undefined && (
+        <span className={`tabular-nums ${active ? 'text-white/75' : 'text-light'}`}>{count}</span>
+      )}
     </button>
   );
 }

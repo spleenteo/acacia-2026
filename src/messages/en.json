@@ -220,6 +220,8 @@
     "guests": "{count, plural, one {# guest} other {# guests}}",
     "bedrooms": "{count, plural, one {# bedroom} other {# bedrooms}}",
     "viewApartment": "See the apartment",
-    "walkRingLegend": "Open an apartment to see what lies within 500 m"
+    "walkRingLegend": "Open an apartment to see what lies within 500 m",
+    "osmPlaces": "Other points of interest",
+    "osmHint": "Museums, churches and sights from OpenStreetMap, when you zoom in."
   }
 }
