@@ -2,7 +2,7 @@
 
 import { type FragmentOf, readFragment } from '@/lib/datocms/graphql';
 import { useTranslations } from 'next-intl';
-import { Bath, BedDouble, Users } from 'lucide-react';
+import { Bath, BedDouble, MapPin, Users } from 'lucide-react';
 import CardImage from '@/components/CardImage';
 import type { Locale } from '@/i18n/config';
 import { modelPath } from '@/i18n/paths';
@@ -26,7 +26,6 @@ type Props = {
 export default function ApartmentCard({ data, locale, divider = false }: Props) {
   const t = useTranslations('listing');
   const apartment = readFragment(ApartmentCardFragment, data);
-  const category = apartment.category?.name;
   const district = apartment.district?.name;
   // Pale wash drawn from the photo's own palette, sitting behind the name.
   const nameTint = pickCardTint(apartment.featuredImage?.colors);
@@ -49,18 +48,21 @@ export default function ApartmentCard({ data, locale, divider = false }: Props) 
     <div>
       <Link href={modelPath('apartment', apartment.slug, locale)!} className="group block">
         <article>
-          {/* Image — portrait 3:4 */}
-          {apartment.featuredImage?.responsiveImage && (
-            <CardImage data={apartment.featuredImage.responsiveImage} />
-          )}
+          {/* Image — portrait 3:4, the neighbourhood riding on the photo */}
+          <div className="relative">
+            {apartment.featuredImage?.responsiveImage && (
+              <CardImage data={apartment.featuredImage.responsiveImage} />
+            )}
+            {district && (
+              <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-dark/70 px-3 py-1 font-body text-caption font-medium text-white backdrop-blur-sm">
+                <MapPin size={14} strokeWidth={2} aria-hidden />
+                {district}
+              </span>
+            )}
+          </div>
 
           {/* Content — no background, blends with page */}
           <div className="pt-4">
-            {category && (
-              <p className="mb-2 font-body text-label uppercase tracking-[0.18em] text-muted font-medium">
-                {district ? t('typeInDistrict', { type: category, district }) : category}
-              </p>
-            )}
             <h3 className="font-heading text-h3 font-normal leading-snug text-dark transition-colors duration-300 group-hover:text-primary">
               <span className="relative isolate inline-block font-medium">
                 {nameTint && (

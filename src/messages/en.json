@@ -142,7 +142,6 @@
     "readLess": "Read less",
     "readMore": "Read more",
     "searchAvailability": "Search availability",
-    "typeInDistrict": "{type} in {district}",
     "whereToStay": "Where to stay",
     "guests": "{count, plural, one {# guest} other {# guests}}",
     "bedrooms": "{count, plural, one {# bedroom} other {# bedrooms}}",
