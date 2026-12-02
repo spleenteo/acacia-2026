@@ -1,7 +1,12 @@
 import { createElement } from 'react';
 import { Heart } from 'lucide-react';
 import { stripStega } from 'react-datocms/stega';
-import type { ExpressionSpecification, Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+import type {
+  ExpressionSpecification,
+  GeoJSONSource,
+  Map as MapLibreMap,
+  MapOptions,
+} from 'maplibre-gl';
 import { getAmenityIcon } from '@/lib/amenity-icons';
 
 /**
@@ -159,6 +164,77 @@ export function tintMap(m: MapLibreMap, theme: MapTheme) {
   for (const [layer, prop, value] of TINTS[theme]) {
     if (m.getLayer(layer)) m.setPaintProperty(layer, prop, value);
   }
+}
+
+/** Radius of the dashed walking ring around a home (metres). */
+export const WALK_RADIUS_M = 500;
+
+const RING_INK: Record<MapTheme, string> = { day: '#48182f', night: '#ffc680' };
+
+/**
+ * Draws the dashed 500 m ring (a few minutes' walk) around `at`, or removes it
+ * when `at` is null. Under the landmark labels when they are there. Call again
+ * after every `setStyle`, which drops it.
+ */
+export function setWalkRing(
+  m: MapLibreMap,
+  at: { latitude: number; longitude: number } | null,
+  theme: MapTheme,
+) {
+  const source = m.getSource('acacia-walk-ring');
+  if (!at) {
+    if (m.getLayer('acacia-walk-ring')) m.removeLayer('acacia-walk-ring');
+    if (m.getLayer('acacia-walk-ring-fill')) m.removeLayer('acacia-walk-ring-fill');
+    if (source) m.removeSource('acacia-walk-ring');
+    return;
+  }
+  const data = circlePolygon(at.longitude, at.latitude, WALK_RADIUS_M);
+  if (source && 'setData' in source) {
+    (source as GeoJSONSource).setData(data);
+    return;
+  }
+  const before = m.getLayer('acacia-landmarks') ? 'acacia-landmarks' : undefined;
+  m.addSource('acacia-walk-ring', { type: 'geojson', data });
+  m.addLayer(
+    {
+      id: 'acacia-walk-ring-fill',
+      type: 'fill',
+      source: 'acacia-walk-ring',
+      paint: { 'fill-color': RING_INK[theme], 'fill-opacity': theme === 'day' ? 0.04 : 0.06 },
+    },
+    before,
+  );
+  m.addLayer(
+    {
+      id: 'acacia-walk-ring',
+      type: 'line',
+      source: 'acacia-walk-ring',
+      paint: {
+        'line-color': RING_INK[theme],
+        'line-width': 1.5,
+        'line-opacity': theme === 'day' ? 0.55 : 0.7,
+        'line-dasharray': [3, 2.5],
+      },
+    },
+    before,
+  );
+}
+
+/** A circle of `radius` metres around a point, as a GeoJSON polygon. */
+function circlePolygon(lng: number, lat: number, radius: number, steps = 96) {
+  const earth = 6371008.8;
+  const dLat = (radius / earth) * (180 / Math.PI);
+  const dLng = dLat / Math.cos((lat * Math.PI) / 180);
+  const ring: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * 2 * Math.PI;
+    ring.push([lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)]);
+  }
+  return {
+    type: 'Feature' as const,
+    properties: {},
+    geometry: { type: 'Polygon' as const, coordinates: [ring] },
+  };
 }
 
 /**

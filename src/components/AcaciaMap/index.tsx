@@ -16,6 +16,7 @@ import {
   mapLocale,
   type MapTheme,
   PlaceGlyph,
+  setWalkRing,
   STYLE_URLS,
   tintMap,
 } from '@/components/PoiMap/core';
@@ -118,6 +119,8 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
   const markersRef = useRef<{ place: AcaciaMapPlace; marker: Marker; root: Root }[]>([]);
   const homeMarkersRef = useRef<{ home: AcaciaMapHome; marker: Marker }[]>([]);
   const modeRef = useRef<MapTheme>('day');
+  // The apartment whose card is open: its walking ring is drawn.
+  const ringHomeRef = useRef<AcaciaMapHome | null>(null);
   // False until the markers have been shown once in the initial frame.
   const refitRef = useRef(false);
   const libRef = useRef<typeof import('maplibre-gl') | null>(null);
@@ -176,6 +179,7 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
         if (m.getLayer('acacia-landmarks')) return;
         tintMap(m, modeRef.current);
         addLandmarkLayers(m, locale, modeRef.current);
+        setWalkRing(m, ringHomeRef.current, modeRef.current);
       };
       m.on('style.load', dress);
       m.once('load', () => {
@@ -237,7 +241,17 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
         cardRoot.render(<HomeCard home={home} labels={homeLabels} />);
         roots.push(cardRoot);
         const popup = new maplibregl.Popup({ ...popupOptions, offset: 44 }).setDOMContent(card);
-        popup.on('open', () => requestAnimationFrame(() => nudgeIntoView(m, popup.getElement())));
+        popup.on('open', () => {
+          // The 500 m walking ring of the apartment page, while its card is open.
+          ringHomeRef.current = home;
+          setWalkRing(m, home, modeRef.current);
+          requestAnimationFrame(() => nudgeIntoView(m, popup.getElement()));
+        });
+        popup.on('close', () => {
+          if (ringHomeRef.current?.id !== home.id) return;
+          ringHomeRef.current = null;
+          setWalkRing(m, null, modeRef.current);
+        });
         bounds.extend([home.longitude, home.latitude]);
         const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
           .setLngLat([home.longitude, home.latitude])

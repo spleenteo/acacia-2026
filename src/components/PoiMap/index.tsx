@@ -13,6 +13,7 @@ import {
   mapLocale,
   PlaceGlyph,
   popupContent,
+  setWalkRing,
   STYLE_URLS,
   tintMap,
 } from './core';
@@ -38,9 +39,6 @@ type Props = {
   overlayInset?: number;
   className?: string;
 };
-
-// Radius of the dashed ring around the home (metres).
-const WALK_RADIUS_M = 500;
 
 // Lucide "house" path, inlined: the home marker is a plain DOM node.
 const HOUSE_SVG =
@@ -87,30 +85,10 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
       // Credits stay one tap away (an "i" button) instead of a bar over the map.
       m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
       m.once('load', () => {
-        // A dashed 500 m ring around the home: a few minutes' walk at a glance.
-        m.addSource('acacia-walk-ring', {
-          type: 'geojson',
-          data: circlePolygon(home.longitude, home.latitude, WALK_RADIUS_M),
-        });
-        m.addLayer({
-          id: 'acacia-walk-ring-fill',
-          type: 'fill',
-          source: 'acacia-walk-ring',
-          paint: { 'fill-color': '#48182f', 'fill-opacity': 0.04 },
-        });
-        m.addLayer({
-          id: 'acacia-walk-ring',
-          type: 'line',
-          source: 'acacia-walk-ring',
-          paint: {
-            'line-color': '#48182f',
-            'line-width': 1.5,
-            'line-opacity': 0.55,
-            'line-dasharray': [3, 2.5],
-          },
-        });
         tintMap(m, 'day');
         addLandmarkLayers(m, locale, 'day');
+        // A dashed 500 m ring around the home: a few minutes' walk at a glance.
+        setWalkRing(m, home, 'day');
         collapseAttribution(container);
       });
 
@@ -188,21 +166,4 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
   }, [homeKey, placesKey, overlayInset, locale]);
 
   return <div ref={containerRef} className={className} aria-label={t('title')} />;
-}
-
-/** A circle of `radius` metres around a point, as a GeoJSON polygon. */
-function circlePolygon(lng: number, lat: number, radius: number, steps = 96) {
-  const earth = 6371008.8;
-  const dLat = (radius / earth) * (180 / Math.PI);
-  const dLng = dLat / Math.cos((lat * Math.PI) / 180);
-  const ring: [number, number][] = [];
-  for (let i = 0; i <= steps; i++) {
-    const a = (i / steps) * 2 * Math.PI;
-    ring.push([lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)]);
-  }
-  return {
-    type: 'Feature' as const,
-    properties: {},
-    geometry: { type: 'Polygon' as const, coordinates: [ring] },
-  };
 }
