@@ -207,10 +207,10 @@ export default function ApartmentFinder({ items, districts, moods, amenities, le
   return (
     <section className="bg-surface pt-[68px] pb-20 lg:-mt-[150px] lg:pt-28 lg:pb-28">
       <div className="mx-auto max-w-7xl px-8 lg:grid lg:grid-cols-[280px_1fr] lg:items-start lg:gap-12 xl:gap-16">
-        {/* Facets: a sticky rail from lg up. */}
+        {/* Facets: a rail from lg up that scrolls with the page (no inner scroll). */}
         <aside
           aria-label={t('filtersTitle')}
-          className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-card lg:bg-surface-alt lg:p-7"
+          className="hidden lg:block lg:rounded-card lg:bg-surface-alt lg:p-7"
         >
           <h2 className="mb-5 font-heading text-h4 text-dark">{t('filtersTitle')}</h2>
           {facets}
