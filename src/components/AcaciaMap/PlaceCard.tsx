@@ -43,7 +43,7 @@ export default function PlaceCard({
         />
       )}
       <div className="px-5 pb-4 pt-4">
-        <h3 className="font-heading text-h4 italic leading-tight text-dark">{place.name}</h3>
+        <h3 className="font-heading text-h4 font-medium leading-tight text-dark">{place.name}</h3>
         <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-caption text-muted">
           {place.categories.map((c) => (
             <li key={c.id} className="flex items-center gap-1.5">

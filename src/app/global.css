@@ -492,11 +492,12 @@ body.lightbox-open beddy-bar {
   .poi-map-marker:hover {
     transform: scale(1.12);
   }
+  /* Upright and a size up: the display italic was hard to read this small. */
   .poi-map-popup-name {
     font-family: var(--font-heading);
-    font-style: italic;
-    font-size: 1.1rem;
-    line-height: 1.25;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.2;
     color: var(--color-dark);
   }
   .poi-map-popup-description {
