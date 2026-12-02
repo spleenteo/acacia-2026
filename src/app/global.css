@@ -482,6 +482,13 @@ body.lightbox-open beddy-bar {
     cursor: pointer;
     transition: transform 0.2s ease;
   }
+  .poi-map-marker--legend {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    cursor: default;
+    box-shadow: 0 0 0 1px var(--color-border-light);
+  }
   .poi-map-marker:hover {
     transform: scale(1.12);
   }

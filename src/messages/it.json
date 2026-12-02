@@ -146,14 +146,16 @@
     "whereToStay": "Dove alloggiare"
   },
   "map": {
-    "title": "Mappa della casa e dei luoghi vicini",
-    "zoomIn": "Ingrandisci",
-    "zoomOut": "Riduci",
     "close": "Chiudi",
-    "helpWindows": "Usa Ctrl + scorrimento per ingrandire la mappa",
     "helpMac": "Usa ⌘ + scorrimento per ingrandire la mappa",
     "helpMobile": "Usa due dita per spostare la mappa",
-    "home": "L'appartamento"
+    "helpWindows": "Usa Ctrl + scorrimento per ingrandire la mappa",
+    "home": "L'appartamento",
+    "legendPicks": "Luoghi consigliati dalla Acacia crew",
+    "legendWalk": "Cosa trovi entro 500 m",
+    "title": "Mappa della casa e dei luoghi vicini",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci"
   },
   "moods": {
     "apartments": "Alloggi per questo mood",

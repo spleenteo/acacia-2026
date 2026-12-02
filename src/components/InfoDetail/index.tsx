@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Heart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FragmentOf, graphql, readFragment } from '@/lib/datocms/graphql';
 import WidgetTitle from '@/components/WidgetTitle';
@@ -96,6 +96,34 @@ export default function InfoDetail({
                   </a>
                 )}
               </div>
+              {/* Map legend: the dashed walking ring and, when the district has
+                  any, the heart that marks the crew's recommended places. */}
+              {info.addressMap && (
+                <ul className="mt-3 space-y-1.5 border-t border-border-light pt-3 font-body text-caption text-muted">
+                  <li className="flex items-center gap-2.5">
+                    <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0" aria-hidden>
+                      <circle
+                        cx="10"
+                        cy="10"
+                        r="8"
+                        fill="rgb(72 24 47 / 0.06)"
+                        stroke="rgb(72 24 47 / 0.6)"
+                        strokeWidth="1.5"
+                        strokeDasharray="3 2.5"
+                      />
+                    </svg>
+                    {tMap('legendWalk')}
+                  </li>
+                  {places.length > 0 && (
+                    <li className="flex items-center gap-2.5">
+                      <span className="poi-map-marker poi-map-marker--legend" aria-hidden>
+                        <Heart size={11} fill="currentColor" strokeWidth={2} />
+                      </span>
+                      {tMap('legendPicks')}
+                    </li>
+                  )}
+                </ul>
+              )}
             </div>
             {info.addressMap && (
               <div className={`overflow-hidden rounded-card ${overlay ? 'mt-3 md:mt-0' : 'mt-2'}`}>

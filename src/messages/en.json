@@ -146,14 +146,16 @@
     "whereToStay": "Where to stay"
   },
   "map": {
-    "title": "Map of the home and places nearby",
-    "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out",
     "close": "Close",
-    "helpWindows": "Use Ctrl + scroll to zoom the map",
     "helpMac": "Use ⌘ + scroll to zoom the map",
     "helpMobile": "Use two fingers to move the map",
-    "home": "The apartment"
+    "helpWindows": "Use Ctrl + scroll to zoom the map",
+    "home": "The apartment",
+    "legendPicks": "Places recommended by the Acacia crew",
+    "legendWalk": "What you find within 500 m",
+    "title": "Map of the home and places nearby",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   },
   "moods": {
     "apartments": "Apartments for this mood",
