@@ -8,62 +8,106 @@ import ResponsiveImage from '@/components/ResponsiveImage';
 import { GalleryImageFragment } from '@/components/ImageGallery/fragment';
 import HtmlContent from '@/components/HtmlContent';
 import PhotoLightbox from '@/components/PhotoLightbox';
-import { isLightColor } from '@/lib/heroColor';
+import { deepenForWhiteText } from '@/lib/heroColor';
 import { wonkyClip } from '@/lib/wonkyClip';
 import type { LightboxSlide } from '@/components/Lightbox';
 
-type Props = {
-  data: FragmentOf<typeof GalleryImageFragment>[];
+type IntroProps = {
   title: string;
-  label: string;
   description?: string | null;
+};
+
+type GalleryProps = {
+  data: FragmentOf<typeof GalleryImageFragment>[];
+  label: string;
   lightboxSlides?: LightboxSlide[];
 };
 
 type Photo = ResultOf<typeof GalleryImageFragment>;
 
-export default function WhatWeLove({ data, title, label, description, lightboxSlides }: Props) {
-  const tGallery = useTranslations('gallery');
+/**
+ * The apartment's claim and description. It sits beside the facts sidebar, so
+ * a guest reads the facts before the long photo flow below.
+ */
+export function WhatWeLoveIntro({ title, description }: IntroProps) {
   const headingRef = useInView<HTMLDivElement>();
-  const photos = data.map((d) => readFragment(GalleryImageFragment, d));
 
   return (
-    <div>
-      {/* Title only — the "What We Love" kicker now sits with the gallery it
-          labels (below), letting the heading rise into the reclaimed space. */}
+    // Claim and lead share one column (live review, 47rem), so the claim no
+    // longer runs the full page width while the text under it stops short.
+    <div className="max-w-[47rem]">
       <div ref={headingRef} className="mb-6">
-        <h2 className="font-heading text-h2 text-dark">
+        <h2 className="wwl-claim font-heading text-dark">
           <em>{title}</em>
         </h2>
       </div>
 
+      {/* The description is the page's lead, set in Fraunces at a larger
+          size, see .wwl-lead. */}
       {description && (
-        <div className="mb-16 md:mb-24">
-          <HtmlContent
-            html={description}
-            className="font-body text-body-lg text-dark leading-relaxed prose-acacia"
-          />
-        </div>
+        <HtmlContent html={description} className="wwl-lead text-dark prose-acacia" />
       )}
+    </div>
+  );
+}
 
-      {/* Vertical, alternating photo flow — every wwl_gallery image, left/right.
-          The "What We Love" kicker labels this gallery directly. */}
+/**
+ * "What We Love": every wwl_gallery image in a vertical flow, alternating
+ * left/right, followed by the full-gallery button. Rendered full width below
+ * the description + sidebar block.
+ */
+/** Photos shown in the full-size alternating flow before the rest pair up
+ *  (one more when the remainder is odd). */
+const ZIGZAG_COUNT = 3;
+
+export function WhatWeLoveGallery({ data, label, lightboxSlides }: GalleryProps) {
+  const tGallery = useTranslations('gallery');
+  const photos = data.map((d) => readFragment(GalleryImageFragment, d));
+  // Keep the paired grid even: an odd leftover joins the alternating flow
+  // instead of sitting alone in half a row.
+  const zigzagCount = Math.min(
+    photos.length,
+    ZIGZAG_COUNT + (Math.max(photos.length - ZIGZAG_COUNT, 0) % 2),
+  );
+
+  if (photos.length === 0 && !lightboxSlides?.length) return null;
+
+  return (
+    <div>
       {photos.length > 0 && (
         <>
           <p className="font-body text-label uppercase tracking-[0.22em] text-primary font-medium mb-6">
             {label}
           </p>
+          {/* The first photos alternate full size; the rest pair up, so a long
+              gallery does not push the reviews several screens down (the full
+              set is one click away in the lightbox below). */}
           <div className="space-y-10 md:space-y-20">
-            {photos.map((photo, i) => (
+            {photos.slice(0, zigzagCount).map((photo, i) => (
               <ZigZagItem key={photo.id} photo={photo} isRight={i % 2 === 1} index={i} />
             ))}
           </div>
+          {photos.length > zigzagCount && (
+            <div className="mt-10 grid gap-10 md:mt-20 md:grid-cols-2 md:gap-x-8 md:gap-y-12">
+              {photos.slice(zigzagCount).map((photo, i) => (
+                <ZigZagItem
+                  key={photo.id}
+                  photo={photo}
+                  isRight={i % 2 === 1}
+                  index={zigzagCount + i}
+                  paired
+                />
+              ))}
+            </div>
+          )}
         </>
       )}
 
       {lightboxSlides && lightboxSlides.length > 0 && (
-        <div className="mt-12">
-          <PhotoLightbox slides={lightboxSlides} label={tGallery('viewAll')} variant="light" />
+        // Centred, solid pill (chosen in live review): after the photo flow it
+        // is the strongest invitation to see the rest.
+        <div className="mt-16 flex justify-center">
+          <PhotoLightbox slides={lightboxSlides} label={tGallery('viewAll')} variant="primary" />
         </div>
       )}
     </div>
@@ -77,7 +121,18 @@ export default function WhatWeLove({ data, title, label, description, lightboxSl
  * with a serif face and a slightly skewed shape. It fades + slides + pops in
  * (overshoot easing) only once the photo is essentially fully in view.
  */
-function ZigZagItem({ photo, isRight, index }: { photo: Photo; isRight: boolean; index: number }) {
+function ZigZagItem({
+  photo,
+  isRight,
+  index,
+  paired = false,
+}: {
+  photo: Photo;
+  isRight: boolean;
+  index: number;
+  /** Half-width cell of the paired grid: full cell width, caption kept inside. */
+  paired?: boolean;
+}) {
   const imgRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -107,7 +162,9 @@ function ZigZagItem({ photo, isRight, index }: { photo: Photo; isRight: boolean;
 
   const full = photo.image?.full;
   const bg = full?.bgColor ?? '#eaf2f1';
-  const textClass = isLightColor(bg) ? 'text-dark' : 'text-white';
+  // The photo's own colour deepened toward navy, always white text (live
+  // review, depth 0.45; deepened further where AA needs it).
+  const capBg = deepenForWhiteText(bg);
 
   return (
     <div
@@ -117,8 +174,8 @@ function ZigZagItem({ photo, isRight, index }: { photo: Photo; isRight: boolean;
         // only grazes the photo's top edge instead of covering a big slice of
         // it. The padding stays INSIDE the block, so it never collides with the
         // previous item. lg restores the original inline overlay.
-        'relative pt-16 lg:pt-0 md:w-[72%]',
-        isRight ? 'md:ml-auto' : 'md:mr-auto',
+        photo.description ? 'relative pt-16 lg:pt-0' : 'relative',
+        paired ? '' : ['md:w-[72%]', isRight ? 'md:ml-auto' : 'md:mr-auto'].join(' '),
       ].join(' ')}
     >
       <div ref={imgRef}>
@@ -134,7 +191,7 @@ function ZigZagItem({ photo, isRight, index }: { photo: Photo; isRight: boolean;
       {photo.description && (
         <div
           style={{
-            backgroundColor: bg,
+            backgroundColor: capBg,
             clipPath: wonkyClip(index + 1),
             transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
           }}
@@ -142,16 +199,22 @@ function ZigZagItem({ photo, isRight, index }: { photo: Photo; isRight: boolean;
             // Mobile/tablet: anchor the caption to the block top — it fills the
             // reserved padding above the photo and only its bottom edge overlaps
             // the image. Desktop keeps the original inline overlay (top: 24px).
-            'absolute top-2 lg:top-6 z-10 max-w-[15rem] md:max-w-xs px-7 py-3 lg:py-5',
-            isRight ? 'left-0 md:-left-10' : 'right-0 md:-right-10',
-            'transition-all duration-700',
-            textClass,
+            'absolute top-2 lg:top-6 z-10 max-w-[15rem] md:max-w-xs px-7 py-3 lg:py-5 text-white',
+            paired
+              ? isRight
+                ? 'left-0 lg:-left-4'
+                : 'right-0 lg:-right-4'
+              : isRight
+                ? 'left-0 md:-left-10'
+                : 'right-0 md:-right-10',
+            'transition-all duration-700 motion-reduce:transition-none',
+            // Under reduced motion the caption is simply there, no entrance.
             visible
               ? 'opacity-100 translate-x-0 scale-100'
-              : `opacity-0 scale-95 ${isRight ? '-translate-x-6' : 'translate-x-6'}`,
+              : `opacity-0 scale-95 motion-reduce:translate-x-0 motion-reduce:scale-100 motion-reduce:opacity-100 ${isRight ? '-translate-x-6' : 'translate-x-6'}`,
           ].join(' ')}
         >
-          <p className="font-heading text-h4 leading-snug">{photo.description}</p>
+          <p className="wwl-caption font-heading">{photo.description}</p>
         </div>
       )}
     </div>

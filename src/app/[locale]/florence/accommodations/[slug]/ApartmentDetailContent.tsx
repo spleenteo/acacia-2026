@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { type Locale } from '@/i18n/config';
 import { useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
@@ -15,15 +15,17 @@ import InfoDetail from '@/components/InfoDetail';
 import KeyFacts from '@/components/KeyFacts';
 import DistrictLink from '@/components/DistrictLink';
 import BookingSidebar from '@/components/BookingSidebar';
-import WhatWeLove from '@/components/WhatWeLove';
+import { WhatWeLoveIntro, WhatWeLoveGallery } from '@/components/WhatWeLove';
 import { FeaturedSlideshowFragment } from '@/components/WhatWeLove/fragment';
 import HomeTruths from '@/components/HomeTruths';
 import ReviewsList from '@/components/ReviewsList';
 import RelatedContent from '@/components/RelatedContent';
 import ScrollToBooking from '@/components/ScrollToBooking';
+import { useBooking } from '@/components/BookingModal';
 import { OverDarkHeader } from '@/components/HeaderTheme';
 import { type ApartmentCardFragment } from '@/components/ApartmentCard/fragment';
 import { type MoodCardFragment } from '@/components/MoodCard';
+import { PoiCardFragment } from '@/components/PoiCard/fragment';
 import { readFragment } from '@/lib/datocms/graphql';
 import { pickHeroColor, isLightColor, pickPillColors } from '@/lib/heroColor';
 import { useHeroDiagonal } from '@/lib/useHeroDiagonal';
@@ -45,6 +47,7 @@ export type ApartmentDetailProps = {
   }[];
   similarApartments: FragmentOf<typeof ApartmentCardFragment>[];
   relatedMoods: FragmentOf<typeof MoodCardFragment>[];
+  districtPois: FragmentOf<typeof PoiCardFragment>[];
 };
 type ApartmentDetailData = ResultOf<typeof apartmentDetailQuery>;
 
@@ -54,6 +57,7 @@ export default function ApartmentDetailContent({
   reviews,
   similarApartments,
   relatedMoods,
+  districtPois,
   data,
 }: ApartmentDetailProps & { data: ApartmentDetailData }) {
   const t = useTranslations('apartment');
@@ -67,6 +71,48 @@ export default function ApartmentDetailContent({
     window.scrollTo(0, 0);
   }, [apartment?.id]);
 
+  // The header's Book CTA does not know which apartment is on screen: register
+  // this one's Beddy widget so it opens it rather than the site-wide one, and
+  // its name and district so the modal says which house is being booked.
+  const { setPageBooking } = useBooking();
+  const beddyId = apartment?.beddyId ?? null;
+  const houseName = apartment?.name ?? null;
+  const districtName = apartment?.district?.name ?? null;
+  useEffect(() => {
+    setPageBooking(
+      houseName ? { widgetCode: beddyId, name: houseName, district: districtName } : null,
+    );
+    return () => setPageBooking(null);
+  }, [beddyId, houseName, districtName, setPageBooking]);
+
+  // While the closing band (which carries its own booking and WhatsApp
+  // buttons) is on screen, the floating WhatsApp button and the mobile booking
+  // bar would be second copies of the same actions right beside it; likewise,
+  // while the hero's own booking button is visible the header one is a
+  // duplicate. Flag the root so global.css steps the copies aside.
+  const ctaBandRef = useRef<HTMLElement>(null);
+  const heroCtaRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const watch = (el: Element | null, flag: string) => {
+      if (!el) return () => {};
+      const observer = new IntersectionObserver(([entry]) => {
+        root.toggleAttribute(flag, entry.isIntersecting);
+      });
+      observer.observe(el);
+      return () => {
+        observer.disconnect();
+        root.removeAttribute(flag);
+      };
+    };
+    const stopBand = watch(ctaBandRef.current, 'data-inline-cta');
+    const stopHero = watch(heroCtaRef.current, 'data-hero-cta');
+    return () => {
+      stopBand();
+      stopHero();
+    };
+  }, [apartment?.id]);
+
   // Fade the hero photo out the moment the hero pins (desktop sticky). It's not
   // visible once collapsed, so rather than clip it we cross-fade to the solid
   // colour. The pin tracking + sticky `top` value live in useHeroPin.
@@ -74,7 +120,11 @@ export default function ApartmentDetailContent({
 
   // Animated diagonal bottom edge — direction seeded per apartment, depth grows
   // past 1600px, and it wipes in on mount / on navigation to another apartment.
-  const { clipPath: heroClip, cut: heroCut } = useHeroDiagonal(apartment?.id ?? '');
+  // Pinned, the cut is flattened so the compact bottom row clears it even where
+  // the wide-screen depth (72px) would run through the stat line.
+  const { clipPath: heroClip, cut: heroCut } = useHeroDiagonal(apartment?.id ?? '', {
+    cap: heroPinned ? 30 : undefined,
+  });
 
   if (!apartment) return null;
 
@@ -131,6 +181,7 @@ export default function ApartmentDetailContent({
             clipPath: heroClip,
             transition: 'clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
+          data-motion
         />
 
         {/* Dark photo / colour hero → transparent white header until scrolled. */}
@@ -166,10 +217,17 @@ export default function ApartmentDetailContent({
             )}
 
             {/* Overlaid copy — bottom-left. */}
-            <div className="absolute inset-x-0 bottom-0 z-10 p-6 md:p-10">
+            {/* Pinned on desktop the copy band tightens: smaller name, CTA lifted
+                beside it, less padding below (useHeroPin + .hero-pin-top). */}
+            <div
+              className={`absolute inset-x-0 bottom-0 z-10 p-6 transition-[padding] duration-500 md:p-10 ${
+                heroPinned ? 'lg:pb-7.5' : ''
+              }`}
+            >
               <h1
                 className={[
-                  'font-heading font-semibold text-h1 md:text-hero leading-none max-w-3xl transition-colors duration-500',
+                  'font-heading font-semibold text-h1 md:text-hero leading-none max-w-3xl transition-[color,font-size] duration-500',
+                  heroPinned ? 'lg:text-[3.25rem]' : '',
                   heroTextDark ? 'text-dark' : 'text-white',
                 ].join(' ')}
               >
@@ -181,9 +239,11 @@ export default function ApartmentDetailContent({
               {(() => {
                 const beds = apartment.bedrooms ?? 0;
                 const baths = apartment.bathrooms ?? 0;
-                // Use the real `bedrooms` figure (the category label already
-                // embeds it, which caused "1 bedroom 1 bedroom apartment").
-                const bedLabel = t('bedLabel', { count: beds });
+                // The category name is the editor's own label ("Monolocale",
+                // "Appartamento 2 camere", "Villa") and already embeds the room
+                // count, so it is shown as is; the computed label is only a
+                // fallback for a house without a category.
+                const bedLabel = apartment.category?.name || t('bedLabel', { count: beds });
                 const pillClass =
                   'inline-block font-body font-medium text-label uppercase tracking-[0.15em] text-white px-3 py-1.5 rounded-sm';
                 const gold = (v: React.ReactNode) => (
@@ -210,9 +270,12 @@ export default function ApartmentDetailContent({
                             // "#district" href was resolving against the path
                             // directory and dropping the apartment slug.
                             e.preventDefault();
+                            const reduce = window.matchMedia(
+                              '(prefers-reduced-motion: reduce)',
+                            ).matches;
                             document
                               .getElementById('district')
-                              ?.scrollIntoView({ behavior: 'smooth' });
+                              ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
                           }}
                           className={`${pillClass} cursor-pointer transition-opacity hover:opacity-85`}
                           style={{ backgroundColor: pillB }}
@@ -236,7 +299,12 @@ export default function ApartmentDetailContent({
                         {', '}
                         {gold(baths)} {t('bathWord', { count: baths })}
                       </p>
-                      <div className="hidden shrink-0 lg:block">
+                      <div
+                        ref={heroCtaRef}
+                        className={`hidden shrink-0 lg:block ${
+                          heroPinned ? 'lg:absolute lg:right-10 lg:top-10' : ''
+                        }`}
+                      >
                         <ScrollToBooking
                           widgetCode={apartment.beddyId}
                           className="cursor-pointer rounded-pill bg-primary px-8 py-3.5 font-body text-body font-medium tracking-wide text-white transition-colors duration-300 hover:bg-primary-hover"
@@ -288,7 +356,7 @@ export default function ApartmentDetailContent({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/acacia-isologo.svg" alt="" className="h-6 w-6" />
               <span className="font-body text-caption font-medium tracking-wide text-dark">
-                Acacia Reward
+                {t('acaciaReward')}
               </span>
             </div>
           </div>
@@ -298,38 +366,31 @@ export default function ApartmentDetailContent({
       {/* Content scrolls BEHIND the hero — on mobile it tucks up under the
           hero's diagonal (negative margin) so there's no white band. */}
       <div className="relative z-0 -mt-8 lg:mt-0">
-        {/* ── Two-column layout ── */}
-        <div className="mx-auto max-w-7xl px-5 md:px-8 pt-[68px] pb-16 lg:pt-10 lg:pb-20">
-          <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-16 xl:gap-20">
-            {/* ── Main content ── */}
+        {/* ── Intro, then facts ── A side column ran out long before the
+            description or the photo flow did and left a void beside one of
+            them, so the facts run as their own full-width band instead: a
+            guest reads the description, then checks the facts, then sees the
+            photos. */}
+        <div className="mx-auto max-w-7xl px-5 md:px-8 pt-[68px] pb-16 lg:pt-10 lg:pb-24">
+          <div>
             <div className="min-w-0">
               <KeyFacts data={keyFacts as never} label={t('info')} />
 
-              {/* What We Love + Description */}
-              {(apartment.wwlGallery.length >= 2 || apartment.description) && (
-                <section className="mb-16 lg:mb-20">
-                  <WhatWeLove
-                    data={apartment.wwlGallery}
-                    label={t('wwlLabel')}
+              {(apartment.claim || apartment.description) && (
+                <section>
+                  <WhatWeLoveIntro
                     title={apartment.claim ?? ''}
                     description={apartment.description}
-                    lightboxSlides={apartment.featuredSlideshow
-                      .map((f) => readFragment(FeaturedSlideshowFragment, f))
-                      .filter((img) => img.full)
-                      .map((img) => toSlide(img.full!, img.title || img.alt))}
                   />
                 </section>
               )}
             </div>
 
-            {/* ── Sidebar ── */}
-            {/* top-[-40px] cancels the first widget's WidgetTitle top margin
-                (mt-10) so the sidebar's first label lines up with the content
-                column's "What We Love" label. On tablet (md, no lg sidebar yet)
-                the widgets flow into two balanced columns (CSS multi-column, so
-                the tall map widget doesn't leave a gap beside a short list);
-                each widget stays intact and CIN/APE spans the full width below. */}
-            <div className="mt-12 md:columns-2 md:gap-8 lg:mt-0 lg:columns-1 lg:relative lg:top-[-40px]">
+            {/* ── Facts band ── The text groups share one row (each at least
+                15rem, so they wrap to two per row on tablet and stack on
+                phones, never leaving a lone column beside an empty slot); the
+                map follows at full width with the address card over it. */}
+            <div className="mt-12 lg:mt-6">
               <BookingSidebar
                 name={apartment.name}
                 district={apartment.district?.name}
@@ -339,81 +400,158 @@ export default function ApartmentDetailContent({
                 acaciaReward={apartment.acaciaReward}
                 beddyId={apartment.beddyId}
               />
+              <div className="flex flex-wrap gap-x-12">
+                {apartment.homeTruth.length > 0 && (
+                  <div className="min-w-0 grow basis-60">
+                    <HomeTruths
+                      data={apartment.homeTruth}
+                      label={t('truthsLabel')}
+                      title={t('truthsTitle')}
+                    />
+                  </div>
+                )}
+                {apartment.amenities.length > 0 && (
+                  <div className="min-w-0 grow basis-60">
+                    <AmenitiesList
+                      data={apartment.amenities}
+                      label={t('amenitiesLabel')}
+                      title={t('amenitiesTitle')}
+                    />
+                  </div>
+                )}
+                {essentials.length > 0 && (
+                  <div className="min-w-0 grow basis-60">
+                    <EssentialsList
+                      data={essentials}
+                      label={t('essentials')}
+                      title={t('essentialsTitle')}
+                      collapseAfter={3}
+                      moreLabel={(count) => t('essentialsMore', { count })}
+                    />
+                  </div>
+                )}
+                {comforts.length > 0 && (
+                  <div className="min-w-0 grow basis-60">
+                    <ComfortsList
+                      data={comforts}
+                      label={t('comforts')}
+                      title={t('comfortsTitle')}
+                    />
+                  </div>
+                )}
+              </div>
               {addresses.length > 0 && (
-                <div className="break-inside-avoid">
+                <div className="md:mt-12">
                   <InfoDetail
                     data={addresses as never}
                     title={t('location')}
                     district={apartment.district}
+                    variant="overlay"
+                    places={districtPois.flatMap((p) => {
+                      const poi = readFragment(PoiCardFragment, p);
+                      return poi.location
+                        ? [
+                            {
+                              id: poi.id,
+                              name: poi.name,
+                              category: poi.category[0]?.name,
+                              latitude: poi.location.latitude,
+                              longitude: poi.location.longitude,
+                            },
+                          ]
+                        : [];
+                    })}
                   />
-                </div>
-              )}
-              {apartment.homeTruth.length > 0 && (
-                <div className="break-inside-avoid">
-                  <HomeTruths
-                    data={apartment.homeTruth}
-                    label={t('truthsLabel')}
-                    title={t('truthsTitle')}
-                  />
-                </div>
-              )}
-              {apartment.amenities.length > 0 && (
-                <div className="break-inside-avoid">
-                  <AmenitiesList
-                    data={apartment.amenities}
-                    label={t('amenitiesLabel')}
-                    title={t('amenitiesTitle')}
-                  />
-                </div>
-              )}
-              {essentials.length > 0 && (
-                <div className="break-inside-avoid">
-                  <EssentialsList data={essentials} title={t('essentials')} />
-                </div>
-              )}
-              {comforts.length > 0 && (
-                <div className="break-inside-avoid">
-                  <ComfortsList data={comforts} title={t('comforts')} />
-                </div>
-              )}
-              {(apartment.cin || apartment.ape) && (
-                <div className="mt-10 pt-6 border-t border-border/50 flex flex-wrap gap-x-6 gap-y-1 md:[column-span:all]">
-                  {apartment.cin && (
-                    <p className="font-body text-fine text-muted">
-                      <span className="font-medium">CIN:</span> {apartment.cin}
-                    </p>
-                  )}
-                  {apartment.ape && (
-                    <p className="font-body text-fine text-muted">
-                      <span className="font-medium">APE:</span> {apartment.ape}
-                    </p>
-                  )}
                 </div>
               )}
             </div>
           </div>
         </div>
 
+        {/* What We Love — the photo flow, full width so the pictures get the
+            room the sidebar column used to take from them. */}
+        <section className="mx-auto max-w-7xl px-5 pb-16 md:px-8 lg:pb-24">
+          <WhatWeLoveGallery
+            data={apartment.wwlGallery}
+            label={t('wwlLabel')}
+            lightboxSlides={apartment.featuredSlideshow
+              .map((f) => readFragment(FeaturedSlideshowFragment, f))
+              .filter((img) => img.full)
+              .map((img) => toSlide(img.full!, img.title || img.alt))}
+          />
+          {(apartment.cin || apartment.ape) && (
+            <div className="mt-12 flex flex-wrap gap-x-6 gap-y-1 border-t border-border/50 pt-6">
+              {apartment.cin && (
+                <p className="font-body text-fine text-muted">
+                  <span className="font-medium">CIN:</span> {apartment.cin}
+                </p>
+              )}
+              {apartment.ape && (
+                <p className="font-body text-fine text-muted">
+                  <span className="font-medium">APE:</span> {apartment.ape}
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+
         {/* ── Full-width sections ── */}
 
         {/* Reviews */}
-        {reviews.length > 0 && (
-          <ReviewsList reviews={reviews} label={t('reviewsLabel')} title={t('reviewsTitle')} />
+        {reviews.length > 0 && <ReviewsList reviews={reviews} title={t('reviewsTitle')} />}
+
+        {/* District — anchor target for the hero pill. On desktop the hero is
+            pinned (~348px tall, diagonal cut topping out ~314px), so the scroll
+            target is offset to tuck this section under that diagonal, not behind it. */}
+        {apartment.district && (
+          <div id="district" className="scroll-mt-[var(--header-height)] lg:scroll-mt-[314px]">
+            <DistrictLink
+              name={apartment.district.name}
+              slug={apartment.district.slug}
+              locale={locale}
+              abstract={apartment.district.abstract}
+              description={apartment.district.description}
+              pois={districtPois}
+              image={
+                apartment.district.gallery.flatMap((g) =>
+                  g.__typename === 'GalleryImageRecord' ? [g.image?.responsiveImage] : [],
+                )[0]
+              }
+            />
+          </div>
         )}
 
-        {/* CTA Band — Contact + Booking */}
-        <section className="bg-dark py-16 lg:py-20">
+        {/* CTA Band — Booking, then Contact. It closes the page right after the
+            district, so the last thing a guest meets is the way to book. */}
+        <section ref={ctaBandRef} className="bg-dark py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+              {/* Booking CTA */}
+              <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+                <p className="font-body text-label uppercase tracking-[0.18em] text-gold font-medium mb-2">
+                  {t('ctaBookLabel')}
+                </p>
+                <h2 className="font-heading italic text-h3 text-white mb-4">{t('ctaBookTitle')}</h2>
+                <p className="font-body text-body text-white/60 mb-6 max-w-md text-pretty">
+                  {t('ctaBookText')}
+                </p>
+                <ScrollToBooking
+                  widgetCode={apartment.beddyId}
+                  className="w-full cursor-pointer rounded-pill bg-surface-warm px-8 py-3.5 text-center font-body text-body font-medium tracking-wide text-dark transition-colors duration-300 hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:w-auto"
+                >
+                  {t('book')}
+                </ScrollToBooking>
+              </div>
+
               {/* WhatsApp Contact */}
               <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
                 <p className="font-body text-label uppercase tracking-[0.18em] text-gold font-medium mb-2">
                   {t('ctaContactLabel')}
                 </p>
-                <h3 className="font-heading italic text-h3 text-white mb-4">
+                <h2 className="font-heading italic text-h3 text-white mb-4">
                   {t('ctaContactTitle')}
-                </h3>
-                <p className="font-body text-body text-white/60 mb-6 max-w-md">
+                </h2>
+                <p className="font-body text-body text-white/60 mb-6 max-w-md text-pretty">
                   {t('ctaContactText')}
                 </p>
                 <a
@@ -434,50 +572,18 @@ export default function ApartmentDetailContent({
                   {t('ctaContactButton')}
                 </a>
               </div>
-
-              {/* Booking CTA */}
-              <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-                <p className="font-body text-label uppercase tracking-[0.18em] text-gold font-medium mb-2">
-                  {t('ctaBookLabel')}
-                </p>
-                <h3 className="font-heading italic text-h3 text-white mb-4">{t('ctaBookTitle')}</h3>
-                <p className="font-body text-body text-white/60 mb-6 max-w-md">
-                  {t('ctaBookText')}
-                </p>
-                <ScrollToBooking
-                  widgetCode={apartment.beddyId}
-                  className="w-full cursor-pointer rounded-pill bg-surface-warm px-8 py-3.5 text-center font-body text-body font-medium tracking-wide text-dark transition-colors duration-300 hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:w-auto"
-                >
-                  {t('book')}
-                </ScrollToBooking>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* District — anchor target for the hero pill. On desktop the hero is
-            pinned (~348px tall, diagonal cut topping out ~314px), so the scroll
-            target is offset to tuck this section under that diagonal, not behind it. */}
-        {apartment.district && (
-          <div id="district" className="scroll-mt-[var(--header-height)] lg:scroll-mt-[314px]">
-            <DistrictLink
-              name={apartment.district.name}
-              slug={apartment.district.slug}
-              locale={locale}
-              abstract={apartment.district.abstract}
-              description={apartment.district.description}
-              image={
-                apartment.district.gallery.flatMap((g) =>
-                  g.__typename === 'GalleryImageRecord' ? [g.image?.responsiveImage] : [],
-                )[0]
-              }
-            />
-          </div>
-        )}
-
         {/* Related Content */}
         {(similarApartments.length > 0 || relatedMoods.length > 0) && (
-          <RelatedContent apartments={similarApartments} moods={relatedMoods} locale={locale} />
+          <RelatedContent
+            apartments={similarApartments}
+            moods={relatedMoods}
+            locale={locale}
+            apartmentName={apartment.name ?? ''}
+          />
         )}
       </div>
     </>

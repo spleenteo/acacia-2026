@@ -12,10 +12,11 @@ export const ComfortFragment = graphql(`
 
 type Props = {
   data: FragmentOf<typeof ComfortFragment>[];
-  title: string;
+  label: string;
+  title?: string;
 };
 
-export default function ComfortsList({ data, title }: Props) {
+export default function ComfortsList({ data, label, title }: Props) {
   const comforts = data.map((d) => readFragment(ComfortFragment, d));
-  return <WidgetList items={comforts} tone="slate" label={title} />;
+  return <WidgetList items={comforts} tone="slate" label={label} title={title} />;
 }

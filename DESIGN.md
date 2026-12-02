@@ -217,7 +217,7 @@ Angoli netti da 4px per card, immagini e chip (`rounded-card`); 6px e 8px per co
 ### Chips (WidgetLabel)
 
 - **Style:** testo Label maiuscolo con interlettera 0.16em, peso 600, angoli 4px, padding 4px 10px.
-- **Tones:** quattro toni a coppia fondo/testo: rust (#fbe3da / #9c2602), gold (#ffeccb / #9a6e18), sage (#dcebe0 / #3f7757), slate (#e3edf1 / #3a5662).
+- **Tones:** quattro toni a coppia fondo/testo: rust (#fbe3da / #9c2602), gold (#ffeccb / #855e14), sage (#dcebe0 / #36684c), slate (#e3edf1 / #3a5662).
 
 ### Cards / Containers
 

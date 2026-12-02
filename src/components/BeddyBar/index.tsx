@@ -3,9 +3,14 @@
 import { useEffect, useRef } from 'react';
 import type { Locale } from '@/i18n/config';
 
+export type BeddyStatus = 'loading' | 'ready' | 'failed';
+
 type Props = {
   locale: Locale;
   widgetCode: string;
+  /** 'ready' once the element has rendered its form; 'failed' if the Beddy
+   *  script never registered the element or nothing rendered within ~10s. */
+  onStatus?: (status: BeddyStatus) => void;
 };
 
 /**
@@ -41,8 +46,13 @@ function applyDefaultDates(bar: Element): boolean {
  * mount→unmount→remount probe cancels before any element is created, and the
  * element is built exactly once per mount.
  */
-export default function BeddyBar({ locale, widgetCode }: Props) {
+export default function BeddyBar({ locale, widgetCode, onStatus }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Kept in a ref so a new callback identity never re-creates the element.
+  const onStatusRef = useRef(onStatus);
+  useEffect(() => {
+    onStatusRef.current = onStatus;
+  }, [onStatus]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -59,14 +69,24 @@ export default function BeddyBar({ locale, widgetCode }: Props) {
       bar.setAttribute('widgetcode', widgetCode);
       container.appendChild(bar);
 
+      onStatusRef.current?.('loading');
       let attempts = 0;
+      let ready = false;
       interval = setInterval(() => {
         attempts++;
+        const rendered = !!customElements.get('beddy-bar') && !!bar && bar.childElementCount > 0;
+        if (rendered && !ready) {
+          ready = true;
+          onStatusRef.current?.('ready');
+        }
         if (bar && applyDefaultDates(bar)) {
           clearInterval(interval);
           return;
         }
-        if (attempts >= 20) clearInterval(interval);
+        if (attempts >= 20) {
+          clearInterval(interval);
+          if (!ready) onStatusRef.current?.('failed');
+        }
       }, 500);
     });
 

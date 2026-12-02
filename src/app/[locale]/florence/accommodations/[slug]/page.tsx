@@ -22,6 +22,7 @@ import { FeaturedSlideshowFragment } from '@/components/WhatWeLove/fragment';
 import { TruthFragment } from '@/components/HomeTruths';
 import { ApartmentCardFragment } from '@/components/ApartmentCard/fragment';
 import { MoodCardFragment } from '@/components/MoodCard';
+import { PoiCardFragment } from '@/components/PoiCard/fragment';
 import { EssentialFragment } from '@/components/EssentialsList';
 import RealtimeWrapper from '@/lib/datocms/realtime/RealtimeWrapper';
 import { getDraftRealtimeOptions } from '@/lib/datocms/realtime/getDraftRealtimeOptions';
@@ -99,6 +100,7 @@ export const query = graphql(
           name(locale: $locale)
         }
         district {
+          id
           name
           slug
           abstract(locale: $locale, markdown: true)
@@ -107,7 +109,7 @@ export const query = graphql(
             __typename
             ... on GalleryImageRecord {
               image {
-                responsiveImage(imgixParams: { w: 600, h: 400, fit: crop }) {
+                responsiveImage(imgixParams: { w: 1600, h: 1000, fit: crop }) {
                   ...ResponsiveImageFragment
                 }
               }
@@ -159,6 +161,25 @@ const reviewsQuery = graphql(`
     }
   }
 `);
+
+// POIs that link to the apartment's district (poi → district, so an inverse
+// lookup), shown in the district block as nearby places.
+const districtPoisQuery = graphql(
+  `
+    query ApartmentDistrictPois($locale: SiteLocale!, $districtId: ItemId!) {
+      allPois(
+        locale: $locale
+        first: 100
+        filter: { relatedContent: { anyIn: [$districtId] } }
+        orderBy: [name_ASC]
+      ) {
+        id
+        ...PoiCardFragment
+      }
+    }
+  `,
+  [PoiCardFragment],
+);
 
 const similarQuery = graphql(
   `
@@ -324,7 +345,9 @@ export default async function ApartmentDetailPage({
 
   // These four reads are independent of each other — run them in parallel
   // instead of as a waterfall.
-  const [essentialsData, reviewsData, similarData, moodsData] = await Promise.all([
+  const districtId = apartment.district?.id ?? null;
+
+  const [essentialsData, reviewsData, similarData, moodsData, poisData] = await Promise.all([
     executeQuery(essentialsQuery, {
       variables: { locale: locale as Locale },
       includeDrafts: isDraftModeEnabled,
@@ -343,6 +366,12 @@ export default async function ApartmentDetailPage({
       variables: { locale: locale as Locale },
       includeDrafts: isDraftModeEnabled,
     }),
+    districtId
+      ? executeQuery(districtPoisQuery, {
+          variables: { locale: locale as Locale, districtId },
+          includeDrafts: isDraftModeEnabled,
+        })
+      : Promise.resolve(null),
   ]);
 
   const essentials = essentialsData.allEssentials;
@@ -362,6 +391,7 @@ export default async function ApartmentDetailPage({
     reviews,
     similarApartments,
     relatedMoods,
+    districtPois: poisData?.allPois ?? [],
   };
 
   const apartmentJsonLd = buildApartmentJsonLd(apartment, locale as Locale, slug);

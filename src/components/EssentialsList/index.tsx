@@ -12,10 +12,24 @@ export const EssentialFragment = graphql(`
 
 type Props = {
   data: FragmentOf<typeof EssentialFragment>[];
-  title: string;
+  label: string;
+  title?: string;
+  collapseAfter?: number;
+  /** Receives the number of hidden rows. */
+  moreLabel?: (hidden: number) => string;
 };
 
-export default function EssentialsList({ data, title }: Props) {
+export default function EssentialsList({ data, label, title, collapseAfter, moreLabel }: Props) {
   const essentials = data.map((d) => readFragment(EssentialFragment, d));
-  return <WidgetList items={essentials} tone="rust" label={title} />;
+  const hidden = collapseAfter !== undefined ? essentials.length - collapseAfter : 0;
+  return (
+    <WidgetList
+      items={essentials}
+      tone="rust"
+      label={label}
+      title={title}
+      collapseAfter={collapseAfter}
+      moreLabel={moreLabel && hidden > 0 ? moreLabel(hidden) : undefined}
+    />
+  );
 }

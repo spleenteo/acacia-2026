@@ -46,7 +46,7 @@ export default function WidgetItemList({ items, tone }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t('opensInNewTab', { name: stripStega(item.name) })}
-                className="shrink-0 text-muted/50 hover:text-primary transition-colors duration-300"
+                className="-m-2 inline-flex shrink-0 p-2 text-muted/50 hover:text-primary transition-colors duration-300"
               >
                 <ExternalLink size={16} strokeWidth={1.5} />
               </a>

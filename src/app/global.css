@@ -145,6 +145,25 @@
   }
 }
 
+/* On an apartment page the page flags the root while a section carries its
+   own copy of a floating action (ApartmentDetailContent): the closing band
+   has booking + WhatsApp, the hero has the booking button. The floating copy
+   steps aside; visibility also takes it out of the tab order. */
+:root[data-inline-cta] [data-floating-whatsapp] {
+  opacity: 0;
+  visibility: hidden;
+}
+:root[data-inline-cta] [data-mobile-booking-bar] {
+  transform: translateY(100%);
+  visibility: hidden;
+}
+@media (min-width: 64rem) {
+  :root[data-hero-cta] [data-header-book] {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 @layer base {
   /* One focus ring for the whole site. The white halo keeps it visible on navy
      bands and photos, where blackberry alone would disappear (1.39:1). */
@@ -391,9 +410,167 @@ body.lightbox-open beddy-bar {
   .hero-enter > * {
     animation: none;
   }
+  /* Inline transitions (the apartment hero's diagonal wipe, its photo
+     cross-fade) opt in with data-motion so reduced motion can switch them off. */
+  [data-motion],
+  .hero-photo,
+  .hero-photo * {
+    transition: none !important;
+  }
 }
 
 @layer components {
+  /* What We Love intro on the apartment page: the claim a step above h2 and
+     the description as a serif lead (live review, scale 1.12). clamp() keeps
+     both at their base size on phones. */
+  .wwl-claim {
+    font-size: clamp(2.7rem, 2.3rem + 1.1vw, 3.025rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  /* The claim is a whole italic sentence over two or three lines: the
+     heading underline would sit under its last line only and read as a link. */
+  .wwl-claim em::after {
+    content: none;
+  }
+  .wwl-lead {
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.5rem);
+    line-height: 1.45;
+    font-variation-settings:
+      'opsz' 36,
+      'SOFT' 50;
+    text-wrap: pretty;
+  }
+  .wwl-lead p {
+    margin: 0 0 0.75em;
+  }
+  /* Apartment map (PoiMap): the home is a blackberry pin, each place of the
+     district a small white disc with a rust heart. */
+  .poi-map-home {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.45rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: var(--shadow-card-hover);
+  }
+  /* The pin's point, so the home reads as "here" and not as one more place. */
+  .poi-map-home::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.45rem;
+    translate: -50% 0;
+    border: 0.4rem solid transparent;
+    border-bottom: 0;
+    border-top: 0.5rem solid var(--color-primary);
+  }
+  .poi-map-marker {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: var(--color-card);
+    color: var(--color-rust);
+    box-shadow: var(--shadow-card-hover);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .poi-map-marker--legend {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    cursor: default;
+    box-shadow: 0 0 0 1px var(--color-border-light);
+  }
+  .poi-map-marker:hover {
+    transform: scale(1.12);
+  }
+  .poi-map-popup-name {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.25;
+    color: var(--color-dark);
+  }
+  .poi-map-popup-category {
+    margin-top: 0.15rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+  .maplibregl-popup-content {
+    border-radius: var(--radius-card);
+    padding: 0.6rem 0.85rem;
+    font-family: var(--font-body);
+  }
+
+  /* Mood thumbnails in the apartment's "trips this home is made for" band. */
+  .mood-fit-thumb picture,
+  .mood-fit-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    object-fit: cover;
+  }
+
+  /* District block on the apartment page (live review, title scale 0.9). */
+  .district-cover picture,
+  .district-cover img,
+  .district-place-photo picture,
+  .district-place-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    object-fit: cover;
+  }
+  .district-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 1 42 / 0.72), rgb(0 1 42 / 0.1) 55%, transparent);
+  }
+  .district-cover-title {
+    font-size: clamp(2.6rem, 1.6rem + 4vw, 4.95rem);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .district-lead {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    line-height: 1.3;
+    color: var(--color-dark);
+  }
+  .district-teaser {
+    max-height: 11.5em;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+
+  /* Review cards: the quote is the card's lead (live review, scale 1.25). */
+  .review-quote {
+    font-size: 1.48rem;
+    line-height: 1.38;
+  }
+  .review-mark {
+    font-size: 4.5rem;
+    line-height: 0.9;
+  }
+  /* What We Love photo captions: white serif on the deepened photo colour. */
+  .wwl-caption {
+    font-size: 1.45rem;
+    line-height: 1.3;
+  }
+
   /* ── PROSE ACACIA ──────────────────────────────────────────────
      Styles for HTML content from DatoCMS (markdown: true fields).
      Ensures readable text regardless of Tailwind class scanning.
@@ -406,6 +583,8 @@ body.lightbox-open beddy-bar {
     font-weight: 400;
     line-height: 1.75;
     margin-bottom: 1em;
+    /* Avoids a single word stranded on a paragraph's last line. */
+    text-wrap: pretty;
   }
   .prose-acacia p:last-child {
     margin-bottom: 0;
@@ -556,6 +735,13 @@ body.lightbox-open beddy-bar {
     }
     .hero-pin-top-0 {
       top: 0;
+    }
+  }
+  /* Desktop pin is more compact (smaller name, CTA lifted beside it), so less
+     of the hero stays on screen. */
+  @media (min-height: 950px) and (min-width: 1024px) {
+    .hero-pin-top {
+      top: calc(300px - 68svh);
     }
   }
 }

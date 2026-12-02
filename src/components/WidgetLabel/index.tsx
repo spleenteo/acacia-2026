@@ -5,8 +5,9 @@ export type Tone = 'rust' | 'gold' | 'sage' | 'slate';
 /** Soft Japan Fish chips: a tinted background with the deep hue for the text. */
 export const TONES: Record<Tone, { bg: string; fg: string }> = {
   rust: { bg: '#fbe3da', fg: '#9c2602' },
-  gold: { bg: '#ffeccb', fg: '#9a6e18' },
-  sage: { bg: '#dcebe0', fg: '#3f7757' },
+  // gold and sage text darkened to reach 4.5:1 on their chip (were 3.9 and 4.3).
+  gold: { bg: '#ffeccb', fg: '#855e14' },
+  sage: { bg: '#dcebe0', fg: '#36684c' },
   slate: { bg: '#e3edf1', fg: '#3a5662' },
 };
 

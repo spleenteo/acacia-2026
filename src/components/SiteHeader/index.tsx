@@ -186,6 +186,7 @@ export default function SiteHeader({ locale, navItems }: Props) {
                 icon is the only signal that would revisit this decision. */}
             <button
               type="button"
+              data-header-book
               aria-label={t('book')}
               onClick={() => {
                 setMenuOpen(false);
@@ -195,7 +196,7 @@ export default function SiteHeader({ locale, navItems }: Props) {
                     : 'header-icon',
                 });
               }}
-              className="inline-flex items-center justify-center rounded-pill bg-primary px-3 py-2 font-body text-caption font-medium tracking-[0.06em] text-white transition-colors duration-300 hover:bg-primary-hover xs:px-4 lg:px-5 lg:py-2.5"
+              className="inline-flex items-center justify-center rounded-pill bg-primary px-3 py-2 font-body text-caption font-medium tracking-[0.06em] text-white transition-[background-color,opacity,visibility] duration-300 hover:bg-primary-hover xs:px-4 lg:px-5 lg:py-2.5"
             >
               {/* 5.5 × the 0.25rem spacing unit = 22px, the height of the text
                   line it replaces, so the bar does not grow. */}

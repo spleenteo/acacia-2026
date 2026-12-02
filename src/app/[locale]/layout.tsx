@@ -8,6 +8,7 @@ import JsonLd from '@/components/JsonLd';
 import { HeaderThemeProvider } from '@/components/HeaderTheme';
 import { AlternateLocaleProvider } from '@/components/LocaleSwitcher/AlternateLocaleContext';
 import { BookingProvider } from '@/components/BookingModal';
+import HtmlLang from '@/components/HtmlLang';
 import { TagFragment } from '@/lib/datocms/commonFragments';
 import { executeQuery } from '@/lib/datocms/executeQuery';
 import { graphql, type ResultOf } from '@/lib/datocms/graphql';
@@ -287,6 +288,7 @@ _iub.csConfiguration = {
       {/* Product analytics — kept out of Draft Mode so editors aren't tracked. */}
       {!isDraftModeEnabled && <PostHogAnalytics />}
       {isDraftModeEnabled && <ContentLink />}
+      <HtmlLang locale={locale} />
       <AlternateLocaleProvider>
         <BookingProvider locale={locale} defaultWidgetCode={data.homePage?.beddyId ?? null}>
           <HeaderThemeProvider>

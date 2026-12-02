@@ -1,38 +1,37 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/config';
-import BeddyBar from '@/components/BeddyBar';
+import BeddyBar, { type BeddyStatus } from '@/components/BeddyBar';
 import WidgetLabel, { type Tone } from '@/components/WidgetLabel';
 import { trackEvent } from '@/lib/analytics';
+import { whatsappUrl } from '@/lib/whatsapp';
+import { stripStega } from 'react-datocms/stega';
 
 const TONES_LIST: Tone[] = ['rust', 'gold', 'sage', 'slate'];
 
 type OpenOptions = { widgetCode?: string | null; source?: string };
-type BookingContextValue = { open: (opts?: OpenOptions) => void; close: () => void };
+type BookingContextValue = {
+  open: (opts?: OpenOptions) => void;
+  close: () => void;
+  /** A page (an apartment) registers its own widget and name, so a Book CTA
+   *  that does not know the page, like the header's, still opens the right
+   *  widget, and the modal can say which house it is booking. */
+  setPageBooking: (page: PageBooking | null) => void;
+};
 
-const BookingContext = createContext<BookingContextValue>({ open: () => {}, close: () => {} });
+type PageBooking = { widgetCode: string | null; name: string; district?: string | null };
+
+const BookingContext = createContext<BookingContextValue>({
+  open: () => {},
+  close: () => {},
+  setPageBooking: () => {},
+});
 
 export function useBooking() {
   return useContext(BookingContext);
 }
-
-/** Static intro copy (not yet in `src/messages/`). The booking portal is an external,
- *  trusted service that looks a little different from the rest of the site. */
-const INTRO: Record<Locale, { kicker: string; title: string; body: string; close: string }> = {
-  en: {
-    kicker: 'Booking',
-    title: 'Book your stay',
-    body: 'You’re about to open our booking portal. It looks a little different from the rest of acaciafirenze.com because it’s an external service — one we know well and trust completely.',
-    close: 'Close',
-  },
-  it: {
-    kicker: 'Prenotazione',
-    title: 'Prenota il tuo soggiorno',
-    body: 'Stai per aprire il nostro portale di prenotazione. Avrà un aspetto leggermente diverso dal resto di acaciafirenze.com perché è un servizio esterno — che conosciamo bene e di cui ci fidiamo completamente.',
-    close: 'Chiudi',
-  },
-};
 
 type Props = {
   locale: Locale;
@@ -58,6 +57,14 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
   const [tone, setTone] = useState<Tone>('sage');
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const pageRef = useRef<PageBooking | null>(null);
+  const setPageBooking = useCallback((page: PageBooking | null) => {
+    pageRef.current = page;
+  }, []);
+  // The house being booked, when the widget that opens is the page's own.
+  const [house, setHouse] = useState<Omit<PageBooking, 'widgetCode'> | null>(null);
+  const t = useTranslations('booking');
+  const [status, setStatus] = useState<BeddyStatus>('loading');
 
   const open = useCallback(
     (opts?: OpenOptions) => {
@@ -65,7 +72,11 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
       // ('header' or 'apartment'). The current page is attached by GA automatically.
       trackEvent('book_cta', { location: opts?.source ?? 'unknown' });
       triggerRef.current = document.activeElement as HTMLElement | null;
-      setWidgetCode(opts?.widgetCode || defaultWidgetCode);
+      const page = pageRef.current;
+      const code = opts?.widgetCode || page?.widgetCode || defaultWidgetCode;
+      setWidgetCode(code);
+      setStatus('loading');
+      setHouse(page && page.widgetCode && code === page.widgetCode ? page : null);
       // A random tone for the label chip each time the modal opens.
       setTone(TONES_LIST[Math.floor(Math.random() * TONES_LIST.length)]);
       setMounted(true);
@@ -101,10 +112,11 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
     return () => clearTimeout(t);
   }, [shown, mounted]);
 
-  const intro = INTRO[locale];
+  const title = house ? t('titleFor', { name: house.name }) : t('title');
+  const kicker = house?.district || t('kicker');
 
   return (
-    <BookingContext.Provider value={{ open, close }}>
+    <BookingContext.Provider value={{ open, close, setPageBooking }}>
       {/* `contents` adds no box, so the layout is the same with or without it. */}
       <div className="contents" inert={mounted}>
         {children}
@@ -121,7 +133,7 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
           }`}
           role="dialog"
           aria-modal="true"
-          aria-label={intro.title}
+          aria-label={stripStega(title)}
         >
           <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
             {/* Card — width tracks Beddy's own 980px breakpoint: narrow (vertical
@@ -140,7 +152,7 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
                 ref={closeButtonRef}
                 type="button"
                 onClick={close}
-                aria-label={intro.close}
+                aria-label={t('close')}
                 className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-muted transition-colors duration-200 hover:bg-surface-alt hover:text-dark"
               >
                 <svg
@@ -157,21 +169,78 @@ export function BookingProvider({ locale, defaultWidgetCode, children }: Props) 
                 </svg>
               </button>
 
-              {/* Intro */}
-              <div className="px-6 pb-5 pt-9 text-center sm:px-10 sm:pt-11">
+              {/* Intro — the house (and its district) being booked, then one line
+                  that prepares the guest for an external portal. Kept short so
+                  the widget starts above the fold on a phone. */}
+              <div className="px-6 pb-4 pt-8 text-center sm:px-10 sm:pb-5 sm:pt-11">
                 <p className="mb-3">
-                  <WidgetLabel tone={tone}>{intro.kicker}</WidgetLabel>
+                  <WidgetLabel tone={tone}>{kicker}</WidgetLabel>
                 </p>
-                <h2 className="mb-4 font-heading italic text-h2 text-dark">{intro.title}</h2>
-                <p className="mx-auto max-w-xl font-body text-body text-muted leading-relaxed">
-                  {intro.body}
-                </p>
+                <h2 className="mb-2 font-heading italic text-h2 text-dark sm:mb-3">{title}</h2>
+                {widgetCode && status !== 'failed' && (
+                  <p className="mx-auto max-w-xl font-body text-body-sm text-muted leading-relaxed">
+                    {t('body')}
+                  </p>
+                )}
               </div>
 
-              {/* Beddy booking widget — Beddy picks horizontal/vertical by viewport */}
-              <div className="px-5 pb-9 sm:px-8">
-                {widgetCode && (
-                  <BeddyBar key={widgetCode} locale={locale} widgetCode={widgetCode} />
+              {/* Beddy booking widget — Beddy picks horizontal/vertical by viewport.
+                  It is an external script: while it loads a placeholder holds
+                  its place, and if it never renders (or there is no widget to
+                  show) the guest gets WhatsApp instead of an empty card. */}
+              <div className="px-5 pb-8 sm:px-8">
+                {widgetCode && status !== 'failed' && (
+                  <>
+                    {status === 'loading' && (
+                      <div
+                        role="status"
+                        className="mx-auto flex h-40 max-w-3xl animate-pulse items-center justify-center rounded-card bg-surface-alt font-body text-body-sm text-muted motion-reduce:animate-none"
+                      >
+                        {t('loading')}
+                      </div>
+                    )}
+                    <BeddyBar
+                      key={widgetCode}
+                      locale={locale}
+                      widgetCode={widgetCode}
+                      onStatus={setStatus}
+                    />
+                  </>
+                )}
+
+                {(!widgetCode || status === 'failed') && (
+                  <div role="alert" className="mx-auto max-w-md text-center">
+                    <p className="mb-5 font-body text-body text-dark">{t('unavailable')}</p>
+                    <a
+                      href={whatsappUrl(
+                        house ? t('prefillFor', { name: house.name }) : t('prefill'),
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('whatsapp_click', { location: 'booking-fallback' })}
+                      className="inline-flex items-center justify-center rounded-pill bg-primary px-8 py-3.5 font-body text-caption font-medium tracking-[0.06em] text-white transition-colors duration-300 hover:bg-primary-hover"
+                    >
+                      {t('whatsappCta')}
+                    </a>
+                  </div>
+                )}
+
+                {/* Always there: a human alternative to the booking form. */}
+                {widgetCode && status !== 'failed' && (
+                  <p className="mt-6 text-center font-body text-body-sm text-muted">
+                    {t('preferToWrite')}{' '}
+                    <a
+                      href={whatsappUrl(
+                        house ? t('prefillFor', { name: house.name }) : t('prefill'),
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('whatsapp_click', { location: 'booking-modal' })}
+                      className="font-medium text-primary underline underline-offset-4 decoration-primary/40 transition-colors hover:decoration-primary"
+                    >
+                      {t('whatsappLink')}
+                    </a>
+                  </p>
                 )}
               </div>
             </div>
