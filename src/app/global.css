@@ -428,6 +428,11 @@ body.lightbox-open beddy-bar {
     line-height: 1.08;
     text-wrap: balance;
   }
+  /* The claim is a whole italic sentence over two or three lines: the
+     heading underline would sit under its last line only and read as a link. */
+  .wwl-claim em::after {
+    content: none;
+  }
   .wwl-lead {
     font-family: var(--font-heading);
     font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.5rem);
