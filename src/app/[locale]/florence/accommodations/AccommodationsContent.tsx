@@ -52,9 +52,11 @@ export default function AccommodationsContent({
         n: (d?.n ?? 0) + 1,
       });
     }
-    for (const a of apt.amenities) {
+    // Only the amenities the editors mark as filters, under their short label.
+    const filterAmenities = apt.amenities.filter((a) => a.isFilter && a.filterName);
+    for (const a of filterAmenities) {
       const e = amenities.get(a.id);
-      amenities.set(a.id, { label: stripStega(a.name ?? '').trim(), n: (e?.n ?? 0) + 1 });
+      amenities.set(a.id, { label: stripStega(a.filterName ?? '').trim(), n: (e?.n ?? 0) + 1 });
     }
     return {
       id: apt.id,
@@ -62,7 +64,7 @@ export default function AccommodationsContent({
       sleeps: apt.sleeps ?? 0,
       district: apt.district?.slug ?? null,
       moods: moodsOf.get(apt.id) ?? [],
-      amenities: apt.amenities.map((a) => a.id),
+      amenities: filterAmenities.map((a) => a.id),
     };
   });
 

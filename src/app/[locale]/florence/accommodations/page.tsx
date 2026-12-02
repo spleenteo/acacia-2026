@@ -31,7 +31,8 @@ export const query = graphql(
         }
         amenities {
           id
-          name(locale: $locale)
+          isFilter
+          filterName(locale: $locale)
         }
         ...ApartmentCardFragment
       }
