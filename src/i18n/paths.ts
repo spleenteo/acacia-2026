@@ -17,6 +17,8 @@ const pathSegments: Record<string, Record<Locale, string>> = {
   blog: { en: 'magazine', it: 'magazine' },
   // Search page: filesystem route `/search`, Italian public URL `/cerca`.
   search: { en: 'search', it: 'cerca' },
+  // Acacia Map: filesystem route `/map`, Italian public URL `/mappa`.
+  map: { en: 'map', it: 'mappa' },
 };
 
 /** Reverse map: for each locale, maps translated segment → canonical segment */

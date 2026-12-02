@@ -21,6 +21,7 @@ export const PoiCardFragment = graphql(
       }
       category {
         name(locale: $locale)
+        icon
       }
       featuredImage {
         focalPoint {

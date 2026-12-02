@@ -492,22 +492,111 @@ body.lightbox-open beddy-bar {
   .poi-map-marker:hover {
     transform: scale(1.12);
   }
+  /* Upright and a size up: the display italic was hard to read this small. */
   .poi-map-popup-name {
     font-family: var(--font-heading);
-    font-style: italic;
-    font-size: 1.1rem;
-    line-height: 1.25;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.2;
     color: var(--color-dark);
+  }
+  .poi-map-popup-description {
+    display: -webkit-box;
+    max-width: 16rem;
+    margin-top: 0.4rem;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-body);
+  }
+
+  /* Acacia Map page frame. */
+  /* 80% of the screen, so the top of the footer stays in sight below. */
+  .acacia-map-frame {
+    height: 80svh;
+    min-height: 28rem;
+  }
+  /* Acacia Map markers: larger, filled with their category colour, a white
+     glyph and a white rim that holds on both the day and the night tiles. */
+  .poi-map-marker--color {
+    width: 2.375rem;
+    height: 2.375rem;
+    background: var(--poi-color, var(--color-rust));
+    color: #fff;
+    box-shadow:
+      0 0 0 2px #fff,
+      0 4px 8px -2px rgb(0 1 42 / 0.35);
+  }
+  /* Phones: a little smaller, the centre is dense. */
+  @media (width < 48rem) {
+    .poi-map-marker--color {
+      width: 2rem;
+      height: 2rem;
+    }
+    .poi-map-marker--color svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+  /* Apartment pins on the Acacia Map: the apartment page's home marker, as a
+     button, with a white rim so it reads on both tile palettes. */
+  .acacia-map-home {
+    cursor: pointer;
+    box-shadow:
+      0 0 0 2px #fff,
+      0 4px 10px -2px rgb(0 1 42 / 0.45);
+    transition: transform 0.2s ease;
+  }
+  .acacia-map-home:hover {
+    transform: scale(1.08);
+  }
+  /* District names on the Acacia Map: small pills in the site's display
+     italic, above the markers (they sit where the apartments cluster) and
+     below the cards; each links to its district page. */
+  .acacia-map-district {
+    padding: 0.2rem 0.65rem 0.3rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 2px 6px -1px rgb(0 1 42 / 0.25);
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    color: var(--color-primary);
+  }
+  .acacia-map-district:hover {
+    background: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .acacia-map-frame.acacia-map--night .acacia-map-district {
+    background: rgb(20 25 60 / 0.88);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
+    color: #f3e4c8;
+  }
+  /* Stacking, whatever order the toggles add them in: markers, names, cards. */
+  .acacia-map-frame .poi-map-marker,
+  .acacia-map-frame .acacia-map-home {
+    z-index: 1;
+  }
+  .acacia-map-frame .acacia-map-district {
+    z-index: 2;
+  }
+  .acacia-map-frame .maplibregl-popup {
+    z-index: 3;
+  }
+  .acacia-map--night .poi-map-marker--color {
+    box-shadow:
+      0 0 0 2px rgb(255 255 255 / 0.85),
+      0 4px 10px -2px rgb(0 0 0 / 0.6);
   }
   .poi-map-popup-category {
     margin-top: 0.15rem;
     font-size: 0.85rem;
     color: var(--color-muted);
-  }
-  .maplibregl-popup-content {
-    border-radius: var(--radius-card);
-    padding: 0.6rem 0.85rem;
-    font-family: var(--font-body);
   }
 
   /* Mood thumbnails in the apartment's "trips this home is made for" band. */
@@ -744,4 +833,35 @@ body.lightbox-open beddy-bar {
       top: calc(300px - 68svh);
     }
   }
+}
+
+/*
+ * MapLibre overrides. Its stylesheet (imported by the map components) is
+ * unlayered, and unlayered CSS beats every @layer rule whatever the
+ * specificity, so these stay outside the layers and add `.maplibregl-map` to
+ * outrank its single-class selectors.
+ */
+.maplibregl-map .maplibregl-popup-content {
+  border-radius: var(--radius-card);
+  padding: 0.6rem 0.85rem;
+  font-family: var(--font-body);
+}
+
+/* Acacia Map place card: full-bleed photo, roomy text, a real close button. */
+.maplibregl-map .acacia-place-popup .maplibregl-popup-content {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-card-lg);
+  box-shadow: 0 12px 28px -8px rgb(0 1 42 / 0.35);
+}
+.maplibregl-map .acacia-place-popup .maplibregl-popup-close-button {
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-dark);
+  font-size: 1.25rem;
+  line-height: 1;
 }
