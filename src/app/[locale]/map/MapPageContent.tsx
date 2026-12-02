@@ -1,13 +1,41 @@
 import type { ResultOf } from 'gql.tada';
 import { stripStega } from 'react-datocms/stega';
 import type { Locale } from '@/i18n/config';
+import { localeUrl } from '@/i18n/paths';
 import AcaciaMap from '@/components/AcaciaMap';
 import { categoryColor } from '@/components/AcaciaMap/colors';
 import type { query } from './page';
 
 export type MapPageProps = { locale: Locale };
 
-export default function MapPageContent({ data }: MapPageProps & { data: ResultOf<typeof query> }) {
+export default function MapPageContent({
+  locale,
+  data,
+}: MapPageProps & { data: ResultOf<typeof query> }) {
+  // Apartments sit on the map at their address block's pin; one without a pin
+  // is left out.
+  const homes = data.allApartments.flatMap((apt) => {
+    const pin = apt.infoDetail.find(
+      (block) => block.__typename === 'InfoAddressBlockRecord' && block.addressMap,
+    );
+    const at = pin && 'addressMap' in pin ? pin.addressMap : null;
+    if (!at) return [];
+    return [
+      {
+        id: apt.id,
+        name: apt.name,
+        href: localeUrl(locale, `/florence/accommodations/${apt.slug}`),
+        type: apt.category.name ?? null,
+        district: apt.district?.name ?? null,
+        sleeps: apt.sleeps ?? null,
+        bedrooms: apt.bedrooms ?? null,
+        image: apt.featuredImage.url ? { url: apt.featuredImage.url } : null,
+        latitude: at.latitude,
+        longitude: at.longitude,
+      },
+    ];
+  });
+
   // Colours follow creation order, so they don't move when names change or
   // differ between locales.
   const colorById = new Map(
@@ -40,5 +68,5 @@ export default function MapPageContent({ data }: MapPageProps & { data: ResultOf
     }));
   const categories = data.allPoiCategories.map(toCategory);
 
-  return <AcaciaMap places={places} categories={categories} />;
+  return <AcaciaMap places={places} categories={categories} homes={homes} />;
 }

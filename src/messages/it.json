@@ -215,6 +215,10 @@
     "dayTime": "Di giorno",
     "nightTime": "Di sera",
     "dayAndNight": "Giorno e sera",
-    "openInMaps": "Google Maps"
+    "openInMaps": "Google Maps",
+    "apartments": "Appartamenti Acacia",
+    "guests": "{count, plural, one {# ospite} other {# ospiti}}",
+    "bedrooms": "{count, plural, one {# camera} other {# camere}}",
+    "viewApartment": "Vedi l'appartamento"
   }
 }

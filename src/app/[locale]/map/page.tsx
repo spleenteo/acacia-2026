@@ -46,6 +46,31 @@ export const query = graphql(`
         icon
       }
     }
+    allApartments(first: 100, locale: $locale, orderBy: name_ASC) {
+      id
+      name
+      slug
+      sleeps
+      bedrooms
+      category {
+        name(locale: $locale)
+      }
+      district {
+        name
+      }
+      featuredImage {
+        url(imgixParams: { w: 640, h: 400, fit: crop, auto: format })
+      }
+      infoDetail(locale: $locale) {
+        __typename
+        ... on InfoAddressBlockRecord {
+          addressMap {
+            latitude
+            longitude
+          }
+        }
+      }
+    }
     allPoiCategories(first: 100, locale: $locale, orderBy: name_ASC) {
       id
       name

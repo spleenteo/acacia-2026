@@ -539,6 +539,18 @@ body.lightbox-open beddy-bar {
       height: 16px;
     }
   }
+  /* Apartment pins on the Acacia Map: the apartment page's home marker, as a
+     button, with a white rim so it reads on both tile palettes. */
+  .acacia-map-home {
+    cursor: pointer;
+    box-shadow:
+      0 0 0 2px #fff,
+      0 4px 10px -2px rgb(0 1 42 / 0.45);
+    transition: transform 0.2s ease;
+  }
+  .acacia-map-home:hover {
+    transform: scale(1.08);
+  }
   .acacia-map--night .poi-map-marker--color {
     box-shadow:
       0 0 0 2px rgb(255 255 255 / 0.85),

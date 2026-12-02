@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { Moon, Sun } from 'lucide-react';
+import { House, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import HomeCard from './HomeCard';
 import PlaceCard from './PlaceCard';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import {
@@ -40,7 +41,30 @@ export type AcaciaMapPlace = {
   longitude: number;
 };
 
-type Props = { places: AcaciaMapPlace[]; categories: AcaciaMapCategory[] };
+export type AcaciaMapHome = {
+  id: string;
+  name: string;
+  /** Localized URL of the apartment page. */
+  href: string;
+  /** The apartment category (its type: studio, apartment, …). */
+  type: string | null;
+  district: string | null;
+  sleeps: number | null;
+  bedrooms: number | null;
+  image: { url: string } | null;
+  latitude: number;
+  longitude: number;
+};
+
+type Props = {
+  places: AcaciaMapPlace[];
+  categories: AcaciaMapCategory[];
+  homes: AcaciaMapHome[];
+};
+
+// Lucide "house", inlined: the apartment pin is a plain DOM node.
+const HOUSE_SVG =
+  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 
 /**
  * Pans the map by the least amount that brings `card` fully inside the map
@@ -85,13 +109,14 @@ function fitsMoment(place: AcaciaMapPlace, mode: MapTheme) {
  * map (night + anytime places, dark tiles) and filters by category; with no
  * category picked every category shows.
  */
-export default function AcaciaMap({ places, categories }: Props) {
+export default function AcaciaMap({ places, categories, homes }: Props) {
   const t = useTranslations('acaciaMap');
   const tMap = useTranslations('map');
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<{ place: AcaciaMapPlace; marker: Marker; root: Root }[]>([]);
+  const homeMarkersRef = useRef<{ home: AcaciaMapHome; marker: Marker }[]>([]);
   const modeRef = useRef<MapTheme>('day');
   // False until the markers have been shown once in the initial frame.
   const refitRef = useRef(false);
@@ -100,6 +125,7 @@ export default function AcaciaMap({ places, categories }: Props) {
   const [mode, setMode] = useState<MapTheme>('day');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [ready, setReady] = useState(false);
+  const [showHomes, setShowHomes] = useState(true);
 
   const visible = (place: AcaciaMapPlace) =>
     fitsMoment(place, mode) &&
@@ -163,6 +189,13 @@ export default function AcaciaMap({ places, categories }: Props) {
         dayAndNight: t('dayAndNight'),
         maps: t('openInMaps'),
       };
+      const popupOptions = {
+        offset: 22,
+        maxWidth: 'none',
+        className: 'acacia-place-popup',
+        closeButton: true,
+        focusAfterOpen: false,
+      } as const;
       const bounds = new maplibregl.LngLatBounds();
       markersRef.current = places.map((place) => {
         const el = document.createElement('button');
@@ -175,14 +208,9 @@ export default function AcaciaMap({ places, categories }: Props) {
         const cardRoot = createRoot(card);
         cardRoot.render(<PlaceCard place={place} labels={cardLabels} />);
         roots.push(cardRoot);
-        const popup = new maplibregl.Popup({
-          offset: 22,
-          maxWidth: 'none',
-          className: 'acacia-place-popup',
-          closeButton: true,
-          // No focus jump into the card: it ringed the Instagram link on every click.
-          focusAfterOpen: false,
-        }).setDOMContent(card);
+        // No focus jump into the card (focusAfterOpen): it ringed the
+        // Instagram link on every click.
+        const popup = new maplibregl.Popup(popupOptions).setDOMContent(card);
         // MapLibre picks the side with room; when the card still spills out
         // of the map or under the panel, nudge the map by just that much.
         popup.on('open', () => requestAnimationFrame(() => nudgeIntoView(m, popup.getElement())));
@@ -192,7 +220,31 @@ export default function AcaciaMap({ places, categories }: Props) {
           .setPopup(popup);
         return { place, marker, root };
       });
-      if (places.length > 0) {
+      const homeLabels = {
+        guests: (count: number) => t('guests', { count }),
+        bedrooms: (count: number) => t('bedrooms', { count }),
+        view: t('viewApartment'),
+      };
+      // Apartments: a blackberry pin with a house, above the places.
+      homeMarkersRef.current = homes.map((home) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'poi-map-home acacia-map-home';
+        el.innerHTML = HOUSE_SVG;
+        el.setAttribute('aria-label', stripStega(home.name));
+        const card = document.createElement('div');
+        const cardRoot = createRoot(card);
+        cardRoot.render(<HomeCard home={home} labels={homeLabels} />);
+        roots.push(cardRoot);
+        const popup = new maplibregl.Popup({ ...popupOptions, offset: 44 }).setDOMContent(card);
+        popup.on('open', () => requestAnimationFrame(() => nudgeIntoView(m, popup.getElement())));
+        bounds.extend([home.longitude, home.latitude]);
+        const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+          .setLngLat([home.longitude, home.latitude])
+          .setPopup(popup);
+        return { home, marker };
+      });
+      if (places.length + homes.length > 0) {
         m.fitBounds(bounds, { padding: framePadding(wide), maxZoom: 16, animate: false });
       }
       // The marker effect's first run shows them in this frame, no refit.
@@ -206,6 +258,7 @@ export default function AcaciaMap({ places, categories }: Props) {
       mapRef.current?.remove();
       mapRef.current = null;
       markersRef.current = [];
+      homeMarkersRef.current = [];
       // The next build must flip `ready` again, or the marker effect never
       // reruns for the new map (a remount, a hot reload): no markers, dead filters.
       setReady(false);
@@ -247,6 +300,16 @@ export default function AcaciaMap({ places, categories }: Props) {
       marker.addTo(m);
       bounds.extend([place.longitude, place.latitude]);
     }
+    for (const { home, marker } of homeMarkersRef.current) {
+      if (marker.getPopup()?.isOpen()) marker.togglePopup();
+      if (!showHomes) {
+        marker.remove();
+        continue;
+      }
+      // Added after the places, so the pins sit on top of them.
+      marker.remove().addTo(m);
+      bounds.extend([home.longitude, home.latitude]);
+    }
     // Reframe on the places now shown: after a card has panned the map, or
     // with a category spread out of view, a filter would otherwise seem to do
     // nothing.
@@ -255,7 +318,7 @@ export default function AcaciaMap({ places, categories }: Props) {
       m.fitBounds(bounds, { padding: framePadding(wide), maxZoom: 16, duration: 600 });
     }
     refitRef.current = true;
-  }, [mode, picked, ready]);
+  }, [mode, picked, showHomes, ready]);
 
   const toggleCategory = (id: string) =>
     setPicked((prev) => {
@@ -266,6 +329,16 @@ export default function AcaciaMap({ places, categories }: Props) {
     });
 
   const night = mode === 'night';
+  const homesToggle = (
+    <FilterButton
+      active={showHomes}
+      onClick={() => setShowHomes((v) => !v)}
+      label={t('apartments')}
+      glyph={<House size={14} strokeWidth={2.25} aria-hidden />}
+      color="var(--color-primary)"
+      count={homes.length}
+    />
+  );
 
   return (
     <div className={`acacia-map-frame relative ${night ? 'acacia-map--night' : ''}`}>
@@ -314,6 +387,11 @@ export default function AcaciaMap({ places, categories }: Props) {
           </div>
         </div>
 
+        {homes.length > 0 && (
+          // From md up a row of its own; on phones the first chip of the row below.
+          <div className="mt-5 hidden md:block">{homesToggle}</div>
+        )}
+
         <p className="mt-5 hidden text-caption font-semibold text-dark md:block">
           {t('categoriesLabel')}
         </p>
@@ -321,6 +399,7 @@ export default function AcaciaMap({ places, categories }: Props) {
           className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-0.5 md:mx-0 md:mt-2 md:flex-col md:gap-0.5 md:overflow-visible md:px-0"
           aria-label={t('categoriesLabel')}
         >
+          {homes.length > 0 && <li className="shrink-0 md:hidden">{homesToggle}</li>}
           <li className="shrink-0">
             <FilterButton
               active={picked.size === 0}
@@ -356,6 +435,7 @@ function FilterButton({
   onClick,
   label,
   icon,
+  glyph,
   color,
   count,
 }: {
@@ -363,6 +443,8 @@ function FilterButton({
   onClick: () => void;
   label: string;
   icon?: string | null;
+  /** Replaces the category icon (used by the apartments toggle). */
+  glyph?: React.ReactNode;
   color?: string;
   count: number;
 }) {
@@ -388,7 +470,7 @@ function FilterButton({
         style={color ? { backgroundColor: color } : undefined}
         aria-hidden
       >
-        {icon !== undefined ? <PlaceGlyph icon={icon} size={14} /> : <AllGlyph />}
+        {glyph ?? (icon !== undefined ? <PlaceGlyph icon={icon} size={14} /> : <AllGlyph />)}
       </span>
       <span className="flex-1">{label}</span>
       <span className={`tabular-nums ${active ? 'text-white/75' : 'text-light'}`}>{count}</span>
