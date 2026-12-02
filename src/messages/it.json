@@ -199,5 +199,18 @@
     "typeFaq": "FAQ",
     "typeMagazine": "Magazine",
     "typeMood": "Moods"
+  },
+  "acaciaMap": {
+    "title": "Acacia Map",
+    "intro": "I posti che la Acacia crew ama a Firenze, dal pranzo all'ultimo bicchiere.",
+    "day": "Giorno",
+    "night": "Notte",
+    "momentGroup": "Momento della giornata",
+    "categoriesLabel": "Filtra per categoria",
+    "all": "Tutti i posti",
+    "count": "{count, plural, one {# posto sulla mappa} other {# posti sulla mappa}}",
+    "empty": "Nessun posto a quest'ora: prova un'altra categoria.",
+    "metaTitle": "Acacia Map: i posti preferiti della crew a Firenze",
+    "metaDescription": "Ristoranti, bar, rooftop e giardini che la Acacia crew consiglia a Firenze, di giorno e di notte."
   }
 }

@@ -499,6 +499,31 @@ body.lightbox-open beddy-bar {
     line-height: 1.25;
     color: var(--color-dark);
   }
+  .poi-map-popup-description {
+    display: -webkit-box;
+    max-width: 16rem;
+    margin-top: 0.4rem;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-body);
+  }
+
+  /* Acacia Map page: the map fills the viewport under the header. */
+  .acacia-map-frame {
+    height: calc(100svh - var(--header-height));
+    min-height: 30rem;
+  }
+  /* Night map: navy markers with a warm glyph over the dark tiles. */
+  .acacia-map--night .poi-map-marker {
+    background: var(--color-navy);
+    color: var(--color-gold-soft);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.22),
+      0 4px 8px -2px rgb(0 0 0 / 0.5);
+  }
   .poi-map-popup-category {
     margin-top: 0.15rem;
     font-size: 0.85rem;

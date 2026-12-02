@@ -1,0 +1,322 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { Moon, Sun } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { stripStega } from 'react-datocms/stega';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
+import {
+  addLandmarkLayers,
+  collapseAttribution,
+  loadMapLibre,
+  mapLocale,
+  type MapTheme,
+  PlaceGlyph,
+  popupContent,
+  STYLE_URLS,
+  tintNight,
+} from '@/components/PoiMap/core';
+
+export type AcaciaMapCategory = { id: string; name: string; icon: string | null };
+
+export type AcaciaMapPlace = {
+  id: string;
+  name: string;
+  description: string | null;
+  /** `day`, `night` or `anytime` (both), from the POI's night_day field. */
+  moment: string;
+  categories: AcaciaMapCategory[];
+  latitude: number;
+  longitude: number;
+};
+
+type Props = { places: AcaciaMapPlace[]; categories: AcaciaMapCategory[] };
+
+/** A place belongs to the day map, the night map, or both when it is `anytime`. */
+function fitsMoment(place: AcaciaMapPlace, mode: MapTheme) {
+  return place.moment === mode || (place.moment !== 'day' && place.moment !== 'night');
+}
+
+/**
+ * Full-screen map of every POI the Acacia crew recommends. A panel over the map
+ * switches between the day map (day + anytime places, light tiles) and the night
+ * map (night + anytime places, dark tiles) and filters by category; with no
+ * category picked every category shows.
+ */
+export default function AcaciaMap({ places, categories }: Props) {
+  const t = useTranslations('acaciaMap');
+  const tMap = useTranslations('map');
+  const locale = useLocale();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const markersRef = useRef<{ place: AcaciaMapPlace; marker: Marker; root: Root }[]>([]);
+  const modeRef = useRef<MapTheme>('day');
+
+  const [mode, setMode] = useState<MapTheme>('day');
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [ready, setReady] = useState(false);
+
+  const visible = (place: AcaciaMapPlace) =>
+    fitsMoment(place, mode) &&
+    (picked.size === 0 || place.categories.some((c) => picked.has(c.id)));
+
+  // Places per category at the current time of day: categories with none are
+  // left out of the filter.
+  const counts = useMemo(() => {
+    const byCategory = new Map<string, number>();
+    for (const place of places) {
+      if (!fitsMoment(place, mode)) continue;
+      for (const c of place.categories) byCategory.set(c.id, (byCategory.get(c.id) ?? 0) + 1);
+    }
+    return byCategory;
+  }, [places, mode]);
+  const shownCategories = categories.filter((c) => counts.has(c.id));
+  const shownCount = places.filter(visible).length;
+
+  // Build the map and one marker per place, once.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    let cancelled = false;
+    const roots: Root[] = [];
+
+    const build = async () => {
+      const maplibregl = await loadMapLibre();
+      if (cancelled) return;
+      const wide = window.matchMedia('(min-width: 768px)').matches;
+      const m = new maplibregl.Map({
+        container,
+        style: STYLE_URLS[modeRef.current],
+        center: [11.2558, 43.7696],
+        zoom: 14,
+        attributionControl: false,
+        locale: mapLocale(tMap),
+      });
+      mapRef.current = m;
+      if (wide) m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+      // Fires for the first style and after every day/night switch, which
+      // drops the layers we added.
+      m.on('style.load', () => {
+        if (modeRef.current === 'night') tintNight(m);
+        addLandmarkLayers(m, locale, modeRef.current);
+      });
+      m.once('load', () => collapseAttribution(container));
+
+      const bounds = new maplibregl.LngLatBounds();
+      markersRef.current = places.map((place) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'poi-map-marker';
+        el.setAttribute('aria-label', stripStega(place.name));
+        const root = createRoot(el);
+        roots.push(root);
+        const popup = new maplibregl.Popup({ offset: 16, closeButton: false }).setDOMContent(
+          popupContent({
+            name: place.name,
+            category: place.categories.map((c) => stripStega(c.name)).join(' · '),
+            description: place.description,
+          }),
+        );
+        bounds.extend([place.longitude, place.latitude]);
+        const marker = new maplibregl.Marker({ element: el })
+          .setLngLat([place.longitude, place.latitude])
+          .setPopup(popup);
+        return { place, marker, root };
+      });
+      if (places.length > 0) {
+        m.fitBounds(bounds, {
+          // Clear of the panel: on the left from md up, across the top below.
+          padding: wide
+            ? { top: 64, right: 72, bottom: 48, left: 28 * 16 }
+            : { top: 200, right: 32, bottom: 48, left: 32 },
+          maxZoom: 16,
+          animate: false,
+        });
+      }
+      setReady(true);
+    };
+    void build();
+
+    return () => {
+      cancelled = true;
+      mapRef.current?.remove();
+      mapRef.current = null;
+      markersRef.current = [];
+      setTimeout(() => roots.forEach((r) => r.unmount()));
+    };
+    // places and strings are fixed for the page's life; locale remounts it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
+
+  // Day/night: swap the tiles and the marker palette.
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m || modeRef.current === mode) return;
+    modeRef.current = mode;
+    m.setStyle(STYLE_URLS[mode], { diff: false });
+  }, [mode, ready]);
+
+  // Show the markers that pass both filters.
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m) return;
+    for (const { place, marker, root } of markersRef.current) {
+      const show =
+        fitsMoment(place, mode) &&
+        (picked.size === 0 || place.categories.some((c) => picked.has(c.id)));
+      if (!show) {
+        marker.remove();
+        continue;
+      }
+      // A place in several categories wears the icon of the one being filtered.
+      const shown = place.categories.find((c) => picked.has(c.id)) ?? place.categories[0];
+      root.render(<PlaceGlyph icon={shown?.icon} />);
+      marker.addTo(m);
+    }
+  }, [mode, picked, ready]);
+
+  const toggleCategory = (id: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const night = mode === 'night';
+
+  return (
+    <div className={`acacia-map-frame relative ${night ? 'acacia-map--night' : ''}`}>
+      {/* h-full, not inset-0: MapLibre's unlayered CSS makes the container
+          position: relative, which beats the absolute utility. */}
+      <div ref={containerRef} className="h-full w-full" aria-label={t('title')} />
+
+      <div className="acacia-map-panel absolute inset-x-3 top-3 z-10 rounded-card bg-card px-4 py-3.5 shadow-card-hover md:inset-x-auto md:left-6 md:top-6 md:w-[22rem] md:px-6 md:py-6">
+        <div className="flex items-center justify-between gap-4 md:block">
+          <div>
+            <h1 className="font-heading text-h4 leading-tight text-dark md:text-h3">
+              {t('title')}
+            </h1>
+            <p className="mt-1.5 hidden text-caption leading-snug text-muted md:block">
+              {t('intro')}
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t('momentGroup')}
+            className="flex shrink-0 rounded-pill bg-surface-alt p-1 md:mt-5"
+          >
+            {(['day', 'night'] as const).map((m) => {
+              const Icon = m === 'day' ? Sun : Moon;
+              const active = mode === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setMode(m)}
+                  className={`flex items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-caption font-semibold transition-colors md:flex-1 md:justify-center ${
+                    active
+                      ? m === 'night'
+                        ? 'bg-navy text-gold-soft'
+                        : 'bg-card text-dark shadow-card-hover'
+                      : 'text-muted hover:text-dark'
+                  }`}
+                >
+                  <Icon size={15} strokeWidth={2} aria-hidden />
+                  {t(m)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <p className="mt-5 hidden text-caption font-semibold text-dark md:block">
+          {t('categoriesLabel')}
+        </p>
+        <ul
+          className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-0.5 md:mx-0 md:mt-2 md:flex-col md:gap-0.5 md:overflow-visible md:px-0"
+          aria-label={t('categoriesLabel')}
+        >
+          <li className="shrink-0">
+            <FilterButton
+              active={picked.size === 0}
+              onClick={() => setPicked(new Set())}
+              label={t('all')}
+              count={places.filter((p) => fitsMoment(p, mode)).length}
+            />
+          </li>
+          {shownCategories.map((c) => (
+            <li key={c.id} className="shrink-0">
+              <FilterButton
+                active={picked.has(c.id)}
+                onClick={() => toggleCategory(c.id)}
+                label={c.name}
+                icon={c.icon}
+                count={counts.get(c.id) ?? 0}
+              />
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-3 hidden text-caption text-muted md:block" aria-live="polite">
+          {shownCount === 0 ? t('empty') : t('count', { count: shownCount })}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function FilterButton({
+  active,
+  onClick,
+  label,
+  icon,
+  count,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  icon?: string | null;
+  count: number;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`flex w-full items-center gap-2.5 whitespace-nowrap rounded-pill py-1.5 pl-1.5 pr-3.5 text-left text-caption transition-colors md:rounded-card ${
+        active
+          ? 'bg-primary text-white'
+          : 'bg-surface-alt text-body hover:bg-primary-pale md:bg-transparent'
+      }`}
+    >
+      <span
+        className={`grid size-6 shrink-0 place-items-center rounded-full ${
+          active ? 'bg-white/15 text-white' : 'bg-card text-rust shadow-card-hover'
+        }`}
+        aria-hidden
+      >
+        {icon !== undefined ? <PlaceGlyph icon={icon} size={12} /> : <AllGlyph />}
+      </span>
+      <span className="flex-1">{label}</span>
+      <span className={`tabular-nums ${active ? 'text-white/75' : 'text-light'}`}>{count}</span>
+    </button>
+  );
+}
+
+/** Four dots: "every category". */
+function AllGlyph() {
+  return (
+    <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden>
+      <circle cx="3" cy="3" r="1.6" />
+      <circle cx="9" cy="3" r="1.6" />
+      <circle cx="3" cy="9" r="1.6" />
+      <circle cx="9" cy="9" r="1.6" />
+    </svg>
+  );
+}

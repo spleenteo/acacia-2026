@@ -53,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/blog',
     '/faq',
     '/guestbook',
+    '/map',
   ];
 
   // FAQ tree: every node has its own (localized) hierarchical URL.
