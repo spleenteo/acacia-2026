@@ -56,7 +56,9 @@ export const query = graphql(`
         name(locale: $locale)
       }
       district {
+        id
         name
+        slug
       }
       featuredImage {
         url(imgixParams: { w: 640, h: 400, fit: crop, auto: format })

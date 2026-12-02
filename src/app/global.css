@@ -551,6 +551,42 @@ body.lightbox-open beddy-bar {
   .acacia-map-home:hover {
     transform: scale(1.08);
   }
+  /* District names on the Acacia Map: small pills in the site's display
+     italic, above the markers (they sit where the apartments cluster) and
+     below the cards; each links to its district page. */
+  .acacia-map-district {
+    padding: 0.2rem 0.65rem 0.3rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 2px 6px -1px rgb(0 1 42 / 0.25);
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    color: var(--color-primary);
+  }
+  .acacia-map-district:hover {
+    background: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .acacia-map-frame.acacia-map--night .acacia-map-district {
+    background: rgb(20 25 60 / 0.88);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18);
+    color: #f3e4c8;
+  }
+  /* Stacking, whatever order the toggles add them in: markers, names, cards. */
+  .acacia-map-frame .poi-map-marker,
+  .acacia-map-frame .acacia-map-home {
+    z-index: 1;
+  }
+  .acacia-map-frame .acacia-map-district {
+    z-index: 2;
+  }
+  .acacia-map-frame .maplibregl-popup {
+    z-index: 3;
+  }
   .acacia-map--night .poi-map-marker--color {
     box-shadow:
       0 0 0 2px rgb(255 255 255 / 0.85),

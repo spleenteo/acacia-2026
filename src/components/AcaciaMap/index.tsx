@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { House, Landmark, Moon, Sun } from 'lucide-react';
+import { House, Landmark, MapPinned, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -58,10 +58,20 @@ export type AcaciaMapHome = {
   longitude: number;
 };
 
+export type AcaciaMapDistrict = {
+  id: string;
+  name: string;
+  /** Localized URL of the district page. */
+  href: string;
+  latitude: number;
+  longitude: number;
+};
+
 type Props = {
   places: AcaciaMapPlace[];
   categories: AcaciaMapCategory[];
   homes: AcaciaMapHome[];
+  districts: AcaciaMapDistrict[];
 };
 
 // Lucide "house", inlined: the apartment pin is a plain DOM node.
@@ -93,6 +103,29 @@ function nudgeIntoView(m: MapLibreMap, card: HTMLElement | undefined) {
   if (dx || dy) m.panBy([dx, dy], { duration: 300 });
 }
 
+/**
+ * Hides any district name that overlaps one shown before it (the list comes
+ * most-apartments first), so names never pile up at city zoom; zooming in
+ * brings them back.
+ */
+function hideCollidingLabels(markers: Marker[]) {
+  const shown: DOMRect[] = [];
+  for (const marker of markers) {
+    const el = marker.getElement();
+    el.style.visibility = 'visible';
+    const r = el.getBoundingClientRect();
+    const hit = shown.some(
+      (s) =>
+        r.left < s.right + 4 &&
+        r.right > s.left - 4 &&
+        r.top < s.bottom + 2 &&
+        r.bottom > s.top - 2,
+    );
+    if (hit) el.style.visibility = 'hidden';
+    else shown.push(r);
+  }
+}
+
 /** Room kept clear of the panel: on the left from md up, across the top below. */
 function framePadding(wide: boolean) {
   return wide
@@ -111,7 +144,7 @@ function fitsMoment(place: AcaciaMapPlace, mode: MapTheme) {
  * map (night + anytime places, dark tiles) and filters by category; with no
  * category picked every category shows.
  */
-export default function AcaciaMap({ places, categories, homes }: Props) {
+export default function AcaciaMap({ places, categories, homes, districts }: Props) {
   const t = useTranslations('acaciaMap');
   const tMap = useTranslations('map');
   const locale = useLocale();
@@ -119,6 +152,7 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<{ place: AcaciaMapPlace; marker: Marker; root: Root }[]>([]);
   const homeMarkersRef = useRef<{ home: AcaciaMapHome; marker: Marker }[]>([]);
+  const districtMarkersRef = useRef<Marker[]>([]);
   const modeRef = useRef<MapTheme>('day');
   // The apartment whose card is open: its walking ring is drawn.
   const ringHomeRef = useRef<AcaciaMapHome | null>(null);
@@ -134,6 +168,7 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
   const [ready, setReady] = useState(false);
   const [showHomes, setShowHomes] = useState(true);
   const [showOsm, setShowOsm] = useState(false);
+  const [showDistricts, setShowDistricts] = useState(true);
 
   const visible = (place: AcaciaMapPlace) =>
     fitsMoment(place, mode) &&
@@ -234,6 +269,14 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
         bedrooms: (count: number) => t('bedrooms', { count }),
         view: t('viewApartment'),
       };
+      // District names: pill labels linking to the district page (stacked in CSS).
+      districtMarkersRef.current = districts.map((d) => {
+        const el = document.createElement('a');
+        el.href = d.href;
+        el.className = 'acacia-map-district';
+        el.textContent = stripStega(d.name);
+        return new maplibregl.Marker({ element: el }).setLngLat([d.longitude, d.latitude]);
+      });
       // Apartments: a blackberry pin with a house, above the places.
       homeMarkersRef.current = homes.map((home) => {
         const el = document.createElement('button');
@@ -278,6 +321,7 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
       mapRef.current = null;
       markersRef.current = [];
       homeMarkersRef.current = [];
+      districtMarkersRef.current = [];
       // The next build must flip `ready` again, or the marker effect never
       // reruns for the new map (a remount, a hot reload): no markers, dead filters.
       setReady(false);
@@ -286,6 +330,23 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
     // places and strings are fixed for the page's life; locale remounts it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
+
+  // District labels on/off.
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!ready || !m) return;
+    for (const marker of districtMarkersRef.current) {
+      if (showDistricts) marker.addTo(m);
+      else marker.remove();
+    }
+    if (!showDistricts) return;
+    const declutter = () => hideCollidingLabels(districtMarkersRef.current);
+    declutter();
+    m.on('moveend', declutter);
+    return () => {
+      m.off('moveend', declutter);
+    };
+  }, [showDistricts, ready]);
 
   // OpenStreetMap landmarks on/off; the ref carries it across style switches.
   useEffect(() => {
@@ -362,6 +423,16 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
       label={t('osmPlaces')}
       glyph={<Landmark size={14} strokeWidth={2.25} aria-hidden />}
       color="var(--color-muted)"
+    />
+  );
+  const districtsToggle = (
+    <FilterButton
+      active={showDistricts}
+      onClick={() => setShowDistricts((v) => !v)}
+      label={t('districts')}
+      glyph={<MapPinned size={14} strokeWidth={2.25} aria-hidden />}
+      color="var(--color-slate)"
+      count={districts.length}
     />
   );
   const homesToggle = (
@@ -474,10 +545,12 @@ export default function AcaciaMap({ places, categories, homes }: Props) {
               />
             </li>
           ))}
+          {districts.length > 0 && <li className="shrink-0 md:hidden">{districtsToggle}</li>}
           <li className="shrink-0 md:hidden">{osmToggle}</li>
         </ul>
 
-        <div className="mt-3 hidden border-t border-border-light pt-3 md:block">
+        <div className="mt-3 hidden space-y-0.5 border-t border-border-light pt-3 md:block">
+          {districts.length > 0 && districtsToggle}
           {osmToggle}
           <p className="mt-1 pl-1.5 text-caption leading-snug text-light">{t('osmHint')}</p>
         </div>

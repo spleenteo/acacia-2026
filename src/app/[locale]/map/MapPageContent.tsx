@@ -68,5 +68,30 @@ export default function MapPageContent({
     }));
   const categories = data.allPoiCategories.map(toCategory);
 
-  return <AcaciaMap places={places} categories={categories} homes={homes} />;
+  // Districts carry no coordinates: each label sits at the centre of the
+  // district's apartments.
+  const byDistrict = new Map<string, { name: string; slug: string; pins: [number, number][] }>();
+  for (const apt of data.allApartments) {
+    const home = homes.find((h) => h.id === apt.id);
+    if (!apt.district || !home) continue;
+    const entry = byDistrict.get(apt.district.id) ?? {
+      name: apt.district.name ?? '',
+      slug: apt.district.slug,
+      pins: [],
+    };
+    entry.pins.push([home.longitude, home.latitude]);
+    byDistrict.set(apt.district.id, entry);
+  }
+  // Most apartments first: where names collide on the map, the first wins.
+  const districts = [...byDistrict]
+    .sort((a, b) => b[1].pins.length - a[1].pins.length)
+    .map(([id, d]) => ({
+      id,
+      name: d.name,
+      href: localeUrl(locale, `/florence/districts/${d.slug}`),
+      longitude: d.pins.reduce((sum, p) => sum + p[0], 0) / d.pins.length,
+      latitude: d.pins.reduce((sum, p) => sum + p[1], 0) / d.pins.length,
+    }));
+
+  return <AcaciaMap places={places} categories={categories} homes={homes} districts={districts} />;
 }

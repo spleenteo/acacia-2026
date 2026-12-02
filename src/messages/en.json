@@ -222,6 +222,7 @@
     "viewApartment": "See the apartment",
     "walkRingLegend": "Open an apartment to see what lies within 500 m",
     "osmPlaces": "Other points of interest",
-    "osmHint": "Museums, churches and sights from OpenStreetMap, when you zoom in."
+    "osmHint": "Museums, churches and sights from OpenStreetMap, when you zoom in.",
+    "districts": "Neighbourhoods"
   }
 }
