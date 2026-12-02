@@ -672,7 +672,7 @@ body.lightbox-open beddy-bar {
      of the hero stays on screen. */
   @media (min-height: 950px) and (min-width: 1024px) {
     .hero-pin-top {
-      top: calc(320px - 68svh);
+      top: calc(300px - 68svh);
     }
   }
 }

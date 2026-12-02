@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 /**
  * Distance (px) from the viewport top at which the pinned hero's bottom copy
  * band settles. Encoded in global.css as `top: calc(384px - 68svh)` on
- * `.hero-pin-top` (320px from 1024px wide, where the apartment hero pins in a
+ * `.hero-pin-top` (300px from 1024px wide, where the apartment hero pins in a
  * compact form). Keep in sync with that stylesheet value.
  */
 export const HERO_PIN_TOP_PX = 384;
