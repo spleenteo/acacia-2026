@@ -441,6 +441,11 @@ body.lightbox-open beddy-bar {
   .wwl-lead p {
     margin: 0 0 0.75em;
   }
+  /* What We Love photo captions: white serif on the deepened photo colour. */
+  .wwl-caption {
+    font-size: 1.45rem;
+    line-height: 1.3;
+  }
 
   /* ── PROSE ACACIA ──────────────────────────────────────────────
      Styles for HTML content from DatoCMS (markdown: true fields).

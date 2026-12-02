@@ -8,7 +8,7 @@ import ResponsiveImage from '@/components/ResponsiveImage';
 import { GalleryImageFragment } from '@/components/ImageGallery/fragment';
 import HtmlContent from '@/components/HtmlContent';
 import PhotoLightbox from '@/components/PhotoLightbox';
-import { prefersDarkText } from '@/lib/heroColor';
+import { deepenForWhiteText } from '@/lib/heroColor';
 import { wonkyClip } from '@/lib/wonkyClip';
 import type { LightboxSlide } from '@/components/Lightbox';
 
@@ -160,7 +160,9 @@ function ZigZagItem({
 
   const full = photo.image?.full;
   const bg = full?.bgColor ?? '#eaf2f1';
-  const textClass = prefersDarkText(bg) ? 'text-dark' : 'text-white';
+  // The photo's own colour deepened toward navy, always white text (live
+  // review, depth 0.45; deepened further where AA needs it).
+  const capBg = deepenForWhiteText(bg);
 
   return (
     <div
@@ -187,7 +189,7 @@ function ZigZagItem({
       {photo.description && (
         <div
           style={{
-            backgroundColor: bg,
+            backgroundColor: capBg,
             clipPath: wonkyClip(index + 1),
             transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
           }}
@@ -195,7 +197,7 @@ function ZigZagItem({
             // Mobile/tablet: anchor the caption to the block top — it fills the
             // reserved padding above the photo and only its bottom edge overlaps
             // the image. Desktop keeps the original inline overlay (top: 24px).
-            'absolute top-2 lg:top-6 z-10 max-w-[15rem] md:max-w-xs px-7 py-3 lg:py-5',
+            'absolute top-2 lg:top-6 z-10 max-w-[15rem] md:max-w-xs px-7 py-3 lg:py-5 text-white',
             paired
               ? isRight
                 ? 'left-0 lg:-left-4'
@@ -204,14 +206,13 @@ function ZigZagItem({
                 ? 'left-0 md:-left-10'
                 : 'right-0 md:-right-10',
             'transition-all duration-700 motion-reduce:transition-none',
-            textClass,
             // Under reduced motion the caption is simply there, no entrance.
             visible
               ? 'opacity-100 translate-x-0 scale-100'
               : `opacity-0 scale-95 motion-reduce:translate-x-0 motion-reduce:scale-100 motion-reduce:opacity-100 ${isRight ? '-translate-x-6' : 'translate-x-6'}`,
           ].join(' ')}
         >
-          <p className="font-heading text-h4 leading-snug">{photo.description}</p>
+          <p className="wwl-caption font-heading">{photo.description}</p>
         </div>
       )}
     </div>
