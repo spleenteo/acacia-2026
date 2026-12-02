@@ -455,6 +455,7 @@ export default function ApartmentDetailContent({
                               id: poi.id,
                               name: poi.name,
                               category: poi.category[0]?.name,
+                              icon: poi.category[0]?.icon,
                               latitude: poi.location.latitude,
                               longitude: poi.location.longitude,
                             },

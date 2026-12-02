@@ -6104,6 +6104,7 @@ input PoiCategoryModelFilter {
   _updatedAt: UpdatedAtFilter
   updatedAt: UpdatedAtFilter
   _isValid: BooleanFilter
+  icon: StringFilter
   name: StringFilter
   OR: [PoiCategoryModelFilter]
   AND: [PoiCategoryModelFilter]
@@ -6132,6 +6133,8 @@ enum PoiCategoryModelOrderBy {
   updatedAt_DESC
   _isValid_ASC
   _isValid_DESC
+  icon_ASC
+  icon_DESC
   name_ASC
   name_DESC
 }
@@ -6193,6 +6196,7 @@ type PoiCategoryRecord implements RecordInterface {
   _unpublishingScheduledAt: DateTime
   _updatedAt: DateTime!
   createdAt: DateTime!
+  icon: String
   id: ItemId!
   name(
     """The locale to use to fetch the field's content"""

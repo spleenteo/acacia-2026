@@ -1,14 +1,19 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { createElement, useEffect, useRef } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { Heart } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { getAmenityIcon } from '@/lib/amenity-icons';
 
 export type MapPlace = {
   id: string;
   name: string;
   category?: string | null;
+  /** Lucide name from the place's category (poi_category.icon); a heart without one. */
+  icon?: string | null;
   latitude: number;
   longitude: number;
 };
@@ -60,11 +65,9 @@ const WALK_RADIUS_M = 500;
 // The tiles only carry these places from zoom 14.
 const LANDMARK_MIN_ZOOM = 14;
 
-// Lucide "house" and "heart" paths, inlined: markers are plain DOM nodes.
+// Lucide "house" path, inlined: the home marker is a plain DOM node.
 const HOUSE_SVG =
   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
-const HEART_SVG =
-  '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
 
 /**
  * Interactive map of the apartment and the POIs of its district (MapLibre on
@@ -85,6 +88,8 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
     if (!container) return;
     let map: import('maplibre-gl').Map | null = null;
     let cancelled = false;
+    // React roots inside the marker nodes, unmounted with the map.
+    const roots: Root[] = [];
 
     const build = async () => {
       const maplibregl = await import('maplibre-gl');
@@ -215,7 +220,9 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
         const el = document.createElement('button');
         el.type = 'button';
         el.className = 'poi-map-marker';
-        el.innerHTML = HEART_SVG;
+        const root = createRoot(el);
+        root.render(<PlaceGlyph icon={place.icon} />);
+        roots.push(root);
         el.setAttribute('aria-label', stripStega(place.name));
         const popup = new maplibregl.Popup({ offset: 16, closeButton: false }).setDOMContent(
           popupContent(place),
@@ -274,12 +281,24 @@ export default function PoiMap({ home, places = [], overlayInset = 0, className 
       cancelled = true;
       observer.disconnect();
       map?.remove();
+      // Unmount after this commit: React warns on a synchronous unmount here.
+      setTimeout(() => roots.forEach((r) => r.unmount()));
     };
     // homeKey / placesKey stand for home and places; t is stable per locale.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [homeKey, placesKey, overlayInset, locale]);
 
   return <div ref={containerRef} className={className} aria-label={t('title')} />;
+}
+
+/** A place's category icon (Lucide), or a heart when the category has none. */
+export function PlaceGlyph({ icon, size = 14 }: { icon?: string | null; size?: number }) {
+  // createElement: the icon is looked up from data, not declared in render.
+  return createElement(icon ? getAmenityIcon(icon) : Heart, {
+    size,
+    strokeWidth: 2.25,
+    'aria-hidden': true,
+  });
 }
 
 function popupContent(place: MapPlace): HTMLElement {

@@ -1,9 +1,10 @@
-import { ExternalLink, Heart } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FragmentOf, graphql, readFragment } from '@/lib/datocms/graphql';
 import WidgetTitle from '@/components/WidgetTitle';
 import DistrictAnchor from '@/components/DistrictAnchor';
-import PoiMap, { type MapPlace } from '@/components/PoiMap';
+import PoiMap, { PlaceGlyph, type MapPlace } from '@/components/PoiMap';
+import { stripStega } from 'react-datocms/stega';
 
 export const InfoAddressFragment = graphql(`
   fragment InfoAddressFragment on InfoAddressBlockRecord {
@@ -49,6 +50,15 @@ export default function InfoDetail({
   const t = useTranslations('apartment');
   const tMap = useTranslations('map');
   if (data.length === 0) return null;
+
+  // One legend entry per category on the map, in the order they first appear.
+  const placeKinds = [
+    ...new Map(
+      places
+        .filter((p) => p.category)
+        .map((p) => [stripStega(p.category!), { label: p.category!, icon: p.icon }]),
+    ).values(),
+  ];
 
   return (
     <div>
@@ -114,12 +124,19 @@ export default function InfoDetail({
                     </svg>
                     {tMap('legendWalk')}
                   </li>
-                  {places.length > 0 && (
-                    <li className="flex items-center gap-2.5">
-                      <span className="poi-map-marker poi-map-marker--legend" aria-hidden>
-                        <Heart size={11} fill="currentColor" strokeWidth={2} />
-                      </span>
-                      {tMap('legendPicks')}
+                  {placeKinds.length > 0 && (
+                    <li>
+                      <p>{tMap('legendPicks')}</p>
+                      <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5">
+                        {placeKinds.map((kind) => (
+                          <li key={kind.label} className="flex items-center gap-2">
+                            <span className="poi-map-marker poi-map-marker--legend" aria-hidden>
+                              <PlaceGlyph icon={kind.icon} size={11} />
+                            </span>
+                            {kind.label}
+                          </li>
+                        ))}
+                      </ul>
                     </li>
                   )}
                 </ul>
