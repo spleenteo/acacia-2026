@@ -211,6 +211,10 @@
     "count": "{count, plural, one {# place on the map} other {# places on the map}}",
     "empty": "Nothing here at this hour: try another category.",
     "metaTitle": "Acacia Map: the crew's favourite places in Florence",
-    "metaDescription": "Restaurants, bars, rooftops and gardens the Acacia crew recommends in Florence, by day and by night."
+    "metaDescription": "Restaurants, bars, rooftops and gardens the Acacia crew recommends in Florence, by day and by night.",
+    "dayTime": "By day",
+    "nightTime": "By night",
+    "dayAndNight": "Day & night",
+    "openInMaps": "Google Maps"
   }
 }

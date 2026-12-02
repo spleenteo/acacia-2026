@@ -211,6 +211,10 @@
     "count": "{count, plural, one {# posto sulla mappa} other {# posti sulla mappa}}",
     "empty": "Nessun posto a quest'ora: prova un'altra categoria.",
     "metaTitle": "Acacia Map: i posti preferiti della crew a Firenze",
-    "metaDescription": "Ristoranti, bar, rooftop e giardini che la Acacia crew consiglia a Firenze, di giorno e di notte."
+    "metaDescription": "Ristoranti, bar, rooftop e giardini che la Acacia crew consiglia a Firenze, di giorno e di notte.",
+    "dayTime": "Di giorno",
+    "nightTime": "Di sera",
+    "dayAndNight": "Giorno e sera",
+    "openInMaps": "Google Maps"
   }
 }

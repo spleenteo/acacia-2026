@@ -31,6 +31,11 @@ export const query = graphql(`
       name
       nightDay
       description
+      instagram
+      featuredImage {
+        url(imgixParams: { w: 640, h: 360, fit: crop, auto: format })
+        alt
+      }
       location {
         latitude
         longitude

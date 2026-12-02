@@ -28,6 +28,10 @@ export default function MapPageContent({ data }: MapPageProps & { data: ResultOf
       id: poi.id,
       name: poi.name,
       description: poi.description ?? null,
+      instagram: poi.instagram ?? null,
+      image: poi.featuredImage
+        ? { url: poi.featuredImage.url, alt: poi.featuredImage.alt ?? null }
+        : null,
       // night_day is a text field: in draft mode it carries stega metadata.
       moment: stripStega(poi.nightDay ?? 'anytime'),
       categories: poi.category.map(toCategory),

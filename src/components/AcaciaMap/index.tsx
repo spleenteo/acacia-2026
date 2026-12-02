@@ -6,6 +6,7 @@ import { Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import PlaceCard from './PlaceCard';
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
 import {
   addLandmarkLayers,
@@ -14,7 +15,6 @@ import {
   mapLocale,
   type MapTheme,
   PlaceGlyph,
-  popupContent,
   STYLE_URLS,
   tintNight,
 } from '@/components/PoiMap/core';
@@ -31,6 +31,8 @@ export type AcaciaMapPlace = {
   id: string;
   name: string;
   description: string | null;
+  instagram: string | null;
+  image: { url: string; alt: string | null } | null;
   /** `day`, `night` or `anytime` (both), from the POI's night_day field. */
   moment: string;
   categories: AcaciaMapCategory[];
@@ -111,6 +113,12 @@ export default function AcaciaMap({ places, categories }: Props) {
       });
       m.once('load', () => collapseAttribution(container));
 
+      const cardLabels = {
+        day: t('dayTime'),
+        night: t('nightTime'),
+        dayAndNight: t('dayAndNight'),
+        maps: t('openInMaps'),
+      };
       const bounds = new maplibregl.LngLatBounds();
       markersRef.current = places.map((place) => {
         const el = document.createElement('button');
@@ -119,13 +127,30 @@ export default function AcaciaMap({ places, categories }: Props) {
         el.setAttribute('aria-label', stripStega(place.name));
         const root = createRoot(el);
         roots.push(root);
-        const popup = new maplibregl.Popup({ offset: 16, closeButton: false }).setDOMContent(
-          popupContent({
-            name: place.name,
-            category: place.categories.map((c) => stripStega(c.name)).join(' · '),
-            description: place.description,
-          }),
-        );
+        const card = document.createElement('div');
+        const cardRoot = createRoot(card);
+        cardRoot.render(<PlaceCard place={place} labels={cardLabels} />);
+        roots.push(cardRoot);
+        const popup = new maplibregl.Popup({
+          offset: 22,
+          maxWidth: 'none',
+          className: 'acacia-place-popup',
+          closeButton: true,
+          // Always above the marker; the map then moves to make room for it.
+          anchor: 'bottom',
+          // No focus jump into the card: it ringed the Instagram link on every click.
+          focusAfterOpen: false,
+        }).setDOMContent(card);
+        // The card is tall: bring its marker near the bottom of the map (and,
+        // on wide screens, right of the panel) so the whole card shows.
+        popup.on('open', () => {
+          const height = m.getContainer().clientHeight;
+          m.easeTo({
+            center: [place.longitude, place.latitude],
+            offset: [wide ? 180 : 0, height / 2 - 48],
+            duration: 450,
+          });
+        });
         bounds.extend([place.longitude, place.latitude]);
         const marker = new maplibregl.Marker({ element: el })
           .setLngLat([place.longitude, place.latitude])
