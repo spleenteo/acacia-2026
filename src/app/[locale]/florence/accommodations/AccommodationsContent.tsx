@@ -15,6 +15,9 @@ import type { ResultOf } from 'gql.tada';
 import type { query } from './page';
 
 export type AccommodationsProps = { locale: Locale };
+
+/** Anchor of the hosts' letter, linked from the top of the list. */
+const LETTER_ID = 'acacia-letter';
 type AccommodationsData = ResultOf<typeof query>;
 
 /** Options ordered by how many homes carry them, most first. */
@@ -70,7 +73,10 @@ export default function AccommodationsContent({
 
   // The hosts' own words, read once the visitor is already among the homes.
   const letter = page?.description?.value ? (
-    <aside className="my-6 rounded-card-lg bg-surface-warm px-8 py-10 sm:px-12 sm:py-14">
+    <aside
+      id={LETTER_ID}
+      className="my-6 scroll-mt-24 rounded-card-lg bg-surface-warm px-8 py-10 sm:px-12 sm:py-14"
+    >
       <h2 className="font-heading text-h3 text-dark">{t('letterTitle')}</h2>
       <StructuredTextContent
         data={page.description}
@@ -102,6 +108,7 @@ export default function AccommodationsContent({
           moods={moods}
           amenities={byCount(amenities)}
           letter={letter}
+          letterId={LETTER_ID}
         />
 
         {/* Beddy Booking Bar */}

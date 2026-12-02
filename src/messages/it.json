@@ -169,7 +169,8 @@
     "showResults": "{count, plural, =0 {Nessuna casa} one {Mostra # casa} other {Mostra # case}}",
     "close": "Chiudi",
     "letterTitle": "Perché scegliere una casa Acacia",
-    "letterSign": "Il team Acacia"
+    "letterSign": "Il team Acacia",
+    "letterLink": "Una lettera dal team Acacia"
   },
   "map": {
     "close": "Chiudi",
