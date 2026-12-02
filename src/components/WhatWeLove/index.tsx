@@ -102,8 +102,10 @@ export function WhatWeLoveGallery({ data, label, lightboxSlides }: GalleryProps)
       )}
 
       {lightboxSlides && lightboxSlides.length > 0 && (
-        <div className="mt-12">
-          <PhotoLightbox slides={lightboxSlides} label={tGallery('viewAll')} variant="light" />
+        // Centred, solid pill (chosen in live review): after the photo flow it
+        // is the strongest invitation to see the rest.
+        <div className="mt-16 flex justify-center">
+          <PhotoLightbox slides={lightboxSlides} label={tGallery('viewAll')} variant="primary" />
         </div>
       )}
     </div>

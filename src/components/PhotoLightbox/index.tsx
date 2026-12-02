@@ -5,7 +5,8 @@ import Lightbox, { useLightbox, type LightboxSlide } from '@/components/Lightbox
 type Props = {
   slides: LightboxSlide[];
   label: string;
-  variant?: 'dark' | 'light' | 'plain';
+  /** 'primary': solid wine pill, the page's own call to open the gallery. */
+  variant?: 'dark' | 'light' | 'plain' | 'primary';
 };
 
 export default function PhotoLightbox({ slides, label, variant = 'dark' }: Props) {
@@ -40,11 +41,15 @@ export default function PhotoLightbox({ slides, label, variant = 'dark' }: Props
       <button
         type="button"
         onClick={() => lightbox.openAt(0)}
-        className={`inline-flex items-center gap-2 font-body text-body-sm font-medium tracking-wide px-5 py-2.5 rounded-pill border transition-all duration-300 cursor-pointer mt-5 ${
-          variant === 'light'
-            ? 'bg-surface-alt hover:bg-surface-warm text-dark border-border-light'
-            : 'bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white border-white/20'
-        }`}
+        className={
+          variant === 'primary'
+            ? 'inline-flex cursor-pointer items-center gap-2.5 rounded-pill bg-primary px-9 py-3.5 font-body text-body font-medium tracking-wide text-white shadow-card transition-colors duration-300 hover:bg-primary-hover'
+            : `inline-flex items-center gap-2 font-body text-body-sm font-medium tracking-wide px-5 py-2.5 rounded-pill border transition-all duration-300 cursor-pointer mt-5 ${
+                variant === 'light'
+                  ? 'bg-surface-alt hover:bg-surface-warm text-dark border-border-light'
+                  : 'bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white border-white/20'
+              }`
+        }
       >
         <svg
           width="18"
@@ -55,7 +60,9 @@ export default function PhotoLightbox({ slides, label, variant = 'dark' }: Props
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className={variant === 'light' ? 'opacity-60' : 'opacity-80'}
+          className={
+            variant === 'light' ? 'opacity-60' : variant === 'primary' ? 'opacity-85' : 'opacity-80'
+          }
         >
           <rect x="3" y="3" width="7" height="7" rx="1" />
           <rect x="14" y="3" width="7" height="7" rx="1" />
@@ -64,7 +71,11 @@ export default function PhotoLightbox({ slides, label, variant = 'dark' }: Props
         </svg>
         {label}
         <span
-          className={`text-caption ml-0.5 ${variant === 'light' ? 'text-muted' : 'text-white/50'}`}
+          className={
+            variant === 'primary'
+              ? 'rounded-pill bg-white/15 px-2 py-px text-caption text-white/85'
+              : `text-caption ml-0.5 ${variant === 'light' ? 'text-muted' : 'text-white/50'}`
+          }
         >
           {slides.length}
         </span>
