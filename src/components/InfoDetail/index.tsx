@@ -90,7 +90,7 @@ export default function InfoDetail({ data, title, district, variant = 'stacked' 
             {info.addressMap && (
               <div className={`overflow-hidden rounded-card ${overlay ? 'mt-3 md:mt-0' : 'mt-2'}`}>
                 <iframe
-                  src={`https://maps.google.com/maps?q=${info.addressMap.latitude},${info.addressMap.longitude}&z=15&layer=transit&output=embed`}
+                  src={`https://maps.google.com/maps?q=${info.addressMap.latitude},${info.addressMap.longitude}&z=16&layer=transit&output=embed`}
                   width="100%"
                   height="220"
                   style={{ border: 0 }}
