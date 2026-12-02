@@ -441,6 +441,17 @@ body.lightbox-open beddy-bar {
   .wwl-lead p {
     margin: 0 0 0.75em;
   }
+  /* Mood thumbnails in the apartment's "trips this home is made for" band. */
+  .mood-fit-thumb picture,
+  .mood-fit-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    object-fit: cover;
+  }
+
   /* District block on the apartment page (live review, title scale 0.9). */
   .district-cover picture,
   .district-cover img,

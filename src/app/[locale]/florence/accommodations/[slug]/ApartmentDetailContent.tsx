@@ -548,7 +548,12 @@ export default function ApartmentDetailContent({
 
         {/* Related Content */}
         {(similarApartments.length > 0 || relatedMoods.length > 0) && (
-          <RelatedContent apartments={similarApartments} moods={relatedMoods} locale={locale} />
+          <RelatedContent
+            apartments={similarApartments}
+            moods={relatedMoods}
+            locale={locale}
+            apartmentName={apartment.name ?? ''}
+          />
         )}
       </div>
     </>
