@@ -465,9 +465,7 @@ export default function ApartmentDetailContent({
         {/* ── Full-width sections ── */}
 
         {/* Reviews */}
-        {reviews.length > 0 && (
-          <ReviewsList reviews={reviews} label={t('reviewsLabel')} title={t('reviewsTitle')} />
-        )}
+        {reviews.length > 0 && <ReviewsList reviews={reviews} title={t('reviewsTitle')} />}
 
         {/* District — anchor target for the hero pill. On desktop the hero is
             pinned (~348px tall, diagonal cut topping out ~314px), so the scroll

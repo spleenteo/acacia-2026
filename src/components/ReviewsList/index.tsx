@@ -18,11 +18,10 @@ type Review = {
 
 type Props = {
   reviews: Review[];
-  label: string;
   title: string;
 };
 
-export default function ReviewsList({ reviews, label, title }: Props) {
+export default function ReviewsList({ reviews, title }: Props) {
   const locale = useLocale();
   const t = useTranslations('apartment');
   const headingRef = useInView<HTMLDivElement>();
@@ -60,9 +59,6 @@ export default function ReviewsList({ reviews, label, title }: Props) {
       <section className="py-20 lg:py-28 bg-surface-alt overflow-hidden">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div ref={headingRef} className="text-center mb-8">
-            <p className="font-body text-label uppercase tracking-[0.22em] text-primary font-medium mb-2">
-              {label}
-            </p>
             <h2 className="font-heading text-h2 text-dark">
               <em>{title}</em>
             </h2>
