@@ -35,16 +35,15 @@ export function WhatWeLoveIntro({ title, description }: IntroProps) {
   return (
     <div>
       <div ref={headingRef} className="mb-6">
-        <h2 className="font-heading text-h2 text-dark">
+        <h2 className="wwl-claim font-heading text-dark">
           <em>{title}</em>
         </h2>
       </div>
 
+      {/* The description is the page's lead: set in Fraunces at a larger
+          size on a short measure (chosen in live review), see .wwl-lead. */}
       {description && (
-        <HtmlContent
-          html={description}
-          className="max-w-2xl font-body text-body-lg text-dark leading-relaxed prose-acacia"
-        />
+        <HtmlContent html={description} className="wwl-lead text-dark prose-acacia" />
       )}
     </div>
   );

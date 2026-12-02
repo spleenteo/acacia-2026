@@ -420,6 +420,28 @@ body.lightbox-open beddy-bar {
 }
 
 @layer components {
+  /* What We Love intro on the apartment page: the claim a step above h2 and
+     the description as a serif lead (live review, scale 1.12). clamp() keeps
+     both at their base size on phones. */
+  .wwl-claim {
+    font-size: clamp(2.7rem, 2.3rem + 1.1vw, 3.025rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .wwl-lead {
+    max-width: 38ch;
+    font-family: var(--font-heading);
+    font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.5rem);
+    line-height: 1.45;
+    font-variation-settings:
+      'opsz' 36,
+      'SOFT' 50;
+    text-wrap: pretty;
+  }
+  .wwl-lead p {
+    margin: 0 0 0.75em;
+  }
+
   /* ── PROSE ACACIA ──────────────────────────────────────────────
      Styles for HTML content from DatoCMS (markdown: true fields).
      Ensures readable text regardless of Tailwind class scanning.
