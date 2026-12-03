@@ -140,12 +140,11 @@ export default function HomeContent({ locale, data }: HomeProps & { data: HomeDa
                 const n = homesIn(mood.relatedContent);
                 return (
                   <li key={mood.id}>
-                    <MoodCard data={mood} locale={locale} />
-                    {n > 0 && (
-                      <p className="mt-1 font-body text-caption text-muted">
-                        {t('homesPicked', { count: n })}
-                      </p>
-                    )}
+                    <MoodCard
+                      data={mood}
+                      locale={locale}
+                      badge={n > 0 ? t('homesPicked', { count: n }) : undefined}
+                    />
                   </li>
                 );
               })}
