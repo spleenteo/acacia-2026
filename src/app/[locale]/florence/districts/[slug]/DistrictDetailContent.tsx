@@ -37,10 +37,22 @@ type DistrictDetailData = ResultOf<typeof districtDetailQuery>;
 const STAY_ID = 'district-stay';
 const BOARD_ID = 'district-board';
 
-/** Scroll to a section in place: a bare #hash resolves against the rewritten
- *  (unlocalized) path and would leave the page. */
+/** Scroll to a section in place (a bare #hash resolves against the rewritten,
+ *  unlocalized path and would leave the page), landing just below whatever
+ *  stays on top: the pinned hero where it sticks, else the fixed header. */
 function jumpTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  const target = document.getElementById(id);
+  if (!target) return;
+  const hero = document.querySelector<HTMLElement>('[data-editorial-hero]');
+  const header = document.querySelector<HTMLElement>('header');
+  let cover = header?.offsetHeight ?? 0;
+  if (hero && getComputedStyle(hero).position === 'sticky') {
+    // A stuck hero shows `top + height` of itself; the photo fade shrinks it a
+    // little once pinned, so the estimate errs on the generous side.
+    cover = Math.max(cover, parseFloat(getComputedStyle(hero).top) + hero.offsetHeight);
+  }
+  const y = target.getBoundingClientRect().top + window.scrollY - cover - 24;
+  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
 }
 
 /**
@@ -189,7 +201,7 @@ export default function DistrictDetailContent({
 
         {/* Where to stay: the homes in a calm grid, with the way to book. */}
         {hasHomes && (
-          <section id={STAY_ID} className="scroll-mt-24 bg-surface pb-20 lg:pb-24">
+          <section id={STAY_ID} className="bg-surface pb-20 lg:pb-24">
             <div className="mx-auto max-w-7xl px-8">
               <div className="mb-10 flex flex-wrap items-end justify-between gap-6 border-t border-border pt-12">
                 <div>
@@ -223,7 +235,7 @@ export default function DistrictDetailContent({
 
         {/* The crew's board: pinned notes and taped photos on a sand board. */}
         {hasBoard && (
-          <section id={BOARD_ID} className="scroll-mt-24 bg-surface-warm py-20 lg:py-24">
+          <section id={BOARD_ID} className="bg-surface-warm py-20 lg:py-24">
             <div className="mx-auto max-w-7xl px-8">
               <div className="mb-12 max-w-2xl">
                 <h2 className="font-heading text-h2 font-normal leading-tight text-dark">
