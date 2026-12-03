@@ -193,11 +193,18 @@
     "zoomOut": "Zoom out"
   },
   "moods": {
-    "apartments": "Apartments for this mood",
     "label": "Travel by feeling",
-    "relatedLabel": "Explore",
-    "relatedTitle": "Worth a look",
-    "title": "Discover our moods"
+    "title": "Discover our moods",
+    "stayTitle": "Homes for {name}",
+    "stayIntro": "{count, plural, one {# home} other {# homes}} the crew picked for travelling this way.",
+    "jumpStay": "The homes",
+    "boardTitle": "The crew's mood board",
+    "boardIntro": "The places, glimpses and stories that, to us, are {name}.",
+    "faqTitle": "Good to know",
+    "closingTitle": "Felt it?",
+    "closingText": "Pick your dates: a home for {name} is waiting.",
+    "otherTitle": "Another mood?",
+    "allMoods": "All moods"
   },
   "nav": {
     "accommodations": "Accommodations",

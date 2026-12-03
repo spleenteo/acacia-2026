@@ -143,7 +143,7 @@
   "listing": {
     "allFilter": "Tutti",
     "allPlaces": "Tutti i {count} luoghi",
-    "alsoInterested": "Potresti essere interessato anche a",
+    "alsoInterested": "Ti potrebbe interessare anche",
     "continueReading": "Continua a leggere",
     "florence": "Firenze",
     "noApartments": "Nessun alloggio in questa categoria",
@@ -193,11 +193,18 @@
     "zoomOut": "Riduci"
   },
   "moods": {
-    "apartments": "Alloggi per questo mood",
     "label": "Viaggia per ispirazione",
-    "relatedLabel": "Esplora",
-    "relatedTitle": "Da non perdere",
-    "title": "Scopri i nostri mood"
+    "title": "Scopri i nostri mood",
+    "stayTitle": "Case per {name}",
+    "stayIntro": "{count, plural, one {# casa scelta} other {# case scelte}} dalla crew per chi viaggia così.",
+    "jumpStay": "Le case",
+    "boardTitle": "Il mood board della crew",
+    "boardIntro": "I posti, gli scorci e le storie che per noi sono {name}.",
+    "faqTitle": "Buono a sapersi",
+    "closingTitle": "L'hai sentito?",
+    "closingText": "Scegli le date: una casa per {name} ti aspetta.",
+    "otherTitle": "Un altro mood?",
+    "allMoods": "Tutti i mood"
   },
   "nav": {
     "accommodations": "Alloggi",

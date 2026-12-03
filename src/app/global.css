@@ -858,6 +858,19 @@ body.lightbox-open beddy-bar {
     color: #c26a00;
   }
 
+  /* Mood page: the mood's words read a size up; when there are several
+     paragraphs, the first is the lede, a Fraunces italic in blackberry. */
+  .mood-feeling {
+    font-size: var(--text-body-lg);
+  }
+  .mood-feeling > p:first-child:not(:only-child) {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: var(--text-h4);
+    line-height: 1.35;
+    color: var(--color-primary);
+  }
+
   /* A POI pinned to the crew's board: a magnet holds it at the top. */
   .poi-note--pinned {
     box-shadow: 0 10px 24px -16px rgb(0 1 42 / 0.4);

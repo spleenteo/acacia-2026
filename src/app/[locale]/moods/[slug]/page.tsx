@@ -81,7 +81,7 @@ export const query = graphql(
           value
         }
         image {
-          responsiveImage(imgixParams: { w: 1200, h: 600, fit: crop }) {
+          responsiveImage(imgixParams: { w: 2000, h: 1200, fit: crop }) {
             ...ResponsiveImageFragment
           }
         }
