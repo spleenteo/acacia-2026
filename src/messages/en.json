@@ -73,7 +73,14 @@
   "district": {
     "apartments": "Apartments in",
     "storiesLabel": "Magazine",
-    "storiesTitle": "Stories worth reading"
+    "storiesTitle": "Stories worth reading",
+    "stayTitle": "Where to stay in {name}",
+    "homesCount": "{count, plural, one {# home} other {# homes}}",
+    "boardTitle": "The crew's board",
+    "boardIntro": "The places we love in {name}, by day and by night, and a few snapshots of the area.",
+    "jumpStay": "Where to stay",
+    "jumpBoard": "The crew's board",
+    "photoLabel": "Photo {n} of {name}"
   },
   "districts": {
     "label": "Florence neighborhoods",
@@ -100,8 +107,8 @@
     "apartments": "Apartments",
     "districts": "Districts",
     "faq": "FAQ",
-    "images": "Images",
-    "pois": "Points of interest",
+    "images": "Photos",
+    "pois": "Crew picks",
     "posts": "Articles"
   },
   "footer": {
@@ -137,7 +144,6 @@
     "allPlaces": "All {count} places",
     "alsoInterested": "You might also be interested in",
     "continueReading": "Continue reading",
-    "discoverArea": "Discover the area",
     "florence": "Florence",
     "noApartments": "No apartments in this category",
     "placesNearby": "Places we love nearby",

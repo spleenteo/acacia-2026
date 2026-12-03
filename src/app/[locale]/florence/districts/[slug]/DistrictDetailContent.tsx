@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { type Locale } from '@/i18n/config';
 import { useTranslations } from 'next-intl';
+import { stripStega } from 'react-datocms/stega';
+import { ArrowDown } from 'lucide-react';
 import EditorialHero from '@/components/EditorialHero';
-import EditorialListingLayout from '@/components/EditorialListingLayout';
 import HtmlContent from '@/components/HtmlContent';
 import ReadMore from '@/components/ReadMore';
 import PolaroidImageCard from '@/components/PolaroidImageCard';
@@ -14,16 +15,11 @@ import { toSlide } from '@/components/Lightbox/toSlide';
 import ApartmentCard from '@/components/ApartmentCard';
 import PostCard from '@/components/PostCard';
 import PoiCard from '@/components/PoiCard';
+import BestRate from '@/components/BestRate';
+import ScrollToBooking from '@/components/ScrollToBooking';
 import { DistrictCardFragment } from '@/components/DistrictCard/fragment';
 import RelatedList from '@/components/RelatedList';
-import FilterBar from '@/components/FilterBar';
-import {
-  type CardKind,
-  FILTER_KIND_ORDER,
-  FILTER_KIND_TKEY,
-} from '@/components/FilterBar/masonryFilters';
 import { readFragment } from '@/lib/datocms/graphql';
-import { seededShuffle } from '@/lib/seededShuffle';
 import type { FragmentOf, ResultOf } from 'gql.tada';
 import type {
   query as districtDetailQuery,
@@ -38,6 +34,23 @@ export type DistrictDetailProps = {
 };
 type DistrictDetailData = ResultOf<typeof districtDetailQuery>;
 
+const STAY_ID = 'district-stay';
+const BOARD_ID = 'district-board';
+
+/** Scroll to a section in place: a bare #hash resolves against the rewritten
+ *  (unlocalized) path and would leave the page. */
+function jumpTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+}
+
+/**
+ * District page, in the order a guest decides: the place (hero photo and the
+ * crew's words), where to stay there (the homes, with the way to book), then
+ * the crew's board (the places they love and snapshots of the area), then the
+ * other districts. Homes and the board are kept apart on purpose: the calm grid
+ * says "stay here", the board's taped photos and pinned notes say "what we love
+ * here".
+ */
 export default function DistrictDetailContent({
   locale,
   apartmentsData,
@@ -45,37 +58,27 @@ export default function DistrictDetailContent({
   data,
 }: DistrictDetailProps & { data: DistrictDetailData }) {
   const tListing = useTranslations('listing');
-  const tFilters = useTranslations('filters');
+  const t = useTranslations('district');
+  const tNav = useTranslations('apartment');
   const lightbox = useLightbox();
-  const [activeFilter, setActiveFilter] = useState('all');
-
-  // Masonry column count: 1 below sm, 2 from sm up (two columns on desktop too).
-  // Default 2 for SSR (matches the desktop-first markup), then adjust on client.
-  const [columnCount, setColumnCount] = useState(2);
-  useEffect(() => {
-    const sm = window.matchMedia('(min-width: 640px)');
-    const apply = () => setColumnCount(sm.matches ? 2 : 1);
-    apply();
-    sm.addEventListener('change', apply);
-    return () => sm.removeEventListener('change', apply);
-  }, []);
 
   const { district } = data;
   if (!district) return null;
 
   const { allApartments } = apartmentsData;
   const { allPois } = poisData;
+  const name = district.name ?? '';
+  const plainName = stripStega(name);
 
-  const description = district.description ? (
-    <HtmlContent html={district.description} className="font-body text-body text-dark" />
-  ) : null;
+  const heroImage = district.heroGallery.flatMap((g) =>
+    'image' in g && g.image?.responsiveImage ? [g.image.responsiveImage] : [],
+  )[0];
 
-  // Walk the `gallery` union once, in CMS order, turning each block into a card:
-  // GalleryImage → image card that opens the shared lightbox at its slide index;
-  // Post → PostCard. The narrowed branches already satisfy the components' props
-  // (image blocks are coerced to a plain `FragmentOf` so readFragment can unmask).
+  // Walk the `gallery` union once, in CMS order: images become taped photos
+  // that open the shared lightbox at their slide; posts become post cards.
   const slides: LightboxSlide[] = [];
-  const galleryCards: { id: string; kind: CardKind; node: ReactNode }[] = [];
+  const photos: { id: string; node: ReactNode }[] = [];
+  const posts: { id: string; node: ReactNode }[] = [];
   for (const block of district.gallery) {
     if (block.__typename === 'GalleryImageRecord') {
       const imageBlock: FragmentOf<typeof GalleryImageFragment> = block;
@@ -85,67 +88,35 @@ export default function DistrictDetailContent({
       if (!thumb || !full) continue;
       const slideIndex = slides.length;
       slides.push(toSlide(full, img.description));
-      // Caption images get the shared polaroid treatment so they stand apart from
-      // the apartment/post cards (same component as the mood detail page).
-      galleryCards.push({
+      photos.push({
         id: `img-${img.id}`,
-        kind: 'image',
         node: (
           <PolaroidImageCard
             data={thumb}
             caption={img.description}
             index={slideIndex}
+            label={t('photoLabel', { n: slideIndex + 1, name: plainName })}
             onClick={() => lightbox.openAt(slideIndex)}
           />
         ),
       });
     } else if (block.__typename === 'PostRecord') {
-      galleryCards.push({
-        id: `post-${block.id}`,
-        kind: 'post',
-        node: <PostCard data={block} locale={locale} />,
-      });
+      posts.push({ id: `post-${block.id}`, node: <PostCard data={block} locale={locale} /> });
     }
   }
 
-  // One masonry of apartments + POIs + gallery images + posts, all shuffled
-  // together into a random-looking mix (nothing is pinned). The shuffle is seeded
-  // by the district id so server and client agree (no hydration mismatch) and
-  // the order stays stable per district.
-  const cards = seededShuffle(
-    [
-      ...allApartments.map((apartment) => ({
-        id: `apt-${apartment.id}`,
-        kind: 'apartment' as const,
-        node: <ApartmentCard data={apartment} locale={locale} />,
-      })),
-      ...allPois.map((poi) => ({
-        id: `poi-${poi.id}`,
-        kind: 'poi' as const,
-        node: <PoiCard data={poi} />,
-      })),
-      ...galleryCards,
-    ],
-    district.id,
-  );
-
-  // Type filters — only the kinds actually present, in canonical order, plus "All".
-  const kindsPresent = new Set(cards.map((c) => c.kind));
-  const filterOptions = [
-    { key: 'all', label: tFilters('all') },
-    ...FILTER_KIND_ORDER.filter((k) => kindsPresent.has(k)).map((k) => ({
-      key: k,
-      label: tFilters(FILTER_KIND_TKEY[k]),
-    })),
-  ];
-  const visibleCards =
-    activeFilter === 'all' ? cards : cards.filter((c) => c.kind === activeFilter);
-
-  // Round-robin the visible cards into N columns so the reading order flows
-  // left→right; natural card heights fill the space, the gap separates items.
-  const columns = Array.from({ length: columnCount }, (_, c) =>
-    visibleCards.filter((_card, i) => i % columnCount === c),
-  );
+  // The board alternates the crew's notes and the photos, then any posts, so
+  // neither kind clumps together. One list in DOM order = reading order.
+  const notes = allPois.map((poi, i) => ({
+    id: `poi-${poi.id}`,
+    node: <PoiCard data={poi} pinned index={i} />,
+  }));
+  const board: { id: string; node: ReactNode }[] = [];
+  for (let i = 0; i < Math.max(notes.length, photos.length); i++) {
+    if (notes[i]) board.push(notes[i]);
+    if (photos[i]) board.push(photos[i]);
+  }
+  board.push(...posts);
 
   // Other published districts for the "you might also be interested in" block.
   const otherDistricts = data.allDistricts
@@ -160,48 +131,115 @@ export default function DistrictDetailContent({
       )[0],
     }));
 
+  const hasHomes = allApartments.length > 0;
+  const hasBoard = board.length > 0;
+
   return (
     <>
       <EditorialHero
         tone="slate"
-        label={tListing('florence')}
-        title={district.name ?? ''}
+        title={name}
         subtitle={district.abstract}
+        image={heroImage}
         priority
       />
 
-      {/* Tucks under the hero diagonal on mobile; desktop overlap via the layout. */}
+      {/* Content scrolls behind the hero; on mobile it tucks under the diagonal. */}
       <div className="relative z-0 -mt-8 lg:mt-0">
-        {cards.length > 0 ? (
-          <EditorialListingLayout
-            body={description && <ReadMore desktopExpanded>{description}</ReadMore>}
-          >
-            <p className="mb-3 font-body text-label uppercase tracking-[0.22em] text-primary font-medium">
-              {tListing('discoverArea')}
-            </p>
-            <h2 className="mb-8 font-heading font-normal text-h2 text-dark tracking-[-0.02em]">
-              {district.name}
-            </h2>
-            {filterOptions.length > 2 && (
-              <FilterBar options={filterOptions} active={activeFilter} onChange={setActiveFilter} />
+        {/* The crew's words about the place, at a reading width. */}
+        <section className="bg-surface pt-[68px] pb-12 lg:-mt-[150px] lg:pt-28 lg:pb-16">
+          <div className="mx-auto max-w-7xl px-8">
+            {district.description && (
+              <div className="max-w-[65ch]">
+                <ReadMore desktopExpanded>
+                  <HtmlContent
+                    html={district.description}
+                    className="font-body text-body text-dark"
+                  />
+                </ReadMore>
+              </div>
             )}
-            {/* Masonry — natural-height cards in N ordered columns. */}
-            <div className="flex gap-6">
-              {columns.map((col, ci) => (
-                <div key={ci} className="flex min-w-0 flex-1 flex-col gap-12">
-                  {col.map((card) => (
-                    <div key={card.id}>{card.node}</div>
-                  ))}
+
+            {/* Where the page goes next, so nobody scrolls blind. */}
+            {hasHomes && hasBoard && (
+              <nav className="mt-10 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => jumpTo(STAY_ID)}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-pill bg-primary px-5 py-2.5 font-body text-body-sm font-medium text-white transition-colors hover:bg-primary-hover"
+                >
+                  {t('jumpStay')}
+                  <span className="text-white/75">
+                    · {t('homesCount', { count: allApartments.length })}
+                  </span>
+                  <ArrowDown size={16} strokeWidth={2} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => jumpTo(BOARD_ID)}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-pill border border-border px-5 py-2.5 font-body text-body-sm font-medium text-dark transition-colors hover:border-dark"
+                >
+                  {t('jumpBoard')}
+                  <ArrowDown size={16} strokeWidth={2} aria-hidden />
+                </button>
+              </nav>
+            )}
+          </div>
+        </section>
+
+        {/* Where to stay: the homes in a calm grid, with the way to book. */}
+        {hasHomes && (
+          <section id={STAY_ID} className="scroll-mt-24 bg-surface pb-20 lg:pb-24">
+            <div className="mx-auto max-w-7xl px-8">
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-6 border-t border-border pt-12">
+                <div>
+                  <h2 className="font-heading text-h2 font-normal leading-tight text-dark [text-wrap:balance]">
+                    {t('stayTitle', { name: plainName })}
+                  </h2>
+                  <p className="mt-2 font-body text-body text-muted">
+                    {t('homesCount', { count: allApartments.length })}
+                  </p>
                 </div>
-              ))}
+                <div className="flex flex-col items-start gap-2 sm:items-end">
+                  <ScrollToBooking className="cursor-pointer rounded-pill bg-primary px-6 py-3 font-body text-body-sm font-medium text-white transition-colors hover:bg-primary-hover">
+                    {tNav('book')}
+                  </ScrollToBooking>
+                  <BestRate />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+                {allApartments.map((apartment) => (
+                  <ApartmentCard
+                    key={apartment.id}
+                    data={apartment}
+                    locale={locale}
+                    showDistrict={false}
+                  />
+                ))}
+              </div>
             </div>
-          </EditorialListingLayout>
-        ) : (
-          description && (
-            <section className="pt-[68px] pb-20 lg:py-24">
-              <div className="mx-auto max-w-3xl px-8">{description}</div>
-            </section>
-          )
+          </section>
+        )}
+
+        {/* The crew's board: pinned notes and taped photos on a sand board. */}
+        {hasBoard && (
+          <section id={BOARD_ID} className="scroll-mt-24 bg-surface-warm py-20 lg:py-24">
+            <div className="mx-auto max-w-7xl px-8">
+              <div className="mb-12 max-w-2xl">
+                <h2 className="font-heading text-h2 font-normal leading-tight text-dark">
+                  {t('boardTitle')}
+                </h2>
+                <p className="mt-3 font-body text-body text-muted">
+                  {t('boardIntro', { name: plainName })}
+                </p>
+              </div>
+              <ul className="grid grid-cols-1 items-start gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {board.map((item) => (
+                  <li key={item.id}>{item.node}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
         )}
       </div>
 

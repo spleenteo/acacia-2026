@@ -73,7 +73,14 @@
   "district": {
     "apartments": "Alloggi a",
     "storiesLabel": "Magazine",
-    "storiesTitle": "Storie da leggere"
+    "storiesTitle": "Storie da leggere",
+    "stayTitle": "Dove dormire a {name}",
+    "homesCount": "{count, plural, one {# casa} other {# case}}",
+    "boardTitle": "La bacheca della crew",
+    "boardIntro": "I posti che amiamo a {name}, di giorno e di sera, e qualche scatto della zona.",
+    "jumpStay": "Dove dormire",
+    "jumpBoard": "La bacheca della crew",
+    "photoLabel": "Foto {n} di {name}"
   },
   "districts": {
     "label": "Quartieri di Firenze",
@@ -100,8 +107,8 @@
     "apartments": "Appartamenti",
     "districts": "Quartieri",
     "faq": "FAQ",
-    "images": "Immagini",
-    "pois": "Punti di interesse",
+    "images": "Foto",
+    "pois": "Consigli della crew",
     "posts": "Articoli"
   },
   "footer": {
@@ -137,7 +144,6 @@
     "allPlaces": "Tutti i {count} luoghi",
     "alsoInterested": "Potresti essere interessato anche a",
     "continueReading": "Continua a leggere",
-    "discoverArea": "Scopri la zona",
     "florence": "Firenze",
     "noApartments": "Nessun alloggio in questa categoria",
     "placesNearby": "Luoghi che amiamo qui intorno",
