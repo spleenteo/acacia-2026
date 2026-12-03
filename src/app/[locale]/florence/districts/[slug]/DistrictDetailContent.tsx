@@ -4,7 +4,9 @@ import { type ReactNode } from 'react';
 import { type Locale } from '@/i18n/config';
 import { useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import { localizedPath } from '@/i18n/paths';
+import CardSlider from '@/components/CardSlider';
 import EditorialHero from '@/components/EditorialHero';
 import HtmlContent from '@/components/HtmlContent';
 import ReadMore from '@/components/ReadMore';
@@ -219,16 +221,28 @@ export default function DistrictDetailContent({
                   <BestRate />
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
-                {allApartments.map((apartment) => (
-                  <ApartmentCard
-                    key={apartment.id}
-                    data={apartment}
-                    locale={locale}
-                    showDistrict={false}
-                  />
-                ))}
-              </div>
+              <CardSlider
+                label={t('stayTitle', { name: plainName })}
+                items={allApartments.map((apartment) => ({
+                  id: apartment.id,
+                  node: <ApartmentCard data={apartment} locale={locale} showDistrict={false} />,
+                }))}
+                footer={
+                  // The full finder, already narrowed to this district.
+                  <a
+                    href={`/${locale}${localizedPath(locale, '/florence/accommodations')}?district=${encodeURIComponent(district.slug)}`}
+                    className="group/all inline-flex items-center gap-2 font-body text-body-sm font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary"
+                  >
+                    {t('filterInFinder', { name: plainName })}
+                    <ArrowRight
+                      size={16}
+                      strokeWidth={2}
+                      aria-hidden
+                      className="transition-transform group-hover/all:translate-x-0.5"
+                    />
+                  </a>
+                }
+              />
             </div>
           </section>
         )}

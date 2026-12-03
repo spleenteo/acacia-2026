@@ -80,7 +80,8 @@
     "boardIntro": "The places we love in {name}, by day and by night, and a few snapshots of the area.",
     "jumpStay": "Where to stay",
     "jumpBoard": "The crew's board",
-    "photoLabel": "Photo {n} of {name}"
+    "photoLabel": "Photo {n} of {name}",
+    "filterInFinder": "Compare them with every filter in Accommodations"
   },
   "districts": {
     "label": "Florence neighborhoods",
@@ -264,5 +265,9 @@
     "prevApartment": "Previous apartment",
     "nextApartment": "Next apartment",
     "pickApartment": "Pick an apartment"
+  },
+  "slider": {
+    "previous": "Previous",
+    "next": "Next"
   }
 }

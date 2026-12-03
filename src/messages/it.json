@@ -80,7 +80,8 @@
     "boardIntro": "I posti che amiamo a {name}, di giorno e di sera, e qualche scatto della zona.",
     "jumpStay": "Dove dormire",
     "jumpBoard": "La bacheca della crew",
-    "photoLabel": "Foto {n} di {name}"
+    "photoLabel": "Foto {n} di {name}",
+    "filterInFinder": "Confrontale con tutti i filtri in Appartamenti"
   },
   "districts": {
     "label": "Quartieri di Firenze",
@@ -264,5 +265,9 @@
     "prevApartment": "Appartamento precedente",
     "nextApartment": "Appartamento successivo",
     "pickApartment": "Scegli un appartamento"
+  },
+  "slider": {
+    "previous": "Precedenti",
+    "next": "Successivi"
   }
 }
