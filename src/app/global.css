@@ -814,7 +814,9 @@ body.lightbox-open beddy-bar {
     position: relative;
     z-index: 10;
   }
-  @media (min-height: 950px) {
+  /* Also from 640px wide: a tall but narrow window (a desktop browser
+     squeezed to phone width) would otherwise keep half the screen pinned. */
+  @media (min-height: 950px) and (min-width: 640px) {
     .hero-pin {
       position: sticky;
       z-index: 30;
