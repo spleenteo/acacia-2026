@@ -259,7 +259,7 @@ export default function DistrictDetailContent({
                   {t('boardIntro', { name: plainName })}
                 </p>
               </div>
-              <ul className="grid grid-cols-1 items-start gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 items-start gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
                 {board.map((item) => (
                   <li key={item.id}>{item.node}</li>
                 ))}
