@@ -133,7 +133,7 @@ export default function PoiCard({ data, pinned = false, index = 0 }: Props & Pin
 
   return (
     <article
-      className={`poi-note relative rounded-card bg-card p-5 ring-1 ring-border-light ${
+      className={`poi-note @container relative rounded-card bg-card p-5 ring-1 ring-border-light ${
         pinned ? `poi-note--pinned ${tilt}` : ''
       }`}
     >
@@ -155,9 +155,9 @@ export default function PoiCard({ data, pinned = false, index = 0 }: Props & Pin
           {momentLabel}
         </span>
       </div>
-      <div className="mt-4 flex gap-4">
+      <div className="mt-4 flex flex-col gap-4 @[24rem]:flex-row">
         {thumb && (
-          <div className="relative w-20 shrink-0 self-stretch overflow-hidden rounded-sm">
+          <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-sm @[24rem]:h-auto @[24rem]:w-20 @[24rem]:self-stretch">
             <ResponsiveImage
               data={thumb}
               pictureStyle={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
