@@ -834,6 +834,39 @@ body.lightbox-open beddy-bar {
     }
   }
 
+  /* Gallery photos on district and mood pages: a print taped to the page. */
+  .taped-photo {
+    position: relative;
+    padding-top: 0.75rem;
+  }
+  .taped-photo-print {
+    box-shadow:
+      0 2px 3px rgb(0 1 42 / 0.12),
+      0 16px 30px -18px rgb(0 1 42 / 0.45);
+  }
+  /* A strip of tape: translucent gold, its ends and grain cut by masks. */
+  .taped-photo-tape {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    width: 34%;
+    height: 1.6rem;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: color-mix(in oklab, var(--color-gold-soft) 70%, transparent);
+    mask:
+      linear-gradient(
+        90deg,
+        transparent 0 3px,
+        #000 3px calc(100% - 3px),
+        transparent calc(100% - 3px)
+      ),
+      repeating-linear-gradient(0deg, #000 0 3px, transparent 3px 5px);
+    mask-composite: add;
+    opacity: 0.9;
+  }
+
   /* The hosts' letter in the apartments list: a sheet laid slightly askew,
      airmail edge on top, an Acacia postmark in the corner. */
   .acacia-letter {
