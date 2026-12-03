@@ -29,6 +29,7 @@ export default function FilterBar({ options, active, onChange }: Props) {
           <button
             key={opt.key}
             type="button"
+            aria-pressed={isActive}
             onClick={() => onChange(opt.key)}
             className="group relative inline-flex cursor-pointer items-center px-3 py-1.5 font-body text-body-sm font-normal tracking-wide"
           >
@@ -44,7 +45,7 @@ export default function FilterBar({ options, active, onChange }: Props) {
               style={{
                 backgroundColor: FILTER_TINTS[i % FILTER_TINTS.length],
                 clipPath: wonkyClip(i + 1),
-                transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+                transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
               }}
             />
             <span
