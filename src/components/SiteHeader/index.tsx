@@ -185,39 +185,25 @@ export default function SiteHeader({ locale, navItems }: Props) {
                 accessible name is the same word in both forms. The source told
                 to GA4 distinguishes them, because a drop in bookings from the
                 icon is the only signal that would revisit this decision. */}
-            <div className="relative">
-              <button
-                type="button"
-                data-header-book
-                aria-label={t('book')}
-                onClick={() => {
-                  setMenuOpen(false);
-                  openBooking({
-                    source: window.matchMedia('(min-width: 400px)').matches
-                      ? 'header-bar'
-                      : 'header-icon',
-                  });
-                }}
-                className="inline-flex items-center justify-center rounded-pill bg-primary px-3 py-2 font-body text-caption font-medium tracking-[0.06em] text-white transition-[background-color,opacity,visibility] duration-300 hover:bg-primary-hover xs:px-4 lg:px-5 lg:py-2.5"
-              >
-                {/* 5.5 × the 0.25rem spacing unit = 22px, the height of the text
+            <button
+              type="button"
+              data-header-book
+              aria-label={t('book')}
+              onClick={() => {
+                setMenuOpen(false);
+                openBooking({
+                  source: window.matchMedia('(min-width: 400px)').matches
+                    ? 'header-bar'
+                    : 'header-icon',
+                });
+              }}
+              className="inline-flex items-center justify-center rounded-pill bg-primary px-3 py-2 font-body text-caption font-medium tracking-[0.06em] text-white transition-[background-color,opacity,visibility] duration-300 hover:bg-primary-hover xs:px-4 lg:px-5 lg:py-2.5"
+            >
+              {/* 5.5 × the 0.25rem spacing unit = 22px, the height of the text
                   line it replaces, so the bar does not grow. */}
-                <Calendar aria-hidden className="size-5.5 xs:hidden" />
-                <span className="hidden xs:inline">{t('book')}</span>
-              </button>
-              {/* The direct-booking promise, hanging under the CTA like a tag so
-                the bar keeps its width. Only at the top of the page: it is a
-                first-glance message and must not sit over the content. */}
-              <div
-                aria-hidden={scrolled || menuOpen}
-                className={[
-                  'pointer-events-none absolute right-0 top-full mt-2.5 whitespace-nowrap rounded-pill bg-surface px-3 py-1 shadow-sm transition-[opacity,translate] duration-300',
-                  scrolled || menuOpen ? '-translate-y-1 opacity-0' : 'opacity-100',
-                ].join(' ')}
-              >
-                <BestRate className="!text-label" />
-              </div>
-            </div>
+              <Calendar aria-hidden className="size-5.5 xs:hidden" />
+              <span className="hidden xs:inline">{t('book')}</span>
+            </button>
 
             {/* Hamburger / X — mobile & tablet (up to lg) */}
             <button

@@ -96,25 +96,31 @@ export default function EditorialHero({
         ].join(' ')}
         dangerouslySetInnerHTML={{ __html: unwrapParagraph(title) }}
       />
-      {subtitle && (
-        <p
-          className={[
-            'mt-4 max-w-2xl font-body text-body-lg leading-snug transition-colors duration-500',
-            textDark ? 'text-dark/75' : 'text-white/85',
-          ].join(' ')}
-          // Interpret inline HTML (e.g. <em>/<strong>) instead of printing tags.
-          dangerouslySetInnerHTML={{ __html: unwrapParagraph(subtitle) }}
-        />
-      )}
-      {bestRate && (
-        <BestRate
-          long
-          on={textDark ? 'light' : 'dark'}
-          className={[
-            'mt-5 rounded-pill px-4 py-2 transition-colors duration-500',
-            textDark ? 'bg-dark/5' : 'bg-white/10',
-          ].join(' ')}
-        />
+      {/* Subtitle on the left; from md the direct-booking promise sits on
+          the same line, pushed to the right edge. */}
+      {(subtitle || bestRate) && (
+        <div className="mt-4 flex flex-col items-start gap-5 md:flex-row md:items-end md:justify-between">
+          {subtitle && (
+            <p
+              className={[
+                'max-w-2xl font-body text-body-lg leading-snug transition-colors duration-500',
+                textDark ? 'text-dark/75' : 'text-white/85',
+              ].join(' ')}
+              // Interpret inline HTML (e.g. <em>/<strong>) instead of printing tags.
+              dangerouslySetInnerHTML={{ __html: unwrapParagraph(subtitle) }}
+            />
+          )}
+          {bestRate && (
+            <BestRate
+              long
+              on={textDark ? 'light' : 'dark'}
+              className={[
+                'shrink-0 rounded-pill px-4 py-2 transition-colors duration-500 md:ml-auto',
+                textDark ? 'bg-dark/5' : 'bg-white/10',
+              ].join(' ')}
+            />
+          )}
+        </div>
       )}
     </div>
   );
