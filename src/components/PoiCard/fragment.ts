@@ -28,7 +28,7 @@ export const PoiCardFragment = graphql(
           x
           y
         }
-        responsiveImage(imgixParams: { w: 600, h: 900, fit: crop }) {
+        responsiveImage(imgixParams: { w: 800, h: 450, fit: crop }) {
           ...ResponsiveImageFragment
         }
       }
