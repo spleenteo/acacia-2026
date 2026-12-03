@@ -858,6 +858,12 @@ body.lightbox-open beddy-bar {
     color: #c26a00;
   }
 
+  /* Home chooser: each blank is as wide as the word it holds. */
+  .chooser-blank {
+    field-sizing: content;
+    max-width: 100%;
+  }
+
   /* Mood page: the mood's words read a size up; when there are several
      paragraphs, the first is the lede, a Fraunces italic in blackberry. */
   .mood-feeling {

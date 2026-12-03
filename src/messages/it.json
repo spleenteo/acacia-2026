@@ -133,12 +133,25 @@
     "kicker": "Guestbook"
   },
   "home": {
-    "navApartments": "Appartamenti",
-    "navExperiences": "Esperienze",
+    "navApartments": "Case",
     "navHome": "Benvenuti",
     "navMoods": "Moods",
     "navReview": "Recensioni",
-    "navStay": "Il soggiorno"
+    "navDistricts": "Quartieri",
+    "navCrew": "La Firenze della crew",
+    "navLetter": "Dagli host",
+    "homesPicked": "{count, plural, one {# casa scelta} other {# case scelte}}",
+    "homesHere": "{count, plural, one {# casa} other {# case}}",
+    "districtsTitle": "Dove vuoi svegliarti?",
+    "districtsIntro": "Ogni zona di Firenze ha il suo ritmo. Scegli quella che fa per il tuo viaggio.",
+    "allDistricts": "Tutti i quartieri",
+    "crewTitle": "La Firenze della crew",
+    "crewIntro": "I posti dove andiamo anche noi, di giorno e di sera. Li trovi tutti sulla nostra mappa.",
+    "openMap": "Apri la mappa della crew",
+    "allHomes": "Vedi tutte le case",
+    "letterTitle": "Due righe da chi ti ospita",
+    "closingTitle": "Pronti a scegliere le date?",
+    "closingText": "Prenota diretto, al resto pensiamo noi."
   },
   "listing": {
     "allFilter": "Tutti",
@@ -214,7 +227,8 @@
     "districts": "Quartieri",
     "language": "Lingua",
     "moods": "Moods",
-    "openMenu": "Apri menu"
+    "openMenu": "Apri menu",
+    "search": "Cerca nel sito"
   },
   "poi": {
     "dayTime": "Di giorno",
@@ -235,7 +249,7 @@
     "filterBy": "Filtra per",
     "loading": "Ricerca in corso…",
     "minChars": "Digita almeno 3 caratteri",
-    "placeholder": "…niente AI qui, semplice :)",
+    "placeholder": "Nome della casa, quartiere, FAQ…",
     "resultsFor": "{count} risultati per “{q}”",
     "title": "Cerca",
     "typeApartment": "Appartamenti",
@@ -276,5 +290,19 @@
   "slider": {
     "previous": "Precedenti",
     "next": "Successivi"
+  },
+  "chooser": {
+    "lead": "Un viaggio per",
+    "guests": "{count, plural, one {# persona} other {# persone}}",
+    "guestsLabel": "Quanti siete",
+    "moodJoin": ", all'insegna di",
+    "anyMood": "qualsiasi mood",
+    "moodLabel": "Il mood del viaggio",
+    "districtJoin": ", in zona",
+    "anyDistrict": "qualsiasi",
+    "districtLabel": "In che zona di Firenze",
+    "submit": "Mostrami le case",
+    "alreadyChosen": "Hai già scelto la casa?",
+    "checkDates": "Verifica disponibilità"
   }
 }
