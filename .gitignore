@@ -38,3 +38,6 @@ next-env.d.ts
 
 # DatoCMS CLI local link config
 datocms.config.json
+
+# Impeccable live mode session state (local only)
+.impeccable/live/
