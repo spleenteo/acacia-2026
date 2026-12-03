@@ -834,34 +834,43 @@ body.lightbox-open beddy-bar {
     }
   }
 
-  /* POI card sky band: the moment of the day as a sky. */
-  .poi-sky[data-moment='day'] {
-    background: linear-gradient(120deg, #ffe2b8 0%, var(--color-gold-soft) 100%);
+  /* POI card moment chip: golden for day, navy for night, neutral for both. */
+  .poi-moment[data-moment='day'] {
+    background: var(--color-gold-soft);
     color: var(--color-dark);
   }
-  /* Stars kept to the middle, clear of the category and the moment label. */
-  .poi-sky[data-moment='night'] {
-    background:
-      radial-gradient(1.5px 1.5px at 42% 28%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 58% 22%, #fff 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 52% 70%, #fff 50%, transparent 51%),
-      radial-gradient(1px 1px at 47% 50%, #fff 50%, transparent 51%),
-      linear-gradient(120deg, #1b1d4a 0%, var(--color-navy) 100%);
+  .poi-moment[data-moment='night'] {
+    background: var(--color-navy);
     color: #fff;
   }
-  .poi-sky[data-moment='anytime'] {
-    background: linear-gradient(
-      100deg,
-      #ffe2b8 0%,
-      var(--color-gold-soft) 38%,
-      #4b4e86 62%,
-      var(--color-navy) 100%
-    );
-    color: #fff;
-  }
-  /* Both: the category sits on the golden half, so it stays dark. */
-  .poi-sky[data-moment='anytime'] .poi-sky-category {
+  /* Both: a neutral chip where the moon keeps the night's navy and the sun
+     the day's amber. */
+  .poi-moment[data-moment='anytime'] {
+    background: var(--color-surface-alt);
     color: var(--color-dark);
+  }
+  .poi-moment[data-moment='anytime'] svg:first-of-type {
+    color: var(--color-navy);
+  }
+  .poi-moment[data-moment='anytime'] svg:nth-of-type(2) {
+    color: #c26a00;
+  }
+
+  /* A POI pinned to the crew's board: a magnet holds it at the top. */
+  .poi-note--pinned {
+    box-shadow: 0 10px 24px -16px rgb(0 1 42 / 0.4);
+  }
+  .poi-note--pinned::before {
+    content: '';
+    position: absolute;
+    top: -0.55rem;
+    left: 50%;
+    width: 1.1rem;
+    height: 1.1rem;
+    translate: -50% 0;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #ff7a4d, var(--color-rust) 60%, #9e2600);
+    box-shadow: 0 2px 3px rgb(0 1 42 / 0.35);
   }
 
   /* Gallery photos on district and mood pages: a print taped to the page. */

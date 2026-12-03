@@ -14,6 +14,9 @@ type Props = {
   data: FragmentOf<typeof PoiCardFragment>;
 };
 
+/** On the crew's board: held by a magnet, tilted by its position. */
+type PinProps = { pinned?: boolean; index?: number };
+
 type IconProps = { className?: string };
 
 /** Location pin — precedes the "Acacia map for …" label. */
@@ -100,14 +103,14 @@ const BOX: Record<string, string> = {
 
 /**
  * POI card — a place the crew suggests, shown among a district's or mood's
- * related content. A sky band on top tells the moment at a glance (golden for
- * day, starry navy for night, the two blended for both) and carries the
- * category with its CMS icon, the same glyph as on the Acacia Map. Below, the
- * name and the description as the crew's note, signed; at the foot, the way to
- * the Acacia Map. Only name + category are guaranteed; the thumbnail, the
- * description and the Instagram handle render only when present.
+ * content. Two chips open it: the category with its CMS icon (the same glyph as
+ * on the Acacia Map) and the moment of the day, tinted golden for day, navy for
+ * night, split for both. Below, the name and the description as the crew's
+ * note, signed; at the foot, the way to the Acacia Map. With `pinned` it is a
+ * note held on the crew's board by a magnet, slightly askew. Only name +
+ * category are guaranteed; thumbnail, description and Instagram are optional.
  */
-export default function PoiCard({ data }: Props) {
+export default function PoiCard({ data, pinned = false, index = 0 }: Props & PinProps) {
   const t = useTranslations('poi');
   const locale = useLocale() as Locale;
   const poi = readFragment(PoiCardFragment, data);
@@ -126,26 +129,33 @@ export default function PoiCard({ data }: Props) {
   const momentLabel =
     moment === 'day' ? t('dayTime') : moment === 'night' ? t('nightTime') : t('nightAndDay');
   const mapHref = `/${locale}${localizedPath(locale, '/map')}`;
+  const tilt = pinned ? (index % 2 === 0 ? 'rotate-[0.6deg]' : '-rotate-[0.6deg]') : '';
 
   return (
-    <article className="overflow-hidden rounded-card bg-card shadow-sm ring-1 ring-border-light">
-      <div
-        className="poi-sky flex items-center justify-between gap-3 px-5 py-3"
-        data-moment={moment}
-      >
-        <span className="poi-sky-category flex min-w-0 items-center gap-2 font-body text-caption font-medium">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-white">
-            <PlaceGlyph icon={icon} size={14} />
+    <article
+      className={`poi-note relative rounded-card bg-card p-5 ring-1 ring-border-light ${
+        pinned ? `poi-note--pinned ${tilt}` : ''
+      }`}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        {category && (
+          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-pill bg-primary-pale py-1 pl-1 pr-3 font-body text-caption font-medium text-primary">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-white">
+              <PlaceGlyph icon={icon} size={13} />
+            </span>
+            {category}
           </span>
-          <span className="truncate">{category}</span>
-        </span>
-        <span className="flex shrink-0 items-center gap-1.5 font-body text-caption font-medium">
-          {moonActive && <Moon size={15} strokeWidth={2} aria-hidden />}
-          {sunActive && <Sun size={15} strokeWidth={2} aria-hidden />}
+        )}
+        <span
+          className="poi-moment inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 font-body text-caption font-medium"
+          data-moment={moment}
+        >
+          {moonActive && <Moon size={14} strokeWidth={2} aria-hidden />}
+          {sunActive && <Sun size={14} strokeWidth={2} aria-hidden />}
           {momentLabel}
         </span>
       </div>
-      <div className="flex gap-5 p-5">
+      <div className="mt-4 flex gap-4">
         {thumb && (
           <div className="relative w-20 shrink-0 self-stretch overflow-hidden rounded-sm">
             <ResponsiveImage
@@ -160,31 +170,34 @@ export default function PoiCard({ data }: Props) {
             {poi.name}
           </h3>
           {poi.description && (
-            <p className="mt-3 border-l-2 border-gold-soft pl-3 font-body text-body-sm text-dark">
+            <p className="mt-3 border-l-2 border-gold-soft pl-3 font-body text-body-sm text-dark [text-wrap:pretty]">
               {poi.description}
             </p>
           )}
           <p className="mt-3 font-heading text-body-sm italic text-primary">— {t('crewSign')}</p>
         </div>
       </div>
-      <a
-        href={mapHref}
-        className="group/map flex items-center justify-between gap-3 bg-surface-alt px-5 py-3 font-body text-caption font-medium text-primary"
-      >
-        <span className="flex items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border-light pt-3 font-body text-caption">
+        <a
+          href={mapHref}
+          className="group/map inline-flex items-center gap-1.5 font-medium text-primary"
+        >
           <MapPin size={15} strokeWidth={2} aria-hidden />
           {t('openMap')}
-        </span>
-        <span className="flex items-center gap-3">
-          {poi.instagram && <span className="hidden text-muted sm:inline">{poi.instagram}</span>}
           <ArrowRight
-            size={15}
+            size={14}
             strokeWidth={2}
             aria-hidden
-            className="transition-transform group-hover/map:translate-x-1"
+            className="transition-transform group-hover/map:translate-x-0.5"
           />
-        </span>
-      </a>
+        </a>
+        {poi.instagram && (
+          <span className="inline-flex items-center gap-1.5 text-muted">
+            <InstagramIcon className="h-3.5 w-3.5 shrink-0" />
+            {poi.instagram}
+          </span>
+        )}
+      </div>
     </article>
   );
 }
