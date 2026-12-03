@@ -57,7 +57,9 @@
     "titleFor": "Prenota {name}",
     "unavailable": "Il calendario delle prenotazioni non si è caricato. Scrivici su WhatsApp: ti diciamo noi disponibilità e prezzo.",
     "whatsappCta": "Scrivici su WhatsApp",
-    "whatsappLink": "Chatta su WhatsApp"
+    "whatsappLink": "Chatta su WhatsApp",
+    "bestRate": "Miglior tariffa garantita",
+    "bestRateDirect": "Prenota diretto: miglior tariffa garantita"
   },
   "chat": {
     "closeLabel": "Chiudi",

@@ -114,6 +114,7 @@ export default function AccommodationsContent({
         subtitle={page?.hero.subtitle}
         image={page?.hero.featuredImage?.responsiveImage}
         priority
+        bestRate
       />
 
       {/* Content scrolls BEHIND the hero — lower z-index. On mobile it also

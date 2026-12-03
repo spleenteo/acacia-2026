@@ -57,7 +57,9 @@
     "titleFor": "Book {name}",
     "unavailable": "The booking calendar did not load. Message us on WhatsApp and we will tell you availability and price.",
     "whatsappCta": "Message us on WhatsApp",
-    "whatsappLink": "Chat on WhatsApp"
+    "whatsappLink": "Chat on WhatsApp",
+    "bestRate": "Best rate guaranteed",
+    "bestRateDirect": "Book direct: best rate guaranteed"
   },
   "chat": {
     "closeLabel": "Close",

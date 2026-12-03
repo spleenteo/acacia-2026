@@ -1,6 +1,7 @@
 'use client';
 
 import type { FragmentOf } from '@/lib/datocms/graphql';
+import BestRate from '@/components/BestRate';
 import ResponsiveImage, { ResponsiveImageFragment } from '@/components/ResponsiveImage';
 import { OverDarkHeader } from '@/components/HeaderTheme';
 import { useHeroDiagonal } from '@/lib/useHeroDiagonal';
@@ -36,6 +37,8 @@ type Props = {
   /** Optional background photo; when present the copy sits over a dark gradient. */
   image?: FragmentOf<typeof ResponsiveImageFragment> | null;
   priority?: boolean;
+  /** Show the direct-booking promise under the copy (listing pages). */
+  bestRate?: boolean;
 };
 
 function unwrapParagraph(html: string): string {
@@ -60,6 +63,7 @@ export default function EditorialHero({
   tone = 'navy',
   image,
   priority,
+  bestRate = false,
 }: Props) {
   const color = TONE_HEX[tone];
   const hasImage = !!image;
@@ -100,6 +104,16 @@ export default function EditorialHero({
           ].join(' ')}
           // Interpret inline HTML (e.g. <em>/<strong>) instead of printing tags.
           dangerouslySetInnerHTML={{ __html: unwrapParagraph(subtitle) }}
+        />
+      )}
+      {bestRate && (
+        <BestRate
+          long
+          on={textDark ? 'light' : 'dark'}
+          className={[
+            'mt-5 rounded-pill px-4 py-2 transition-colors duration-500',
+            textDark ? 'bg-dark/5' : 'bg-white/10',
+          ].join(' ')}
         />
       )}
     </div>
