@@ -11,6 +11,7 @@ import { notFound } from 'next/navigation';
 import { TagFragment } from '@/lib/datocms/commonFragments';
 import { toNextMetadata } from 'react-datocms/seo';
 import type { Metadata } from 'next';
+import { ResponsiveImageFragment } from '@/components/ResponsiveImage';
 import { GalleryImageFragment } from '@/components/ImageGallery/fragment';
 import { ApartmentCardFragment } from '@/components/ApartmentCard/fragment';
 import { PostCardFragment } from '@/components/PostCard/fragment';
@@ -60,6 +61,16 @@ export const query = graphql(
         slug
         abstract(locale: $locale, markdown: true)
         description(locale: $locale, markdown: true)
+        # The first gallery photo, cut wide for the hero.
+        heroGallery: gallery {
+          ... on GalleryImageRecord {
+            image {
+              responsiveImage(imgixParams: { w: 2000, h: 1200, fit: crop }) {
+                ...ResponsiveImageFragment
+              }
+            }
+          }
+        }
         gallery {
           __typename
           ... on GalleryImageRecord {
@@ -76,7 +87,7 @@ export const query = graphql(
       }
     }
   `,
-  [GalleryImageFragment, PostCardFragment, DistrictCardFragment],
+  [GalleryImageFragment, PostCardFragment, DistrictCardFragment, ResponsiveImageFragment],
 );
 
 export const apartmentsInDistrictQuery = graphql(

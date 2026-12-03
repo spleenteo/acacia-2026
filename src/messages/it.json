@@ -73,7 +73,15 @@
   "district": {
     "apartments": "Alloggi a",
     "storiesLabel": "Magazine",
-    "storiesTitle": "Storie da leggere"
+    "storiesTitle": "Storie da leggere",
+    "stayTitle": "Dove dormire a {name}",
+    "homesCount": "{count, plural, one {# casa} other {# case}}",
+    "boardTitle": "La bacheca della crew",
+    "boardIntro": "I posti che amiamo a {name}, di giorno e di sera, e qualche scatto della zona.",
+    "jumpStay": "Dove dormire",
+    "jumpBoard": "La bacheca della crew",
+    "photoLabel": "Foto {n} di {name}",
+    "filterInFinder": "Confrontale con tutti i filtri in Appartamenti"
   },
   "districts": {
     "label": "Quartieri di Firenze",
@@ -100,8 +108,8 @@
     "apartments": "Appartamenti",
     "districts": "Quartieri",
     "faq": "FAQ",
-    "images": "Immagini",
-    "pois": "Punti di interesse",
+    "images": "Foto",
+    "pois": "Consigli della crew",
     "posts": "Articoli"
   },
   "footer": {
@@ -135,9 +143,8 @@
   "listing": {
     "allFilter": "Tutti",
     "allPlaces": "Tutti i {count} luoghi",
-    "alsoInterested": "Potresti essere interessato anche a",
+    "alsoInterested": "Ti potrebbe interessare anche",
     "continueReading": "Continua a leggere",
-    "discoverArea": "Scopri la zona",
     "florence": "Firenze",
     "noApartments": "Nessun alloggio in questa categoria",
     "placesNearby": "Luoghi che amiamo qui intorno",
@@ -186,11 +193,18 @@
     "zoomOut": "Riduci"
   },
   "moods": {
-    "apartments": "Alloggi per questo mood",
     "label": "Viaggia per ispirazione",
-    "relatedLabel": "Esplora",
-    "relatedTitle": "Da non perdere",
-    "title": "Scopri i nostri mood"
+    "title": "Scopri i nostri mood",
+    "stayTitle": "Case per {name}",
+    "stayIntro": "{count, plural, one {# casa scelta} other {# case scelte}} dalla crew per chi viaggia così.",
+    "jumpStay": "Le case",
+    "boardTitle": "Il mood board della crew",
+    "boardIntro": "I posti, gli scorci e le storie che per noi sono {name}.",
+    "faqTitle": "Buono a sapersi",
+    "closingTitle": "L'hai sentito?",
+    "closingText": "Scegli le date: una casa per {name} ti aspetta.",
+    "otherTitle": "Un altro mood?",
+    "allMoods": "Tutti i mood"
   },
   "nav": {
     "accommodations": "Alloggi",
@@ -204,9 +218,11 @@
   },
   "poi": {
     "dayTime": "Di giorno",
-    "mapFor": "Mappa Acacia per {category}",
     "nightAndDay": "Notte e giorno",
-    "nightTime": "Di notte"
+    "nightTime": "Di notte",
+    "crewPick": "Un consiglio della crew",
+    "openMap": "Vedi sulla Acacia Map",
+    "crewSign": "la crew Acacia"
   },
   "reviewSpotlight": {
     "cta": "Scopri",
@@ -256,5 +272,9 @@
     "prevApartment": "Appartamento precedente",
     "nextApartment": "Appartamento successivo",
     "pickApartment": "Scegli un appartamento"
+  },
+  "slider": {
+    "previous": "Precedenti",
+    "next": "Successivi"
   }
 }

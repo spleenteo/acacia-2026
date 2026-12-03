@@ -21,9 +21,16 @@ type Props = {
    *  where every card is an apartment. Off everywhere else (editorial grids,
    *  mixed masonries) to avoid an inconsistent line under some cards only. */
   divider?: boolean;
+  /** Hide the neighbourhood pill on the photo, e.g. on that district's own page. */
+  showDistrict?: boolean;
 };
 
-export default function ApartmentCard({ data, locale, divider = false }: Props) {
+export default function ApartmentCard({
+  data,
+  locale,
+  divider = false,
+  showDistrict = true,
+}: Props) {
   const t = useTranslations('listing');
   const apartment = readFragment(ApartmentCardFragment, data);
   const district = apartment.district?.name;
@@ -53,7 +60,7 @@ export default function ApartmentCard({ data, locale, divider = false }: Props) 
             {apartment.featuredImage?.responsiveImage && (
               <CardImage data={apartment.featuredImage.responsiveImage} />
             )}
-            {district && (
+            {showDistrict && district && (
               <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-dark/70 px-3 py-1 font-body text-caption font-medium text-white backdrop-blur-sm">
                 <MapPin size={14} strokeWidth={2} aria-hidden />
                 {district}

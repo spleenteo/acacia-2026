@@ -69,10 +69,14 @@ export default function EditorialHero({
   const hasImage = !!image;
   // Seed the diagonal from the stega-stripped title so its direction is stable
   // across draft/published and consistent per page, but differs page to page.
-  const { clipPath: heroClip } = useHeroDiagonal(stripStega(title) || tone);
   // Pin tracking (desktop) — only meaningful with a photo, which fades on pin.
   const { ref, pinned } = useHeroPin<HTMLElement>();
   const isPinned = hasImage && pinned;
+  // Pinned (or a photo-less compact band), the cut is kept shallow so the
+  // subtitle clears it even at the wide-screen depth.
+  const { clipPath: heroClip } = useHeroDiagonal(stripStega(title) || tone, {
+    cap: isPinned || !hasImage ? 24 : undefined,
+  });
   // Copy sits over the photo's gradient (white) or directly on the tone — flip
   // to dark text on a light tone once the photo is gone (no image, or pinned).
   const textDark = (!hasImage || isPinned) && isLightColor(color);
@@ -149,7 +153,7 @@ export default function EditorialHero({
           'hero-pin pb-10',
           hasImage
             ? // hero-pin-top adds the photo hero's pin offset (height-gated).
-              `mb-0 lg:mb-14 hero-pin-top ${isPinned ? 'md:pb-3.5' : 'md:pb-16'}`
+              `mb-0 lg:mb-14 hero-pin-top ${isPinned ? 'md:pb-10' : 'md:pb-16'}`
             : // No photo → compact panel that pins at top:0 (height-gated).
               'mb-8 lg:mb-14 md:pb-16 hero-pin-top-0',
         ].join(' ')}

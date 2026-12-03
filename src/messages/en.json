@@ -73,7 +73,15 @@
   "district": {
     "apartments": "Apartments in",
     "storiesLabel": "Magazine",
-    "storiesTitle": "Stories worth reading"
+    "storiesTitle": "Stories worth reading",
+    "stayTitle": "Where to stay in {name}",
+    "homesCount": "{count, plural, one {# home} other {# homes}}",
+    "boardTitle": "The crew's board",
+    "boardIntro": "The places we love in {name}, by day and by night, and a few snapshots of the area.",
+    "jumpStay": "Where to stay",
+    "jumpBoard": "The crew's board",
+    "photoLabel": "Photo {n} of {name}",
+    "filterInFinder": "Compare them with every filter in Accommodations"
   },
   "districts": {
     "label": "Florence neighborhoods",
@@ -100,8 +108,8 @@
     "apartments": "Apartments",
     "districts": "Districts",
     "faq": "FAQ",
-    "images": "Images",
-    "pois": "Points of interest",
+    "images": "Photos",
+    "pois": "Crew picks",
     "posts": "Articles"
   },
   "footer": {
@@ -137,7 +145,6 @@
     "allPlaces": "All {count} places",
     "alsoInterested": "You might also be interested in",
     "continueReading": "Continue reading",
-    "discoverArea": "Discover the area",
     "florence": "Florence",
     "noApartments": "No apartments in this category",
     "placesNearby": "Places we love nearby",
@@ -186,11 +193,18 @@
     "zoomOut": "Zoom out"
   },
   "moods": {
-    "apartments": "Apartments for this mood",
     "label": "Travel by feeling",
-    "relatedLabel": "Explore",
-    "relatedTitle": "Worth a look",
-    "title": "Discover our moods"
+    "title": "Discover our moods",
+    "stayTitle": "Homes for {name}",
+    "stayIntro": "{count, plural, one {# home} other {# homes}} the crew picked for travelling this way.",
+    "jumpStay": "The homes",
+    "boardTitle": "The crew's mood board",
+    "boardIntro": "The places, glimpses and stories that, to us, are {name}.",
+    "faqTitle": "Good to know",
+    "closingTitle": "Felt it?",
+    "closingText": "Pick your dates: a home for {name} is waiting.",
+    "otherTitle": "Another mood?",
+    "allMoods": "All moods"
   },
   "nav": {
     "accommodations": "Accommodations",
@@ -204,9 +218,11 @@
   },
   "poi": {
     "dayTime": "Day time",
-    "mapFor": "Acacia map for {category}",
     "nightAndDay": "Night & Day",
-    "nightTime": "Night time"
+    "nightTime": "Night time",
+    "crewPick": "A crew pick",
+    "openMap": "See it on the Acacia Map",
+    "crewSign": "the Acacia crew"
   },
   "reviewSpotlight": {
     "cta": "Discover",
@@ -256,5 +272,9 @@
     "prevApartment": "Previous apartment",
     "nextApartment": "Next apartment",
     "pickApartment": "Pick an apartment"
+  },
+  "slider": {
+    "previous": "Previous",
+    "next": "Next"
   }
 }

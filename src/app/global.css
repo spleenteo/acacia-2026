@@ -814,7 +814,9 @@ body.lightbox-open beddy-bar {
     position: relative;
     z-index: 10;
   }
-  @media (min-height: 950px) {
+  /* Also from 640px wide: a tall but narrow window (a desktop browser
+     squeezed to phone width) would otherwise keep half the screen pinned. */
+  @media (min-height: 950px) and (min-width: 640px) {
     .hero-pin {
       position: sticky;
       z-index: 30;
@@ -832,6 +834,91 @@ body.lightbox-open beddy-bar {
     .hero-pin-top {
       top: calc(300px - 68svh);
     }
+  }
+
+  /* POI card moment chip: golden for day, navy for night, neutral for both. */
+  .poi-moment[data-moment='day'] {
+    background: var(--color-gold-soft);
+    color: var(--color-dark);
+  }
+  .poi-moment[data-moment='night'] {
+    background: var(--color-navy);
+    color: #fff;
+  }
+  /* Both: a neutral chip where the moon keeps the night's navy and the sun
+     the day's amber. */
+  .poi-moment[data-moment='anytime'] {
+    background: var(--color-surface-alt);
+    color: var(--color-dark);
+  }
+  .poi-moment[data-moment='anytime'] svg:first-of-type {
+    color: var(--color-navy);
+  }
+  .poi-moment[data-moment='anytime'] svg:nth-of-type(2) {
+    color: #c26a00;
+  }
+
+  /* Mood page: the mood's words read a size up; when there are several
+     paragraphs, the first is the lede, a Fraunces italic in blackberry. */
+  .mood-feeling {
+    font-size: var(--text-body-lg);
+  }
+  .mood-feeling > p:first-child:not(:only-child) {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: var(--text-h4);
+    line-height: 1.35;
+    color: var(--color-primary);
+  }
+
+  /* A POI pinned to the crew's board: a magnet holds it at the top. */
+  .poi-note--pinned {
+    box-shadow: 0 10px 24px -16px rgb(0 1 42 / 0.4);
+  }
+  .poi-note--pinned::before {
+    content: '';
+    position: absolute;
+    top: -0.55rem;
+    left: 50%;
+    width: 1.1rem;
+    height: 1.1rem;
+    translate: -50% 0;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 30%, #ff7a4d, var(--color-rust) 60%, #9e2600);
+    box-shadow: 0 2px 3px rgb(0 1 42 / 0.35);
+  }
+
+  /* Gallery photos on district and mood pages: a print taped to the page. */
+  .taped-photo {
+    position: relative;
+    padding-top: 0.75rem;
+  }
+  .taped-photo-print {
+    box-shadow:
+      0 2px 3px rgb(0 1 42 / 0.12),
+      0 16px 30px -18px rgb(0 1 42 / 0.45);
+  }
+  /* A strip of tape: translucent gold, its ends and grain cut by masks. */
+  .taped-photo-tape {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    width: 34%;
+    height: 1.6rem;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: color-mix(in oklab, var(--color-gold-soft) 70%, transparent);
+    mask:
+      linear-gradient(
+        90deg,
+        transparent 0 3px,
+        #000 3px calc(100% - 3px),
+        transparent calc(100% - 3px)
+      ),
+      repeating-linear-gradient(0deg, #000 0 3px, transparent 3px 5px);
+    mask-composite: add;
+    opacity: 0.9;
   }
 
   /* The hosts' letter in the apartments list: a sheet laid slightly askew,
