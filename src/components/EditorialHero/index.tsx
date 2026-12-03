@@ -1,6 +1,7 @@
 'use client';
 
 import type { FragmentOf } from '@/lib/datocms/graphql';
+import BestRate from '@/components/BestRate';
 import ResponsiveImage, { ResponsiveImageFragment } from '@/components/ResponsiveImage';
 import { OverDarkHeader } from '@/components/HeaderTheme';
 import { useHeroDiagonal } from '@/lib/useHeroDiagonal';
@@ -36,6 +37,8 @@ type Props = {
   /** Optional background photo; when present the copy sits over a dark gradient. */
   image?: FragmentOf<typeof ResponsiveImageFragment> | null;
   priority?: boolean;
+  /** Show the direct-booking promise under the copy (listing pages). */
+  bestRate?: boolean;
 };
 
 function unwrapParagraph(html: string): string {
@@ -60,6 +63,7 @@ export default function EditorialHero({
   tone = 'navy',
   image,
   priority,
+  bestRate = false,
 }: Props) {
   const color = TONE_HEX[tone];
   const hasImage = !!image;
@@ -92,15 +96,31 @@ export default function EditorialHero({
         ].join(' ')}
         dangerouslySetInnerHTML={{ __html: unwrapParagraph(title) }}
       />
-      {subtitle && (
-        <p
-          className={[
-            'mt-4 max-w-2xl font-body text-body-lg leading-snug transition-colors duration-500',
-            textDark ? 'text-dark/75' : 'text-white/85',
-          ].join(' ')}
-          // Interpret inline HTML (e.g. <em>/<strong>) instead of printing tags.
-          dangerouslySetInnerHTML={{ __html: unwrapParagraph(subtitle) }}
-        />
+      {/* Subtitle on the left; from md the direct-booking promise sits on
+          the same line, pushed to the right edge. */}
+      {(subtitle || bestRate) && (
+        <div className="mt-4 flex flex-col items-start gap-5 md:flex-row md:items-end md:justify-between">
+          {subtitle && (
+            <p
+              className={[
+                'max-w-2xl font-body text-body-lg leading-snug transition-colors duration-500',
+                textDark ? 'text-dark/75' : 'text-white/85',
+              ].join(' ')}
+              // Interpret inline HTML (e.g. <em>/<strong>) instead of printing tags.
+              dangerouslySetInnerHTML={{ __html: unwrapParagraph(subtitle) }}
+            />
+          )}
+          {bestRate && (
+            <BestRate
+              long
+              on={textDark ? 'light' : 'dark'}
+              className={[
+                'shrink-0 rounded-pill px-4 py-2 transition-colors duration-500 md:ml-auto',
+                textDark ? 'bg-dark/5' : 'bg-white/10',
+              ].join(' ')}
+            />
+          )}
+        </div>
       )}
     </div>
   );

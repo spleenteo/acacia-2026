@@ -21,17 +21,30 @@ export const query = graphql(
       page: indexPage(locale: $locale, filter: { slug: { eq: $slug } }) {
         ...IndexPageHeroFragment
       }
-      allApartmentCategories(locale: $locale, orderBy: [position_ASC], first: 100) {
-        id
-        name(locale: $locale)
-        slug
-      }
       allApartments(locale: $locale, orderBy: [name_ASC], first: 100) {
         id
-        category {
+        sleeps
+        district {
+          id
+          name
           slug
         }
+        amenities {
+          id
+          isFilter
+          filterName(locale: $locale)
+        }
         ...ApartmentCardFragment
+      }
+      allMoods(locale: $locale, orderBy: [position_ASC], first: 100) {
+        id
+        name
+        slug
+        relatedContent {
+          ... on ApartmentRecord {
+            id
+          }
+        }
       }
       homePage(locale: $locale) {
         beddyId

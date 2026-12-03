@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import BestRate from '@/components/BestRate';
 import { Calendar } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useHeaderOverDark } from '@/components/HeaderTheme';
@@ -285,6 +286,7 @@ export default function SiteHeader({ locale, navItems }: Props) {
               {t('book')}
             </button>
           </div>
+          <BestRate on="dark" className="self-center" />
         </div>
       </div>
     </>

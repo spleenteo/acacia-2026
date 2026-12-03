@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import BestRate from '@/components/BestRate';
 import { useTranslations } from 'next-intl';
 import { useBooking } from '@/components/BookingModal';
 
@@ -41,13 +42,6 @@ export default function BookingSidebar({
 
   const scrollToBooking = () => open({ widgetCode: beddyId, source: 'apartment' });
 
-  const details = [
-    sleeps ? `${sleeps} ${t('sleepsWord')}` : null,
-    bathrooms ? `${bathrooms} ${t('bathWord', { count: bathrooms })}` : null,
-  ]
-    .filter(Boolean)
-    .join(', ');
-
   return (
     <>
       {/* Desktop CTA now lives inside the (sticky) hero — see ApartmentDetailContent. */}
@@ -69,7 +63,8 @@ export default function BookingSidebar({
               <span className="font-heading text-body text-dark">{name}</span>
               {district && <> · {district}</>}
             </p>
-            {details && <p className="truncate font-body text-caption text-muted">{details}</p>}
+            {/* The promise, not the facts: those are already on the page. */}
+            <BestRate className="max-w-full truncate !text-label" />
           </div>
           <button
             type="button"

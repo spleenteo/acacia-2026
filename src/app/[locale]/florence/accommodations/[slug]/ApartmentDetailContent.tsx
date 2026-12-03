@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import BestRate from '@/components/BestRate';
 import { type Locale } from '@/i18n/config';
 import { useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
@@ -311,6 +312,10 @@ export default function ApartmentDetailContent({
                         >
                           {t('book')}
                         </ScrollToBooking>
+                        <BestRate
+                          on={heroTextDark ? 'light' : 'dark'}
+                          className="mt-2 flex justify-center transition-colors duration-500"
+                        />
                       </div>
                     </div>
                   </>
@@ -542,6 +547,7 @@ export default function ApartmentDetailContent({
                 >
                   {t('book')}
                 </ScrollToBooking>
+                <BestRate on="dark" className="mt-4" />
               </div>
 
               {/* WhatsApp Contact */}

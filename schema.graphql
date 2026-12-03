@@ -11,7 +11,9 @@ input AmenityModelFilter {
   _updatedAt: UpdatedAtFilter
   updatedAt: UpdatedAtFilter
   _isValid: BooleanFilter
+  filterName: StringFilter
   icon: StringFilter
+  isFilter: BooleanFilter
   name: StringFilter
   url: StringFilter
   OR: [AmenityModelFilter]
@@ -43,8 +45,12 @@ enum AmenityModelOrderBy {
   updatedAt_DESC
   _isValid_ASC
   _isValid_DESC
+  filterName_ASC
+  filterName_DESC
   icon_ASC
   icon_DESC
+  isFilter_ASC
+  isFilter_DESC
   name_ASC
   name_DESC
   url_ASC
@@ -53,6 +59,12 @@ enum AmenityModelOrderBy {
 
 """Record of type 🚿 Amenities (amenity)"""
 type AmenityRecord implements RecordInterface {
+  _allFilterNameLocales(
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): [StringMultiLocaleField!]
   _allNameLocales(
     """
     If you want to fallback to a default translation when a translation has not been found
@@ -84,8 +96,18 @@ type AmenityRecord implements RecordInterface {
   _unpublishingScheduledAt: DateTime
   _updatedAt: DateTime!
   createdAt: DateTime!
+  filterName(
+    """The locale to use to fetch the field's content"""
+    locale: SiteLocale
+
+    """
+    If you want to fallback to a default translation when a translation has not been found
+    """
+    fallbackLocales: [SiteLocale!]
+  ): String
   icon: String
   id: ItemId!
+  isFilter: BooleanType!
   name(
     """The locale to use to fetch the field's content"""
     locale: SiteLocale
