@@ -10,6 +10,8 @@ type Props = {
   caption?: string | null;
   /** Masonry index — drives the alternating tilt so the photos look scattered. */
   index: number;
+  /** Accessible name when the photo has no caption (e.g. "Photo 3 of Santa Croce"). */
+  label?: string;
   onClick: () => void;
 };
 
@@ -19,10 +21,15 @@ type Props = {
  * straightens and lifts on hover, and a small uppercase caption underneath.
  * Shared by the district and mood detail pages so the two stay in sync.
  */
-export default function PolaroidImageCard({ data, caption, index, onClick }: Props) {
+export default function PolaroidImageCard({ data, caption, index, label, onClick }: Props) {
   const tilt = index % 2 === 0 ? '-rotate-1' : 'rotate-1';
   return (
-    <button type="button" onClick={onClick} className="group block w-full cursor-pointer text-left">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={caption ? undefined : label}
+      className="group block w-full cursor-pointer text-left"
+    >
       <div
         className={`taped-photo ${tilt} transition-all duration-500 ease-card group-hover:-translate-y-1 group-hover:rotate-0`}
       >
