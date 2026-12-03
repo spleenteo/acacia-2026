@@ -21,7 +21,9 @@ const FOCUS_RADIUS = 34;
  * section is a small marker; the one currently in view is accent-coloured.
  * Hovering magnifies the markers macOS-dock style (a proximity wave) and the
  * marker nearest the cursor genies its section name out to the left. Clicking
- * smooth-scrolls to the section. Desktop only — hidden below `lg`.
+ * smooth-scrolls to the section. Desktop only — hidden below `lg`. It stays
+ * out of the way while the first section (the hero) is on screen, where there
+ * is nothing to navigate to yet and it would sit over the hero's copy.
  */
 export default function SectionDock({ items }: Props) {
   const [active, setActive] = useState(0);
@@ -107,7 +109,11 @@ export default function SectionDock({ items }: Props) {
       aria-label="Section navigation"
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3.5 lg:flex"
+      aria-hidden={active === 0 ? true : undefined}
+      className={[
+        'fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3.5 transition-opacity duration-500 lg:flex',
+        active === 0 ? 'pointer-events-none opacity-0' : 'opacity-100',
+      ].join(' ')}
     >
       {items.map((item, i) => {
         const center = centers[i];
@@ -125,6 +131,7 @@ export default function SectionDock({ items }: Props) {
               itemRefs.current[i] = el;
             }}
             href={`#${item.id}`}
+            tabIndex={active === 0 ? -1 : undefined}
             onClick={jumpTo(item.id)}
             aria-label={item.label}
             aria-current={isActive ? 'true' : undefined}
@@ -134,7 +141,7 @@ export default function SectionDock({ items }: Props) {
             <span
               aria-hidden
               className={[
-                'pointer-events-none absolute right-full mr-4 whitespace-nowrap font-heading text-h4 italic text-primary',
+                'pointer-events-none absolute right-full mr-4 whitespace-nowrap rounded-pill bg-surface/95 px-3.5 py-1 font-heading text-h4 italic text-primary shadow-sm backdrop-blur-sm',
                 'transition-all duration-300 ease-out',
                 isFocus ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0',
               ].join(' ')}
