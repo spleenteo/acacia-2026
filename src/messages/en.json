@@ -204,9 +204,11 @@
   },
   "poi": {
     "dayTime": "Day time",
-    "mapFor": "Acacia map for {category}",
     "nightAndDay": "Night & Day",
-    "nightTime": "Night time"
+    "nightTime": "Night time",
+    "crewPick": "A crew pick",
+    "openMap": "See it on the Acacia Map",
+    "crewSign": "the Acacia crew"
   },
   "reviewSpotlight": {
     "cta": "Discover",

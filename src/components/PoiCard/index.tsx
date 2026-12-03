@@ -2,7 +2,11 @@
 
 import { type FragmentOf, readFragment } from '@/lib/datocms/graphql';
 import { stripStega } from 'react-datocms/stega';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { ArrowRight, MapPin, Moon, Sun } from 'lucide-react';
+import { PlaceGlyph } from '@/components/PoiMap/core';
+import { localizedPath } from '@/i18n/paths';
+import type { Locale } from '@/i18n/config';
 import ResponsiveImage from '@/components/ResponsiveImage';
 import { PoiCardFragment } from './fragment';
 
@@ -95,56 +99,55 @@ const BOX: Record<string, string> = {
 };
 
 /**
- * POI card — a curated point of interest shown inside a mood's related content.
- * Top row: an "Acacia map for {category}" label (left) and the day/night indicator
- * (right, moon+sun with the active one lit + a label). Body: a framed thumbnail
- * beside the name, description and instagram handle. Only name + category are
- * guaranteed; thumbnail / instagram / description render only when present.
+ * POI card — a place the crew suggests, shown among a district's or mood's
+ * related content. A sky band on top tells the moment at a glance (golden for
+ * day, starry navy for night, the two blended for both) and carries the
+ * category with its CMS icon, the same glyph as on the Acacia Map. Below, the
+ * name and the description as the crew's note, signed; at the foot, the way to
+ * the Acacia Map. Only name + category are guaranteed; the thumbnail, the
+ * description and the Instagram handle render only when present.
  */
 export default function PoiCard({ data }: Props) {
   const t = useTranslations('poi');
+  const locale = useLocale() as Locale;
   const poi = readFragment(PoiCardFragment, data);
   const image = poi.featuredImage;
   const thumb = image?.responsiveImage;
   const focal = image?.focalPoint;
   const objectPosition = focal ? `${focal.x * 100}% ${focal.y * 100}%` : undefined;
-  // `category` is now a multi-link: a POI can sit in several categories. Join
-  // their names for the "Acacia map for …" label.
+  // `category` is a multi-link: a POI can sit in several categories. Their
+  // names are joined; the first one's icon stands for the place.
   const categoryNames = (poi.category ?? []).map((c) => c.name).filter(Boolean);
   const category = categoryNames.length > 0 ? categoryNames.join(', ') : undefined;
+  const icon = poi.category?.[0]?.icon ?? null;
   const moment = stripStega(poi.nightDay ?? 'anytime');
-
   const sunActive = moment === 'day' || moment === 'anytime';
   const moonActive = moment === 'night' || moment === 'anytime';
   const momentLabel =
     moment === 'day' ? t('dayTime') : moment === 'night' ? t('nightTime') : t('nightAndDay');
+  const mapHref = `/${locale}${localizedPath(locale, '/map')}`;
 
   return (
-    <article className={`rounded-card p-6 ${BOX[moment] ?? BOX.anytime}`}>
-      {/* Top row: map label (left) + day/night indicator (right) */}
-      <div className="mb-5 flex items-start justify-between gap-4">
-        {category && (
-          <span className="flex min-w-0 items-center gap-2 text-primary">
-            <PinIcon className="h-4 w-4 shrink-0" />
-            <span className="truncate font-body text-label font-medium uppercase tracking-[0.16em] underline underline-offset-4">
-              {t('mapFor', { category })}
-            </span>
+    <article className="overflow-hidden rounded-card bg-card shadow-sm ring-1 ring-border-light">
+      <div
+        className="poi-sky flex items-center justify-between gap-3 px-5 py-3"
+        data-moment={moment}
+      >
+        <span className="poi-sky-category flex min-w-0 items-center gap-2 font-body text-caption font-medium">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-white">
+            <PlaceGlyph icon={icon} size={14} />
           </span>
-        )}
-        <div className="shrink-0 text-right">
-          <div className="flex items-center justify-end gap-2">
-            <MoonIcon className={`h-5 w-5 ${moonActive ? 'text-dark' : 'text-dark/20'}`} />
-            <SunIcon className={`h-5 w-5 ${sunActive ? 'text-dark' : 'text-dark/20'}`} />
-          </div>
-          <p className="mt-1 font-body text-caption text-muted">{momentLabel}</p>
-        </div>
+          <span className="truncate">{category}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1.5 font-body text-caption font-medium">
+          {moonActive && <Moon size={15} strokeWidth={2} aria-hidden />}
+          {sunActive && <Sun size={15} strokeWidth={2} aria-hidden />}
+          {momentLabel}
+        </span>
       </div>
-
-      {/* Body: the thumbnail fills its column (object-cover on the focal point),
-          beside the name / description / instagram. */}
-      <div className="flex gap-5">
+      <div className="flex gap-5 p-5">
         {thumb && (
-          <div className="relative w-24 shrink-0 self-stretch overflow-hidden rounded-sm sm:w-28">
+          <div className="relative w-20 shrink-0 self-stretch overflow-hidden rounded-sm">
             <ResponsiveImage
               data={thumb}
               pictureStyle={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
@@ -157,16 +160,31 @@ export default function PoiCard({ data }: Props) {
             {poi.name}
           </h3>
           {poi.description && (
-            <p className="mt-3 font-body text-body-sm text-dark">{poi.description}</p>
-          )}
-          {poi.instagram && (
-            <p className="mt-4 flex items-center gap-1.5 font-body text-caption text-muted">
-              <InstagramIcon className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{poi.instagram}</span>
+            <p className="mt-3 border-l-2 border-gold-soft pl-3 font-body text-body-sm text-dark">
+              {poi.description}
             </p>
           )}
+          <p className="mt-3 font-heading text-body-sm italic text-primary">— {t('crewSign')}</p>
         </div>
       </div>
+      <a
+        href={mapHref}
+        className="group/map flex items-center justify-between gap-3 bg-surface-alt px-5 py-3 font-body text-caption font-medium text-primary"
+      >
+        <span className="flex items-center gap-2">
+          <MapPin size={15} strokeWidth={2} aria-hidden />
+          {t('openMap')}
+        </span>
+        <span className="flex items-center gap-3">
+          {poi.instagram && <span className="hidden text-muted sm:inline">{poi.instagram}</span>}
+          <ArrowRight
+            size={15}
+            strokeWidth={2}
+            aria-hidden
+            className="transition-transform group-hover/map:translate-x-1"
+          />
+        </span>
+      </a>
     </article>
   );
 }

@@ -204,9 +204,11 @@
   },
   "poi": {
     "dayTime": "Di giorno",
-    "mapFor": "Mappa Acacia per {category}",
     "nightAndDay": "Notte e giorno",
-    "nightTime": "Di notte"
+    "nightTime": "Di notte",
+    "crewPick": "Un consiglio della crew",
+    "openMap": "Vedi sulla Acacia Map",
+    "crewSign": "la crew Acacia"
   },
   "reviewSpotlight": {
     "cta": "Scopri",

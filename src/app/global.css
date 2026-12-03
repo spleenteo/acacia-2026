@@ -834,6 +834,36 @@ body.lightbox-open beddy-bar {
     }
   }
 
+  /* POI card sky band: the moment of the day as a sky. */
+  .poi-sky[data-moment='day'] {
+    background: linear-gradient(120deg, #ffe2b8 0%, var(--color-gold-soft) 100%);
+    color: var(--color-dark);
+  }
+  /* Stars kept to the middle, clear of the category and the moment label. */
+  .poi-sky[data-moment='night'] {
+    background:
+      radial-gradient(1.5px 1.5px at 42% 28%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 58% 22%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 52% 70%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 47% 50%, #fff 50%, transparent 51%),
+      linear-gradient(120deg, #1b1d4a 0%, var(--color-navy) 100%);
+    color: #fff;
+  }
+  .poi-sky[data-moment='anytime'] {
+    background: linear-gradient(
+      100deg,
+      #ffe2b8 0%,
+      var(--color-gold-soft) 38%,
+      #4b4e86 62%,
+      var(--color-navy) 100%
+    );
+    color: #fff;
+  }
+  /* Both: the category sits on the golden half, so it stays dark. */
+  .poi-sky[data-moment='anytime'] .poi-sky-category {
+    color: var(--color-dark);
+  }
+
   /* Gallery photos on district and mood pages: a print taped to the page. */
   .taped-photo {
     position: relative;
