@@ -87,7 +87,7 @@ export default function Hero({
           <h1
             className={[
               'hero-wonky font-heading font-semibold leading-[1.06] mb-6',
-              'text-[2.7rem] sm:text-[3.6rem] md:text-[var(--text-display)]',
+              'text-[2.7rem] sm:text-[3.6rem] md:text-display',
               // text-white when over an image, navy on the plain (imageless) hero
               hasImage ? 'text-white' : 'text-dark',
             ].join(' ')}
