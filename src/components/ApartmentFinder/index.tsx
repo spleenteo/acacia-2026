@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { ArrowDown, Minus, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { Minus, Plus, SlidersHorizontal, X } from 'lucide-react';
 
 /** One option of a checkbox facet: `key` is what goes in the URL. */
 export type FacetOption = { key: string; label: string };
@@ -34,8 +34,6 @@ type Props = {
   amenities: FacetOption[];
   /** The hosts' letter, set across the grid after the first few homes. */
   letter?: ReactNode;
-  /** The letter's element id: a link at the top of the list jumps to it. */
-  letterId?: string;
 };
 
 type ListFacet = 'district' | 'mood' | 'amenity';
@@ -119,14 +117,7 @@ const getServerSearch = () => '';
  * facets beside the grid (a bottom sheet on phones), with live counts and the
  * state kept in the URL so a filtered list can be shared.
  */
-export default function ApartmentFinder({
-  items,
-  districts,
-  moods,
-  amenities,
-  letter,
-  letterId,
-}: Props) {
+export default function ApartmentFinder({ items, districts, moods, amenities, letter }: Props) {
   const t = useTranslations('listing');
   // Read from the URL on the client, so a shared link never shows the full list.
   const search = useSyncExternalStore(subscribe, getSearch, getServerSearch);
@@ -265,27 +256,6 @@ export default function ApartmentFinder({
               >
                 {t('clearAll')}
               </button>
-            )}
-            {/* Above the fold: the way to the hosts' own words. */}
-            {letter && letterId && shown.length > 0 && (
-              <a
-                href={`#${letterId}`}
-                // Scroll in place: a bare #hash resolves against the page's
-                // rewritten (unlocalized) path and leaves the page.
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById(letterId)?.scrollIntoView({ block: 'start' });
-                }}
-                className="group ml-auto inline-flex items-center gap-1.5 font-body text-caption font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary"
-              >
-                {t('letterLink')}
-                <ArrowDown
-                  size={14}
-                  strokeWidth={2.25}
-                  aria-hidden
-                  className="transition-transform group-hover:translate-y-0.5"
-                />
-              </a>
             )}
           </div>
 

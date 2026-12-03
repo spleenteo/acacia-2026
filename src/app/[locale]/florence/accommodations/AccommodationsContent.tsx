@@ -16,8 +16,6 @@ import type { query } from './page';
 
 export type AccommodationsProps = { locale: Locale };
 
-/** Anchor of the hosts' letter, linked from the top of the list. */
-const LETTER_ID = 'acacia-letter';
 type AccommodationsData = ResultOf<typeof query>;
 
 /** Options ordered by how many homes carry them, most first. */
@@ -73,10 +71,7 @@ export default function AccommodationsContent({
 
   // The hosts' own words, read once the visitor is already among the homes.
   const letter = page?.description?.value ? (
-    <aside
-      id={LETTER_ID}
-      className="acacia-letter my-10 scroll-mt-24 rounded-card-lg bg-surface-warm px-8 py-12 sm:px-14 sm:py-16"
-    >
+    <aside className="acacia-letter my-10 rounded-card-lg bg-surface-warm px-8 py-12 sm:px-14 sm:py-16">
       {/* Postmark: the brand and the city around an italic A. */}
       <svg className="acacia-letter-stamp" viewBox="0 0 120 120" aria-hidden>
         <defs>
@@ -131,7 +126,6 @@ export default function AccommodationsContent({
           moods={moods}
           amenities={byCount(amenities)}
           letter={letter}
-          letterId={LETTER_ID}
         />
 
         {/* Beddy Booking Bar */}
