@@ -133,12 +133,25 @@
     "kicker": "Guestbook"
   },
   "home": {
-    "navApartments": "Apartments",
-    "navExperiences": "Experiences",
+    "navApartments": "Homes",
     "navHome": "Welcome",
     "navMoods": "Moods",
     "navReview": "Reviews",
-    "navStay": "Your stay"
+    "navDistricts": "Districts",
+    "navCrew": "The crew's Florence",
+    "navLetter": "From your hosts",
+    "homesPicked": "{count, plural, one {# home picked} other {# homes picked}}",
+    "homesHere": "{count, plural, one {# home} other {# homes}}",
+    "districtsTitle": "Where do you want to wake up?",
+    "districtsIntro": "Every part of Florence has its own pace. Pick the one that suits your trip.",
+    "allDistricts": "All districts",
+    "crewTitle": "The crew's Florence",
+    "crewIntro": "The places we go ourselves, by day and by night. All of them are on our map.",
+    "openMap": "Open the crew's map",
+    "allHomes": "See all our homes",
+    "letterTitle": "A note from your hosts",
+    "closingTitle": "Ready to pick your dates?",
+    "closingText": "Book direct and we take care of the rest."
   },
   "listing": {
     "allFilter": "All",
@@ -214,7 +227,8 @@
     "districts": "Districts",
     "language": "Language",
     "moods": "Moods",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "search": "Search the site"
   },
   "poi": {
     "dayTime": "Day time",
@@ -235,7 +249,7 @@
     "filterBy": "Filter by",
     "loading": "Searching…",
     "minChars": "Type at least 3 characters",
-    "placeholder": "…no AI here, keep it simple :)",
+    "placeholder": "Apartment name, district, FAQ…",
     "resultsFor": "{count} results for “{q}”",
     "title": "Search",
     "typeApartment": "Apartments",
@@ -276,5 +290,19 @@
   "slider": {
     "previous": "Previous",
     "next": "Next"
+  },
+  "chooser": {
+    "lead": "A trip for",
+    "guests": "{count, plural, one {# person} other {# people}}",
+    "guestsLabel": "How many of you",
+    "moodJoin": ", all about",
+    "anyMood": "any mood",
+    "moodLabel": "The mood of the trip",
+    "districtJoin": ", staying in",
+    "anyDistrict": "any district",
+    "districtLabel": "Where in Florence",
+    "submit": "Show me the homes",
+    "alreadyChosen": "Already chosen your home?",
+    "checkDates": "Check availability"
   }
 }

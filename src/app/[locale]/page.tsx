@@ -11,6 +11,9 @@ import { ApartmentCardFragment } from '@/components/ApartmentCard/fragment';
 import { MoodCardFragment } from '@/components/MoodCard';
 import { SectionHeaderFragment } from '@/components/SectionHeader';
 import { ButtonBlockFragment } from '@/components/Button';
+import { ResponsiveImageFragment } from '@/components/ResponsiveImage';
+import { DistrictCardFragment } from '@/components/DistrictCard/fragment';
+import { PoiCardFragment } from '@/components/PoiCard/fragment';
 import { ReviewSpotlightFragment } from '@/components/ReviewSpotlight/fragment';
 import RealtimeWrapper from '@/lib/datocms/realtime/RealtimeWrapper';
 import { getDraftRealtimeOptions } from '@/lib/datocms/realtime/getDraftRealtimeOptions';
@@ -62,6 +65,9 @@ export const query = graphql(
         moods {
           id
           ...MoodCardFragment
+          relatedContent {
+            __typename
+          }
         }
         highlightsHeader(locale: $locale) {
           ...SectionHeaderFragment
@@ -70,8 +76,48 @@ export const query = graphql(
           id
           ...ApartmentCardFragment
         }
+        # The first highlighted home, cut wide, is the hero's photo.
+        heroPhoto: highlightedApartments {
+          featuredImage {
+            responsiveImage(imgixParams: { w: 2400, h: 1500, fit: crop }) {
+              ...ResponsiveImageFragment
+            }
+          }
+        }
         stayText(locale: $locale, markdown: true)
         doText(locale: $locale, markdown: true)
+      }
+      # The chooser's choices: every published mood and district, with how
+      # many homes each one holds (moods link homes in relatedContent, the
+      # same source the apartments finder filters on).
+      allMoods(
+        locale: $locale
+        filter: { _status: { eq: published } }
+        orderBy: [position_ASC]
+        first: 100
+      ) {
+        id
+        name
+        slug
+        relatedContent {
+          __typename
+        }
+      }
+      allDistricts(locale: $locale, orderBy: [position_ASC], first: 100) {
+        ...DistrictCardFragment
+        _allReferencingApartmentsMeta {
+          count
+        }
+      }
+      # Three of the crew's places, with a photo, for "the crew's Florence".
+      crewPicks: allPois(
+        locale: $locale
+        first: 3
+        filter: { featuredImage: { exists: true } }
+        orderBy: [_updatedAt_DESC]
+      ) {
+        id
+        ...PoiCardFragment
       }
       # Recent reviews that have a linked apartment — a pool cached with the
       # page, deduped to one review per apartment in HomeContent, which picks one
@@ -91,6 +137,9 @@ export const query = graphql(
   [
     ApartmentCardFragment,
     MoodCardFragment,
+    ResponsiveImageFragment,
+    DistrictCardFragment,
+    PoiCardFragment,
     SectionHeaderFragment,
     ButtonBlockFragment,
     ReviewSpotlightFragment,

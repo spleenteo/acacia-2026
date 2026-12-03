@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import BestRate from '@/components/BestRate';
-import { Calendar } from 'lucide-react';
+import { Calendar, Search } from 'lucide-react';
+import { localizedPath } from '@/i18n/paths';
 import { useTranslations } from 'next-intl';
 import { useHeaderOverDark } from '@/components/HeaderTheme';
 import { useBooking } from '@/components/BookingModal';
@@ -172,6 +173,21 @@ export default function SiteHeader({ locale, navItems }: Props) {
                 grid, which is lg:grid-cols-[1fr_auto_1fr] and would wrap. The
                 bar sits above the mobile overlay, so a click here has to close
                 it — hence onNavigate. */}
+            {/* Site search: a plain, honest way in for guests who look for
+                something specific (an apartment, a FAQ), not a front door. */}
+            <Link
+              href={`/${locale}${localizedPath(locale, '/search')}`}
+              aria-label={t('search')}
+              title={t('search')}
+              onClick={() => setMenuOpen(false)}
+              className={[
+                'grid h-9 w-9 place-items-center rounded-full transition-colors duration-300',
+                onLight ? 'text-dark hover:bg-dark/5' : 'text-white hover:bg-white/10',
+              ].join(' ')}
+            >
+              <Search aria-hidden className="size-5" strokeWidth={1.75} />
+            </Link>
+
             <LocaleSwitcher
               locale={locale}
               variant="header"
