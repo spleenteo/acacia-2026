@@ -858,6 +858,17 @@ body.lightbox-open beddy-bar {
     color: #c26a00;
   }
 
+  /* Home hero photo: a slanted bottom edge on phones, a slanted right edge
+     from lg, where it sits beside the sand panel. */
+  .home-hero-photo {
+    clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%);
+  }
+  @media (min-width: 1024px) {
+    .home-hero-photo {
+      clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+    }
+  }
+
   /* Home chooser: each blank is as wide as the word it holds. */
   .chooser-blank {
     field-sizing: content;

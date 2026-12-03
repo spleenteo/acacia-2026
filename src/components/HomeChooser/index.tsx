@@ -49,7 +49,7 @@ export default function HomeChooser({ locale, moods, districts }: Props) {
         id={`${id}-${name}`}
         name={name}
         defaultValue={defaultValue}
-        className="chooser-blank cursor-pointer appearance-none border-b-2 border-gold-soft bg-transparent pr-7 font-heading italic text-white outline-none transition-colors hover:border-white focus-visible:border-white"
+        className="chooser-blank cursor-pointer appearance-none border-b-2 border-primary/35 bg-transparent pr-7 font-heading italic text-primary outline-none transition-colors hover:border-primary focus-visible:border-primary"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value} className="font-body not-italic text-dark">
@@ -61,14 +61,14 @@ export default function HomeChooser({ locale, moods, districts }: Props) {
         aria-hidden
         size={20}
         strokeWidth={2}
-        className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-gold-soft"
+        className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-primary"
       />
     </span>
   );
 
   return (
-    <form action={action} method="get" className="mx-auto max-w-4xl">
-      <p className="font-heading text-[1.6rem] leading-[1.7] text-white/90 sm:text-h2 sm:leading-[1.6]">
+    <form action={action} method="get">
+      <p className="font-heading text-[1.55rem] leading-[1.75] text-dark sm:text-[1.9rem] sm:leading-[1.7]">
         {t('lead')}{' '}
         {blank(
           'guests',
@@ -89,10 +89,10 @@ export default function HomeChooser({ locale, moods, districts }: Props) {
         .
       </p>
 
-      <div className="mt-10 flex flex-col items-center gap-5">
+      <div className="mt-10 flex flex-col items-start gap-5">
         <button
           type="submit"
-          className="group inline-flex cursor-pointer items-center gap-2.5 rounded-pill bg-white px-7 py-3.5 font-body text-body font-medium text-primary transition-colors hover:bg-surface-warm"
+          className="group inline-flex cursor-pointer items-center gap-2.5 rounded-pill bg-primary px-7 py-3.5 font-body text-body font-medium text-white transition-colors hover:bg-primary-hover"
         >
           {t('submit')}
           <ArrowRight
@@ -102,14 +102,14 @@ export default function HomeChooser({ locale, moods, districts }: Props) {
             className="transition-transform group-hover:translate-x-0.5"
           />
         </button>
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-body text-body-sm text-white/80">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-body text-body-sm text-muted">
           <span>
             {t('alreadyChosen')}{' '}
-            <ScrollToBooking className="cursor-pointer font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+            <ScrollToBooking className="cursor-pointer font-medium text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary">
               {t('checkDates')}
             </ScrollToBooking>
           </span>
-          <BestRate on="dark" />
+          <BestRate />
         </div>
       </div>
     </form>

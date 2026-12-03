@@ -12,7 +12,7 @@ import DistrictCard from '@/components/DistrictCard';
 import PoiCard from '@/components/PoiCard';
 import SectionHeader from '@/components/SectionHeader';
 import HtmlContent from '@/components/HtmlContent';
-import Hero from '@/components/Hero';
+import HomeHero from '@/components/HomeHero';
 import HomeChooser from '@/components/HomeChooser';
 import CardSlider from '@/components/CardSlider';
 import ScrollToBooking from '@/components/ScrollToBooking';
@@ -114,15 +114,14 @@ export default function HomeContent({ locale, data }: HomeProps & { data: HomeDa
       <SectionDock items={dockItems} />
 
       <div id="home-top">
-        <Hero
+        <HomeHero
           title={homePage?.title ?? ''}
           subtitle={homePage?.subtitle}
           image={heroImage}
-          locale={locale}
           priority
         >
           <HomeChooser locale={locale} moods={chooserMoods} districts={chooserDistricts} />
-        </Hero>
+        </HomeHero>
       </div>
 
       {spotlightReview && (
