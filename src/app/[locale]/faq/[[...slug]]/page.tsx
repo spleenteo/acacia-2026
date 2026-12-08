@@ -25,6 +25,7 @@ import RealtimeWrapper from '@/lib/datocms/realtime/RealtimeWrapper';
 import { getDraftRealtimeOptions } from '@/lib/datocms/realtime/getDraftRealtimeOptions';
 import { SetAlternateLocalePaths } from '@/components/LocaleSwitcher/AlternateLocaleContext';
 import FaqIndexContent from './FaqIndexContent';
+import InvalidRecordNotice from '@/components/InvalidRecordNotice';
 import FaqNodeContent from './FaqNodeContent';
 
 type Params = { locale: string; slug?: string[] };
@@ -48,6 +49,7 @@ export const nodeQuery = graphql(
     query FaqNodeQuery($locale: SiteLocale!, $id: ItemId!) {
       faq(locale: $locale, filter: { id: { eq: $id } }) {
         id
+        _isValid
         question(locale: $locale)
         shortAnswer {
           ...FaqShortAnswer
@@ -213,6 +215,7 @@ export default async function FaqPage({ params }: { params: Promise<Params> }) {
   return (
     <>
       <SetAlternateLocalePaths paths={altPaths} />
+      {includeDrafts && <InvalidRecordNotice isValid={nodeData.faq._isValid} />}
       {includeDrafts ? (
         <RealtimeWrapper
           contentComponent={FaqNodeContent}

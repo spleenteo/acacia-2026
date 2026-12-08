@@ -1,5 +1,7 @@
 import { executeQuery as libExecuteQuery } from '@datocms/cda-client';
 import type { TadaDocumentNode } from 'gql.tada';
+import { notFound } from 'next/navigation';
+import { isValidLocale } from '@/i18n/config';
 
 export const cacheTag = 'datocms';
 
@@ -13,15 +15,31 @@ export const cacheTag = 'datocms';
  * across deployments — new deploys alone won't invalidate cached data. If you
  * need fresh data after deploy, trigger the webhook or purge the cache manually.
  *
- * @see src/app/api/invalidate-cache/route.tsx for webhook-based cache invalidation
+ * @see src/app/api/invalidate-cache/route.ts for webhook-based cache invalidation (immediate expiry)
  */
 export async function executeQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
   options?: ExecuteQueryOptions<Variables>,
 ) {
+  /*
+   * Any path the filesystem doesn't serve lands in `[locale]` (e.g. a browser
+   * asking for /favicon.png), and its first segment becomes `locale`. Answer
+   * 404 here, before calling the CDA, which would otherwise reject the query
+   * ("Variable $locale of type SiteLocale! was provided invalid value") and
+   * turn the request into a 500.
+   */
+  const locale = (options?.variables as { locale?: unknown } | undefined)?.locale;
+  if (locale !== undefined && !isValidLocale(String(locale))) notFound();
+
   const result = await libExecuteQuery(query, {
     variables: options?.variables,
-    excludeInvalid: true,
+    /*
+     * Published content never includes invalid records. Drafts do, so an editor
+     * previewing a record that fails validation (e.g. an oversized image) sees
+     * it with an <InvalidRecordNotice> instead of a bare 404. Required fields
+     * typed non-null by gql.tada can be null in that case: Draft Mode only.
+     */
+    excludeInvalid: !options?.includeDrafts,
     includeDrafts: options?.includeDrafts,
     environment: process.env.DATOCMS_ENVIRONMENT || undefined,
     token: options?.includeDrafts

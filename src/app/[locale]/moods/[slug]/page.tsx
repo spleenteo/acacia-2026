@@ -23,6 +23,7 @@ import { faqHrefMap } from '@/lib/faq/faqTree';
 import RealtimeWrapper from '@/lib/datocms/realtime/RealtimeWrapper';
 import { getDraftRealtimeOptions } from '@/lib/datocms/realtime/getDraftRealtimeOptions';
 import { SetAlternateLocalePaths } from '@/components/LocaleSwitcher/AlternateLocaleContext';
+import InvalidRecordNotice from '@/components/InvalidRecordNotice';
 import MoodDetailContent, { type MoodDetailProps } from './MoodDetailContent';
 
 const metaQuery = graphql(
@@ -70,6 +71,7 @@ export const query = graphql(
     query MoodDetailQuery($locale: SiteLocale!, $slug: String!) {
       mood(locale: $locale, filter: { slug: { eq: $slug } }) {
         id
+        _isValid
         name(locale: $locale)
         slug(locale: $locale)
         _allSlugLocales {
@@ -79,6 +81,20 @@ export const query = graphql(
         claim(locale: $locale)
         description(locale: $locale) {
           value
+          # The field accepts itemLinks to districts. Every linked record
+          # exposes its id via RecordInterface, so the renderer always finds the
+          # target, even for a model this query doesn't spell out.
+          links {
+            __typename
+            ... on RecordInterface {
+              id
+            }
+            ... on DistrictRecord {
+              id
+              slug
+              name
+            }
+          }
         }
         image {
           responsiveImage(imgixParams: { w: 2000, h: 1200, fit: crop }) {
@@ -193,6 +209,7 @@ export default async function MoodDetailPage({
     <>
       <JsonLd data={breadcrumbJsonLd} />
       <SetAlternateLocalePaths paths={altPaths} />
+      {isDraftModeEnabled && <InvalidRecordNotice isValid={data.mood._isValid} />}
       {isDraftModeEnabled ? (
         <RealtimeWrapper
           contentComponent={MoodDetailContent}

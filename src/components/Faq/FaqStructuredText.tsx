@@ -1,5 +1,4 @@
-import { type ComponentProps } from 'react';
-import { StructuredText } from 'react-datocms/structured-text';
+import SafeStructuredText from '@/components/StructuredTextContent/SafeStructuredText';
 import { type Locale } from '@/i18n/config';
 import { makeStructuredTextBlockRenderer } from '@/components/StructuredText/StructuredTextBlocks';
 
@@ -48,10 +47,8 @@ export default function FaqStructuredText({
 
   return (
     <div className={`prose prose-acacia ${className}`}>
-      <StructuredText
-        // gql.tada masks the union blocks (id lives inside each block fragment),
-        // so cast to the renderer's data type — runtime data carries the ids.
-        data={data as unknown as ComponentProps<typeof StructuredText>['data']}
+      <SafeStructuredText
+        data={data}
         renderBlock={makeStructuredTextBlockRenderer(locale, faqHrefById)}
         renderLinkToRecord={({ record, children, transformedMeta }) => {
           const href = hrefFor(record as unknown as LinkedRecord, faqHrefById);

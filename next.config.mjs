@@ -12,6 +12,14 @@ const nextConfig = {
   // (apartments, districts, moods, FAQ, blog→magazine) already resolves to 200.
   async redirects() {
     return [
+      // Renamed record slugs: old URL → current one. Add a line whenever an
+      // editor changes the slug of a published page.
+      {
+        source: '/it/moods/natale-2018-a-firenze',
+        destination: '/it/moods/natale-a-firenze',
+        // 301, not `permanent: true` (which Next sends as 308).
+        statusCode: 301,
+      },
       // Services — no equivalent section on the new site → locale home.
       { source: '/it/firenze/servizi/:path*', destination: '/it', permanent: true },
       { source: '/en/florence/services/:path*', destination: '/en', permanent: true },

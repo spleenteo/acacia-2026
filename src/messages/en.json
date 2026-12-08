@@ -92,6 +92,8 @@
     "disable": "Disable Draft Mode",
     "enable": "Enable Draft Mode",
     "error": "Could not complete the operation!",
+    "invalidRecordBody": "It fails its model validations, so DatoCMS won't publish it. You are previewing the draft as it is: fix the errors in the editor before publishing.",
+    "invalidRecordTitle": "This record isn't valid",
     "tokenPrompt": "To enter Draft Mode, you need to insert the SECRET_API_TOKEN:",
     "tooltipDisable": "Return to viewing published content",
     "tooltipEnable": "Preview unpublished changes from DatoCMS"

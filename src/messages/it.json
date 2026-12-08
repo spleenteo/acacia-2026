@@ -92,6 +92,8 @@
     "disable": "Disattiva Draft Mode",
     "enable": "Attiva Draft Mode",
     "error": "Impossibile completare l'operazione!",
+    "invalidRecordBody": "Non rispetta le validazioni del modello, quindi DatoCMS non lo pubblicherà. Stai vedendo la bozza così com'è: correggi gli errori nell'editor prima di pubblicare.",
+    "invalidRecordTitle": "Questo record non è valido",
     "tokenPrompt": "Per entrare in Draft Mode, inserisci il SECRET_API_TOKEN:",
     "tooltipDisable": "Torna a vedere il contenuto pubblicato",
     "tooltipEnable": "Anteprima delle modifiche non pubblicate da DatoCMS"

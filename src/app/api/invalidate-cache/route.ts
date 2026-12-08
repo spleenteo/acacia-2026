@@ -34,7 +34,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return invalidRequestResponse('Invalid token', 401);
     }
 
-    revalidateTag(cacheTag, 'default');
+    /*
+     * `{ expire: 0 }`: the tagged entries expire now, so the next visit
+     * re-fetches from DatoCMS and renders fresh, instead of being served the
+     * old copy while a background revalidation runs (stale-while-revalidate,
+     * what a profile like 'default' or 'max' does). With SWR a background
+     * render that fails leaves the stale copy in place indefinitely: on
+     * 8 Dec 2026 a broken mood page stayed STALE for hours after the fix was
+     * published. The cost is one blocking render per page after a publish.
+     * Next 16 documents this form for webhooks, where `updateTag` (Server
+     * Actions only) isn't available.
+     */
+    revalidateTag(cacheTag, { expire: 0 });
 
     return successfulResponse();
   } catch (error) {

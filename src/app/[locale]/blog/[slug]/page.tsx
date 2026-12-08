@@ -25,6 +25,7 @@ import {
 import { faqHrefMap } from '@/lib/faq/faqTree';
 import RealtimeWrapper from '@/lib/datocms/realtime/RealtimeWrapper';
 import { getDraftRealtimeOptions } from '@/lib/datocms/realtime/getDraftRealtimeOptions';
+import InvalidRecordNotice from '@/components/InvalidRecordNotice';
 import BlogPostContent, { type BlogPostProps } from './BlogPostContent';
 
 // Magazine posts are localized per-locale (content + slug). Every query is
@@ -76,6 +77,7 @@ export const query = graphql(
     query BlogPostQuery($locale: SiteLocale!, $slug: String!) {
       post(locale: $locale, filter: { slug: { eq: $slug } }) {
         id
+        _isValid
         title
         slug
         _allSlugLocales {
@@ -132,6 +134,11 @@ export const query = graphql(
               id
               slug
               name
+            }
+            # FAQ URLs come from the tree (see faqHrefMap below), not the slug.
+            ... on FaqRecord {
+              id
+              question
             }
           }
         }
@@ -216,14 +223,16 @@ export default async function BlogPostPage({
     name: stripStega(data.post.title ?? ''),
   });
 
-  // Resolve hierarchical URLs for any FAQ embedded via a `cta_faq` block.
-  const faqHrefById = await faqHrefMap(
-    locale as Locale,
-    isDraftModeEnabled,
-    (data.post.content?.blocks ?? []).flatMap((b) =>
+  // Resolve hierarchical URLs for any FAQ embedded via a `cta_faq` block or
+  // linked from the body text.
+  const faqHrefById = await faqHrefMap(locale as Locale, isDraftModeEnabled, [
+    ...(data.post.content?.blocks ?? []).flatMap((b) =>
       b.__typename === 'CtaFaqBlockRecord' && b.faq ? [b.faq.id] : [],
     ),
-  );
+    ...(data.post.content?.links ?? []).flatMap((l) =>
+      l.__typename === 'FaqRecord' ? [l.id] : [],
+    ),
+  ]);
 
   const resolvedProps: BlogPostProps = { locale: locale as Locale, faqHrefById };
 
@@ -237,6 +246,7 @@ export default async function BlogPostPage({
         <JsonLd data={blogPostingLd} />
         <JsonLd data={breadcrumbLd} />
         <SetAlternateLocalePaths paths={altPaths} />
+        <InvalidRecordNotice isValid={data.post._isValid} />
         <RealtimeWrapper
           contentComponent={BlogPostContent}
           resolvedProps={resolvedProps}
