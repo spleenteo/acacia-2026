@@ -133,6 +133,11 @@ export const query = graphql(
               slug
               name
             }
+            # FAQ URLs come from the tree (see faqHrefMap below), not the slug.
+            ... on FaqRecord {
+              id
+              question
+            }
           }
         }
       }
@@ -216,14 +221,16 @@ export default async function BlogPostPage({
     name: stripStega(data.post.title ?? ''),
   });
 
-  // Resolve hierarchical URLs for any FAQ embedded via a `cta_faq` block.
-  const faqHrefById = await faqHrefMap(
-    locale as Locale,
-    isDraftModeEnabled,
-    (data.post.content?.blocks ?? []).flatMap((b) =>
+  // Resolve hierarchical URLs for any FAQ embedded via a `cta_faq` block or
+  // linked from the body text.
+  const faqHrefById = await faqHrefMap(locale as Locale, isDraftModeEnabled, [
+    ...(data.post.content?.blocks ?? []).flatMap((b) =>
       b.__typename === 'CtaFaqBlockRecord' && b.faq ? [b.faq.id] : [],
     ),
-  );
+    ...(data.post.content?.links ?? []).flatMap((l) =>
+      l.__typename === 'FaqRecord' ? [l.id] : [],
+    ),
+  ]);
 
   const resolvedProps: BlogPostProps = { locale: locale as Locale, faqHrefById };
 

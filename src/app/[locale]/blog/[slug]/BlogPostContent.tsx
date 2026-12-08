@@ -19,9 +19,14 @@ type BlogPostData = ResultOf<typeof query>;
 type LinkedRecord =
   | { __typename: 'ApartmentRecord'; id: string; slug: string; name: string }
   | { __typename: 'DistrictRecord'; id: string; slug: string; name: string }
-  | { __typename: 'MoodRecord'; id: string; slug: string; name: string };
+  | { __typename: 'MoodRecord'; id: string; slug: string; name: string }
+  | { __typename: 'FaqRecord'; id: string; question: string };
 
-function hrefFor(record: LinkedRecord, locale: Locale): string {
+function hrefFor(
+  record: LinkedRecord,
+  locale: Locale,
+  faqHrefById: Record<string, string>,
+): string {
   switch (record.__typename) {
     case 'ApartmentRecord':
       return modelPath('apartment', record.slug, locale) ?? '#';
@@ -29,13 +34,15 @@ function hrefFor(record: LinkedRecord, locale: Locale): string {
       return modelPath('district', record.slug, locale) ?? '#';
     case 'MoodRecord':
       return modelPath('mood', record.slug, locale) ?? '#';
+    case 'FaqRecord':
+      return faqHrefById[record.id] ?? '#';
     default:
       return '#';
   }
 }
 
 function labelFor(record: LinkedRecord): string {
-  return record.name;
+  return record.__typename === 'FaqRecord' ? record.question : record.name;
 }
 
 export default function BlogPostContent({
@@ -73,7 +80,7 @@ export default function BlogPostContent({
                 data={post.content}
                 renderBlock={makeStructuredTextBlockRenderer(locale, faqHrefById)}
                 renderLinkToRecord={({ record, children, transformedMeta }) => {
-                  const href = hrefFor(record as unknown as LinkedRecord, locale);
+                  const href = hrefFor(record as unknown as LinkedRecord, locale, faqHrefById);
                   if (href === '#') return <>{children}</>;
                   return (
                     <a {...transformedMeta} href={href}>
@@ -85,7 +92,7 @@ export default function BlogPostContent({
                   const r = record as unknown as LinkedRecord;
                   const label = labelFor(r);
                   if (!label) return null;
-                  const href = hrefFor(r, locale);
+                  const href = hrefFor(r, locale, faqHrefById);
                   return href === '#' ? <span>{label}</span> : <a href={href}>{label}</a>;
                 }}
               />
