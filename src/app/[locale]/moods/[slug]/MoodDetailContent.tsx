@@ -5,7 +5,7 @@ import { type Locale } from '@/i18n/config';
 import { useTranslations } from 'next-intl';
 import { stripStega } from 'react-datocms/stega';
 import { ArrowDown, ArrowRight } from 'lucide-react';
-import { localizedPath } from '@/i18n/paths';
+import { localizedPath, modelPath } from '@/i18n/paths';
 import EditorialHero from '@/components/EditorialHero';
 import StructuredTextContent from '@/components/StructuredTextContent';
 import ApartmentCard from '@/components/ApartmentCard';
@@ -52,6 +52,20 @@ function jumpTo(id: string) {
 }
 
 type Item = { id: string; node: ReactNode };
+
+/** A record linked from the mood description (the field allows districts). */
+type LinkedRecord = { __typename: string; id: string; slug?: string };
+
+/** Public URL of a record linked from the description, or null when the model
+ *  has no page here (the link then renders as plain text). */
+function linkedRecordHref(record: LinkedRecord, locale: Locale): string | null {
+  switch (record.__typename) {
+    case 'DistrictRecord':
+      return record.slug ? modelPath('district', record.slug, locale) : null;
+    default:
+      return null;
+  }
+}
 
 /**
  * Mood page: the district page's spine (feel it, stay in it, what we love),
@@ -186,6 +200,15 @@ export default function MoodDetailContent({
                   <StructuredTextContent
                     data={mood.description}
                     className="mood-feeling font-body text-body text-dark"
+                    renderLinkToRecord={({ record, children, transformedMeta }) => {
+                      const href = linkedRecordHref(record as unknown as LinkedRecord, locale);
+                      if (!href) return <>{children}</>;
+                      return (
+                        <a {...transformedMeta} href={href}>
+                          {children}
+                        </a>
+                      );
+                    }}
                   />
                 ) : null}
 

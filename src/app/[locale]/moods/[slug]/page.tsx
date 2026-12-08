@@ -79,6 +79,20 @@ export const query = graphql(
         claim(locale: $locale)
         description(locale: $locale) {
           value
+          # The field accepts itemLinks to districts. Every linked record
+          # exposes its id via RecordInterface, so the renderer always finds the
+          # target, even for a model this query doesn't spell out.
+          links {
+            __typename
+            ... on RecordInterface {
+              id
+            }
+            ... on DistrictRecord {
+              id
+              slug
+              name
+            }
+          }
         }
         image {
           responsiveImage(imgixParams: { w: 2000, h: 1200, fit: crop }) {
