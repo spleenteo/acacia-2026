@@ -944,6 +944,20 @@ body.lightbox-open beddy-bar {
     mask-composite: add;
     opacity: 0.9;
   }
+  /* Caption under a taped photo: centered like a print label, sentence case
+     and balanced lines so a full sentence stays short and readable. */
+  .taped-photo-caption {
+    margin-top: 0.875rem;
+    margin-inline: auto;
+    max-width: 30ch;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: color-mix(in oklab, var(--color-dark) 78%, transparent);
+    text-wrap: balance;
+  }
 
   /* The hosts' letter in the apartments list: a sheet laid slightly askew,
      airmail edge on top, an Acacia postmark in the corner. */

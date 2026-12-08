@@ -18,7 +18,7 @@ type Props = {
 /**
  * A gallery image as a printed photo taped to the page: no frame, a soft
  * shadow, a strip of gold tape across the top, a subtle alternating tilt that
- * straightens and lifts on hover, and a small uppercase caption underneath.
+ * straightens and lifts on hover, and a small centered caption underneath, like a print label.
  * Shared by the district and mood detail pages so the two stay in sync.
  */
 export default function PolaroidImageCard({ data, caption, index, label, onClick }: Props) {
@@ -39,11 +39,7 @@ export default function PolaroidImageCard({ data, caption, index, label, onClick
             <ResponsiveImage data={data} />
           </div>
         </div>
-        {caption && (
-          <p className="mt-3 font-body text-label uppercase tracking-[0.18em] text-muted">
-            {caption}
-          </p>
-        )}
+        {caption && <p className="taped-photo-caption">{caption}</p>}
       </div>
     </button>
   );
