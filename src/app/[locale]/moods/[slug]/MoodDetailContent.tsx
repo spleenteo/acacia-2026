@@ -262,8 +262,8 @@ export default function MoodDetailContent({
                     {t('stayIntro', { count: homes.length })}
                   </p>
                 </div>
-                <div className="flex flex-col items-start gap-2 sm:items-end">
-                  <ScrollToBooking className="cursor-pointer rounded-pill bg-primary px-6 py-3 font-body text-body-sm font-medium text-white transition-colors hover:bg-primary-hover">
+                <div className="flex flex-col items-center gap-2.5">
+                  <ScrollToBooking className="cursor-pointer rounded-pill bg-primary px-8 py-3 font-body text-body-sm font-medium text-white transition-colors hover:bg-primary-hover">
                     {tApartment('book')}
                   </ScrollToBooking>
                   <BestRate />
