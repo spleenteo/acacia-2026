@@ -13,7 +13,7 @@ export const cacheTag = 'datocms';
  * across deployments — new deploys alone won't invalidate cached data. If you
  * need fresh data after deploy, trigger the webhook or purge the cache manually.
  *
- * @see src/app/api/invalidate-cache/route.tsx for webhook-based cache invalidation
+ * @see src/app/api/invalidate-cache/route.ts for webhook-based cache invalidation (immediate expiry)
  */
 export async function executeQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
