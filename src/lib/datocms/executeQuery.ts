@@ -1,5 +1,7 @@
 import { executeQuery as libExecuteQuery } from '@datocms/cda-client';
 import type { TadaDocumentNode } from 'gql.tada';
+import { notFound } from 'next/navigation';
+import { isValidLocale } from '@/i18n/config';
 
 export const cacheTag = 'datocms';
 
@@ -19,6 +21,16 @@ export async function executeQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
   options?: ExecuteQueryOptions<Variables>,
 ) {
+  /*
+   * Any path the filesystem doesn't serve lands in `[locale]` (e.g. a browser
+   * asking for /favicon.png), and its first segment becomes `locale`. Answer
+   * 404 here, before calling the CDA, which would otherwise reject the query
+   * ("Variable $locale of type SiteLocale! was provided invalid value") and
+   * turn the request into a 500.
+   */
+  const locale = (options?.variables as { locale?: unknown } | undefined)?.locale;
+  if (locale !== undefined && !isValidLocale(String(locale))) notFound();
+
   const result = await libExecuteQuery(query, {
     variables: options?.variables,
     /*
