@@ -1,5 +1,6 @@
-import { StructuredText } from 'react-datocms/structured-text';
+import type { StructuredText } from 'react-datocms/structured-text';
 import type { ComponentProps } from 'react';
+import SafeStructuredText from './SafeStructuredText';
 
 type StructuredTextProps = ComponentProps<typeof StructuredText>;
 
@@ -17,7 +18,8 @@ type Props = {
  * Renders a DatoCMS Structured Text field via react-datocms. Mirrors the
  * `prose prose-acacia` wrapper used by `HtmlContent`, so editorial copy keeps
  * the same typographic rhythm whether it comes from a legacy markdown field or
- * the new structured-text field.
+ * the new structured-text field. Renders through `SafeStructuredText`, so links
+ * or blocks without a renderer degrade to text instead of breaking the page.
  */
 export default function StructuredTextContent({
   data,
@@ -30,10 +32,8 @@ export default function StructuredTextContent({
 
   return (
     <div className={`prose prose-acacia ${className ?? ''}`}>
-      {/* gql.tada types `value` as `unknown` (a JsonField scalar); at runtime it
-          is a valid DAST document, so it's handed to react-datocms as-is. */}
-      <StructuredText
-        data={data as StructuredTextProps['data']}
+      <SafeStructuredText
+        data={data}
         renderLinkToRecord={renderLinkToRecord}
         renderInlineRecord={renderInlineRecord}
         renderBlock={renderBlock}

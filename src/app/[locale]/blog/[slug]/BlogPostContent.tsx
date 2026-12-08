@@ -1,7 +1,6 @@
 'use client';
 
-import { type ComponentProps } from 'react';
-import { StructuredText } from 'react-datocms/structured-text';
+import SafeStructuredText from '@/components/StructuredTextContent/SafeStructuredText';
 import { type Locale } from '@/i18n/config';
 import { modelPath } from '@/i18n/paths';
 import EditorialHero from '@/components/EditorialHero';
@@ -70,11 +69,8 @@ export default function BlogPostContent({
 
           {post.content?.value ? (
             <div className="prose prose-acacia font-body text-body-lg">
-              <StructuredText
-                // gql.tada masks the union blocks (ids live inside each block
-                // fragment), so cast to the renderer's data type — runtime data
-                // carries the ids.
-                data={post.content as unknown as ComponentProps<typeof StructuredText>['data']}
+              <SafeStructuredText
+                data={post.content}
                 renderBlock={makeStructuredTextBlockRenderer(locale, faqHrefById)}
                 renderLinkToRecord={({ record, children, transformedMeta }) => {
                   const href = hrefFor(record as unknown as LinkedRecord, locale);
