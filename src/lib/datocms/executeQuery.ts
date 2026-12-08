@@ -21,7 +21,13 @@ export async function executeQuery<Result, Variables>(
 ) {
   const result = await libExecuteQuery(query, {
     variables: options?.variables,
-    excludeInvalid: true,
+    /*
+     * Published content never includes invalid records. Drafts do, so an editor
+     * previewing a record that fails validation (e.g. an oversized image) sees
+     * it with an <InvalidRecordNotice> instead of a bare 404. Required fields
+     * typed non-null by gql.tada can be null in that case: Draft Mode only.
+     */
+    excludeInvalid: !options?.includeDrafts,
     includeDrafts: options?.includeDrafts,
     environment: process.env.DATOCMS_ENVIRONMENT || undefined,
     token: options?.includeDrafts

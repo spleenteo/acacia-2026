@@ -26,6 +26,7 @@ import { PoiCardFragment } from '@/components/PoiCard/fragment';
 import { EssentialFragment } from '@/components/EssentialsList';
 import RealtimeWrapper from '@/lib/datocms/realtime/RealtimeWrapper';
 import { getDraftRealtimeOptions } from '@/lib/datocms/realtime/getDraftRealtimeOptions';
+import InvalidRecordNotice from '@/components/InvalidRecordNotice';
 import ApartmentDetailContent, { type ApartmentDetailProps } from './ApartmentDetailContent';
 
 const metaQuery = graphql(
@@ -64,6 +65,7 @@ export const query = graphql(
     query ApartmentDetailQuery($locale: SiteLocale!, $slug: String!) {
       apartment(locale: $locale, filter: { slug: { eq: $slug } }) {
         id
+        _isValid
         name
         slug
         claim(locale: $locale)
@@ -407,6 +409,7 @@ export default async function ApartmentDetailPage({
       <>
         <JsonLd data={apartmentJsonLd} />
         <JsonLd data={breadcrumbJsonLd} />
+        <InvalidRecordNotice isValid={data.apartment?._isValid} />
         <RealtimeWrapper
           contentComponent={ApartmentDetailContent}
           resolvedProps={resolvedProps}

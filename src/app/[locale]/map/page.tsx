@@ -101,7 +101,7 @@ export default async function MapPage({ params }: { params: Promise<{ locale: st
         variables={variables}
         initialData={data}
         includeDrafts={isDraftModeEnabled}
-        excludeInvalid={true}
+        excludeInvalid={false}
         contentLink="v1"
         baseEditingUrl={`${process.env.DATOCMS_BASE_EDITING_URL}${process.env.DATOCMS_ENVIRONMENT ? `/environments/${process.env.DATOCMS_ENVIRONMENT}` : ''}`}
         environment={process.env.DATOCMS_ENVIRONMENT || undefined}

@@ -19,6 +19,7 @@ import { DistrictCardFragment } from '@/components/DistrictCard/fragment';
 import { PoiCardFragment } from '@/components/PoiCard/fragment';
 import RealtimeWrapper from '@/lib/datocms/realtime/RealtimeWrapper';
 import { getDraftRealtimeOptions } from '@/lib/datocms/realtime/getDraftRealtimeOptions';
+import InvalidRecordNotice from '@/components/InvalidRecordNotice';
 import DistrictDetailContent, { type DistrictDetailProps } from './DistrictDetailContent';
 
 const metaQuery = graphql(
@@ -57,6 +58,7 @@ export const query = graphql(
     query DistrictDetailQuery($locale: SiteLocale!, $slug: String!) {
       district(locale: $locale, filter: { slug: { eq: $slug } }) {
         id
+        _isValid
         name
         slug
         abstract(locale: $locale, markdown: true)
@@ -185,6 +187,7 @@ export default async function DistrictDetailPage({
     return (
       <>
         <JsonLd data={breadcrumbJsonLd} />
+        <InvalidRecordNotice isValid={data.district._isValid} />
         <RealtimeWrapper
           contentComponent={DistrictDetailContent}
           resolvedProps={resolvedProps}

@@ -25,6 +25,7 @@ import {
 import { faqHrefMap } from '@/lib/faq/faqTree';
 import RealtimeWrapper from '@/lib/datocms/realtime/RealtimeWrapper';
 import { getDraftRealtimeOptions } from '@/lib/datocms/realtime/getDraftRealtimeOptions';
+import InvalidRecordNotice from '@/components/InvalidRecordNotice';
 import BlogPostContent, { type BlogPostProps } from './BlogPostContent';
 
 // Magazine posts are localized per-locale (content + slug). Every query is
@@ -76,6 +77,7 @@ export const query = graphql(
     query BlogPostQuery($locale: SiteLocale!, $slug: String!) {
       post(locale: $locale, filter: { slug: { eq: $slug } }) {
         id
+        _isValid
         title
         slug
         _allSlugLocales {
@@ -244,6 +246,7 @@ export default async function BlogPostPage({
         <JsonLd data={blogPostingLd} />
         <JsonLd data={breadcrumbLd} />
         <SetAlternateLocalePaths paths={altPaths} />
+        <InvalidRecordNotice isValid={data.post._isValid} />
         <RealtimeWrapper
           contentComponent={BlogPostContent}
           resolvedProps={resolvedProps}

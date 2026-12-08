@@ -16,7 +16,8 @@ export function getDraftRealtimeOptions() {
   return {
     token: process.env.DATOCMS_DRAFT_CONTENT_CDA_TOKEN!,
     includeDrafts: true,
-    excludeInvalid: true,
+    // Same as executeQuery: drafts include invalid records.
+    excludeInvalid: false,
     contentLink: 'v1' as const,
     baseEditingUrl: `${process.env.DATOCMS_BASE_EDITING_URL}${
       environment ? `/environments/${environment}` : ''
